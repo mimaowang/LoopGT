@@ -1,0 +1,31 @@
+I've drafted the `algorithmic_collusion` pack from Cartea, Chang, Penalva and Waldon (GEB 157, 2026). Nothing is committed. The pack builds, passes the Lean lint, `selftest` and `freeze check`, and `status` reports the ledger OK. All 13 targets are stated, but none is proved yet: their proofs are `sorry`, left for Provers.
+
+**What I found in the paper.** Lemma 1 is false as stated, and Lemma 2 very likely is too. These are not targets, but they matter more than anything else in this report.
+- **Lemma 1** ("a repeated potential game with bounded recall is a Markov potential game") fails exactly, not just numerically. Take the paper's own Prisoners' dilemma with g = 1, δ = 1/2 and one-period recall. At state DD, a potential would need the same "cross-difference" of values for both players. Player 1 gets −1 and player 2 gets 1/2, so no potential exists. I found it with an exact-fraction search and checked it by hand. The cause: player 1's strategy changes the states reached, and so changes how player 2 plays.
+- **Lemma 2** (the entropy-perturbed game stays a Markov potential game) failed the same test in floating point only: 1.359 against 1.413, in an identical-interest game.
+- **Consequence:** Proposition 1 rests on both lemmas, so the paper's proofs of Theorems 2–5 have a gap. Refuting Lemma 1 would make a good claim for a Researcher. I kept it out of the targets because it is a research statement.
+- **Also:** the paper calls "win-stay, lose-shift" an equilibrium. With its own payoff matrix it needs δ ≥ g, so with g = 1 it is never one.
+
+**Files written:**
+- `lean/LoopGT/Domains/AlgorithmicCollusion/Setup.lean`: the repeated game with m-period recall, continuation and action values, the smoothed best response, rest points of the dynamics, Definitions 2–6, the belief update along a path, the folk-theorem payoff sets, and the paper's Prisoners' dilemma. `Valid` excludes fewer than two players, players with no actions, and δ outside [0, 1).
+- `Statements.lean`, `Proofs.lean` and `domain.json`: one non-emptiness target and 12 calibration targets. They cover the value formulas, the logit as the unique maximiser, the case m = 0, the belief update, uniqueness of the stationary distribution, Proposition 2.1 and 2.2, footnote 11, and the Prisoners' dilemma (Nash reversion is an equilibrium exactly above δ = g/(1+g)). I chose them to be provable.
+- `setup_review.md`: the degenerate instances, a row per definition and target, why each of the paper's results is or is not a target, and the open choices.
+- `sources.json`: records for the paper (read in full) and Monderer–Shapley 1996 (not read). I opened both DOIs.
+- `lean/LoopGT.lean`: the import that `new-domain` added.
+- My decisions are recorded in `notes/algorithmic_collusion_modeler.md`.
+
+**What is left out:**
+- **Theorems 1–5 and Corollary 1.** They are about the limit of the random learning process. The Setup defines one step of that process, not the probability measure over infinite paths, and the proofs use stochastic approximation results that Mathlib lacks.
+
+**Open choices:**
+- I defined continuation values by the matrix-inverse formula (A.15) rather than the discounted sum (3), because the regularity map needs values just off the simplex. A target says the two agree on strategy profiles.
+- "Potential game" means exact potential. Pareto dominance is the weak form, which the paper never defines.
+- A path of play starts in a given state, and the belief is 0 before a state is first visited.
+- Nash reversion is extended to recall other than 1.
+- Two Prisoners' dilemma facts are my additions beyond the paper's text: it is no equilibrium below g/(1+g), and the normalised values are 1 in CC and 0 elsewhere.
+
+**Decisions for a human:**
+1. The paper's NEU condition (footnote 17) requires both constants c and d to be positive. Abreu, Dutta and Smith (1994), which the footnote cites, require only d > 0. I followed the footnote literally; no target uses it. Should the c > 0 requirement be dropped?
+2. Should the Setup later define the probability measure of the learning process, so that its limit theorems can be posed as challenges?
+
+**Tests:** in the unit suite, one test fails: `tests/cli/writeup_test.py`. It fails because this agent run sets `LOOPGT_RUN_DIR`, so `auto-writeup` refuses to start, which is the intended behaviour. It is unrelated to the new pack. The `tests/agents`, `tests/bot` and `tests/ci` folders pass. The full suite was too slow to finish inside the run, so I stopped it; the remaining folders did not finish.
