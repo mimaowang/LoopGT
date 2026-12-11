@@ -203,8 +203,41 @@ theorem equilibriumZero : Stmt_equilibriumZero := by
     · rw [actionValue_eq_of_isSPE hG h i s h0, actionValue_eq_of_isSPE hG h i s (href i s),
         sub_self, mul_zero]
 
+/-- Counting over the first `n + 1` periods adds period `n` to the count over the first `n`. -/
+theorem card_filter_range_succ (p : ℕ → Prop) [DecidablePred p] (n : ℕ) :
+    ((Finset.range (n + 1)).filter p).card =
+      ((Finset.range n).filter p).card + if p n then 1 else 0 := by
+  rw [Finset.range_add_one, Finset.filter_insert]
+  split_ifs
+  · exact Finset.card_insert_of_notMem (by simp)
+  · rfl
+
 theorem beliefUpdate : Stmt_beliefUpdate := by
-  sorry
+  refine ⟨witness_true, fun G _ _ s₀ acts n i s a => ?_⟩
+  simp only [empiricalBelief, learningRate, visitCount, card_filter_range_succ]
+  set c := ((Finset.range n).filter fun k => G.pathState s₀ acts k = s ∧ acts k i = a).card
+  set v := ((Finset.range n).filter fun k => G.pathState s₀ acts k = s).card
+  have hcv : c ≤ v := Finset.card_le_card fun k hk => by
+    simp only [Finset.mem_filter] at hk ⊢
+    exact ⟨hk.1, hk.2.1⟩
+  by_cases hs : G.pathState s₀ acts n = s
+  · have hv : (0 : ℝ) < v + 1 := by positivity
+    by_cases ha : acts n i = a
+    · simp only [hs, ha, and_self, ite_true, Nat.cast_add, Nat.cast_one]
+      rcases Nat.eq_zero_or_pos v with h0 | h0
+      · have hc0 : c = 0 := by omega
+        simp [hc0, h0]
+      · have : (0 : ℝ) < v := by exact_mod_cast h0
+        field_simp
+        ring
+    · simp only [hs, ha, and_false, ite_true, ite_false, Nat.cast_add, Nat.cast_one, add_zero]
+      rcases Nat.eq_zero_or_pos v with h0 | h0
+      · have hc0 : c = 0 := by omega
+        simp [hc0, h0]
+      · have : (0 : ℝ) < v := by exact_mod_cast h0
+        field_simp
+        ring
+  · simp [hs]
 
 theorem pdPotential : Stmt_pdPotential := by
   sorry

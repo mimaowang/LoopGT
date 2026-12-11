@@ -280,3 +280,26 @@ Section 4.3 and footnote 11).
     `pureStrategy` and `isStrategy_pureStrategy`.
 *   **Hypotheses found unused.** None of the statement's. Of
     `Instance.Valid`, `2 ≤ I` and `0 < n` are not used.
+
+## `beliefUpdate` (calibration)
+
+`Stmt_beliefUpdate` says that along every path of play the empirical
+frequencies (6) follow the update (9),
+`θ^i_{n+1}(a | s) = θ^i_n(a | s) + γ^s_{n+1} (1{a^i_n = a} - θ^i_n(a | s))`,
+with the learning rate (10) ([CCPW26], (6), (9) and (10)).
+
+*   **Proof idea.** Let `v` be the number of visits to `s` before period `n`
+    and `c` the number of those in which player `i` played `a`, so
+    `c ≤ v`. If `s_n ≠ s`, neither count moves and `γ^s_{n+1} = 0`. If
+    `s_n = s`, the counts become `v + 1` and `c + 1{a^i_n = a}`, and
+    `γ^s_{n+1} = 1 / (v + 1)`; then `c / v + (1{·} - c / v) / (v + 1)
+    = (c + 1{·}) / (v + 1)` for `v > 0`. Before the first visit, `v = 0`
+    forces `c = 0`, the belief is `0` (Lean's `x / 0 = 0`), and both sides
+    equal `1{a^i_n = a}`.
+*   **Helper lemmas.** In `Proofs.lean`: `card_filter_range_succ` (a count
+    over the first `n + 1` periods adds period `n` to the count over the
+    first `n`).
+*   **Hypotheses found unused.** All four fields of `Instance.Valid`: the
+    identity is about counting and holds for every instance. It holds also
+    before a state is first visited, where the source assumes every state
+    visited (footnote 7).
