@@ -178,3 +178,20 @@ frequency ([CCPW26], Section 4.1, first paragraph).
     Lean the logit is positive for every real `τ`, `τ = 0` included (where
     `x / 0 = 0` makes every action value `0`, and the logit uniform), and
     for every array `θ`. Of `Instance.Valid`, only `0 < n` is used.
+
+## `restPointIff` (calibration)
+
+`Stmt_restPointIff` says that for `τ > 0` the right-hand side of (SBRD)
+vanishes at a strategy profile `θ` if and only if `B̃(τ; θ) = θ`
+([CCPW26], Section 4.2, after Proposition 2).
+
+*   **Proof idea.** (SBRD) is `Γ(s) (B̃^i_{a|s}(τ; θ) - θ^i_{a|s})`. By
+    `stationaryUnique` the chain under `B̃(τ; θ)` has a stationary
+    distribution and it is positive in every state, so the field vanishes
+    for it only if `B̃(τ; θ) = θ`. Conversely, at a fixed point the field is
+    `0` for every `Γ`.
+*   **Helper lemmas.** In `Proofs.lean`: `isRestPoint_iff` (the
+    equivalence, reused by `restPointSPE` and `restPointApproxSPE`). In
+    `Lemmas/Stationary.lean`: `stationary_smoothedBestResponse`.
+*   **Hypotheses found unused.** `0 < τ`, for the reason given under
+    `stationaryUnique`. Of `Instance.Valid`, only `0 < n` is used.

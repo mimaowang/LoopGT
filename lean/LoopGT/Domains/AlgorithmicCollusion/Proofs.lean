@@ -75,8 +75,25 @@ theorem smoothedBestResponseMaximizes : Stmt_smoothedBestResponse :=
 theorem stationaryUnique : Stmt_stationaryUnique :=
   ⟨witness_true, fun G (hG : G.Valid) _ τ θ _ _ => stationary_smoothedBestResponse hG τ θ⟩
 
-theorem restPointIff : Stmt_restPointIff := by
-  sorry
+/-- A rest point of (SBRD) is a fixed point of the smoothed best response, and conversely. -/
+theorem isRestPoint_iff {G : Instance} (hG : G.Valid) (τ : ℝ) (θ : G.StrategyProfile) :
+    G.IsRestPoint τ θ ↔ G.IsStrategyProfile θ ∧ G.smoothedBestResponse τ θ = θ := by
+  constructor
+  · rintro ⟨hθ, h⟩
+    obtain ⟨⟨Γ, hΓ, -⟩, hpos⟩ := stationary_smoothedBestResponse hG τ θ
+    refine ⟨hθ, funext fun i => funext fun s => funext fun a => ?_⟩
+    have := congrFun (congrFun (congrFun (h Γ hΓ) i) s) a
+    simp only [sbrdField, Pi.zero_apply, mul_eq_zero] at this
+    rcases this with h0 | h0
+    · exact absurd h0 (hpos Γ hΓ s).ne'
+    · linarith
+  · rintro ⟨hθ, h⟩
+    refine ⟨hθ, fun Γ _ => ?_⟩
+    funext i s a
+    simp [sbrdField, h]
+
+theorem restPointIff : Stmt_restPointIff :=
+  ⟨witness_true, fun _ hG _ τ θ _ => isRestPoint_iff hG τ θ⟩
 
 theorem restPointSPE : Stmt_restPointSPE := by
   sorry
