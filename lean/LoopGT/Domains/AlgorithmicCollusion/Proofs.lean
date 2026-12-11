@@ -45,8 +45,25 @@ theorem bellman : Stmt_bellman :=
   ⟨witness_true, fun G (hG : G.Valid) _ τ _ i s _ hθ =>
     ⟨continuationValue_bellman hθ hG τ i s, continuationValue_eq_sum_actionValue hθ hG τ i s⟩⟩
 
+/-- With no recall there is one state: every two states are equal. -/
+theorem state_eq_of_recallLength_eq_zero {G : Instance} (hm : G.recallLength = 0)
+    (s t : G.State) : s = t :=
+  funext fun k => (Fin.cast hm k).elim0
+
 theorem noRecallActionValues : Stmt_noRecallActionValues := by
-  sorry
+  refine ⟨⟨prisonersDilemma 1 0 0, prisonersDilemma_valid 1 0 0 le_rfl one_pos, rfl⟩,
+    fun (G : Instance) (hG : G.Valid) (hm : G.recallLength = 0) τ θ i _ hθ => ?_⟩
+  let s₀ : G.State := fun k => (Fin.cast hm k).elim0
+  refine ⟨G.discount * G.continuationValue τ θ i s₀ - G.entropyCost τ (θ i s₀), fun s a => ?_⟩
+  rw [state_eq_of_recallLength_eq_zero hm s s₀]
+  have hnext : ∀ b, G.next s₀ b = s₀ := fun b => state_eq_of_recallLength_eq_zero hm _ _
+  have hsum := sum_deviationProb hθ i s₀ a
+  unfold actionValue
+  simp only [transition, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ,
+    ite_true, hnext, mul_add]
+  rw [Finset.sum_add_distrib]
+  simp only [mul_left_comm _ G.discount, ← Finset.mul_sum, ← Finset.sum_mul, hsum]
+  ring
 
 theorem smoothedBestResponseMaximizes : Stmt_smoothedBestResponse := by
   sorry

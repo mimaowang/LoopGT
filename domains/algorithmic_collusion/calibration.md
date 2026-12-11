@@ -89,3 +89,24 @@ payoff of a state is the `θ^i_s`-average of the action values,
     `continuationSeries`.
 *   **Hypotheses found unused.** `0 ≤ τ`: both identities hold for every real
     `τ`. Of `Instance.Valid`, only `0 ≤ δ` and `δ < 1` are used.
+
+## `noRecallActionValues` (calibration)
+
+`Stmt_noRecallActionValues` says that with no recall, `m = 0`, the action
+values of player `i` are her expected payoffs `u^i(a, θ^{-i})` plus a
+constant that is the same for every action ([CCPW26], Section 3.3, the
+paragraph after Example 1).
+
+*   **Proof idea.** With `m = 0` there is exactly one state `s₀`, the empty
+    history, and every profile leads back to it. The continuation part of
+    (A.4) is then `δ V^i_{s₀}` weighted by `∑_b deviationProb(a, b) = 1`, so
+    the constant is `c = δ V^i_{s₀}(τ; θ) - C(τ; θ^i_{s₀})`.
+*   **Helper lemmas.** In `Proofs.lean`: `state_eq_of_recallLength_eq_zero`
+    (with `m = 0` every two states are equal). In `Lemmas/Values.lean`:
+    `sum_deviationProb` (the probabilities `deviationProb(a, ·)` sum to `1`
+    when the other players play mixed actions), through `deviationProb_eq`
+    (they are the probabilities of the profile in which `i` plays the pure
+    strategy `a`).
+*   **Hypotheses found unused.** `0 ≤ τ`, and of `Instance.Valid` all four
+    fields: the identity holds for every instance with `m = 0` and every
+    real `τ`.
