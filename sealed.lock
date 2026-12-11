@@ -2195,6 +2195,25 @@
       },
       "sealed_at": "2026-12-06T17:00:02+00:00"
     },
+    "algorithmic_collusion": {
+      "domain": "algorithmic_collusion",
+      "files": {
+        "domains/algorithmic_collusion/domain.json": "d7631b1876ed3edaf1f26a19de7bab31643903e895a260a76ba412125b0d374a",
+        "lean/LoopGT/Domains/AlgorithmicCollusion/Setup.lean": "dbd5b0b04614c654d308e75e12db518bf42a793422352365ddc26dc005c37501",
+        "lean/LoopGT/Domains/AlgorithmicCollusion/Statements.lean": "f1ae6621c3016aaaa8273f6c851219c48889e1dd62e337f474b8d57646a37672"
+      },
+      "imports": {},
+      "kind": "setup",
+      "review": {
+        "backend": "claude-code",
+        "endpoint": null,
+        "file": "domains/algorithmic_collusion/setup_review_agent.md",
+        "model": "claude-opus-5-5",
+        "run_id": "20261211T225325Z-setup_reviewer-claude-code-34e1",
+        "sha256": "7b565e1e0af84a829755bb811aceaa55ca84aea7277d17dc9cb750f324f6a7c2"
+      },
+      "sealed_at": "2026-12-11T22:59:42+00:00"
+    },
     "budget_aggregation": {
       "domain": "budget_aggregation",
       "files": {
