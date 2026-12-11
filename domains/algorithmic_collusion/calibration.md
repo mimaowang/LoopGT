@@ -139,3 +139,42 @@ interior of the simplex and is the unique maximiser there of the objective
 *   **Hypotheses found unused.** `G.IsStrategyProfile θ`: the logit of any
     array of action values is the unique maximiser. Of `Instance.Valid`,
     only `0 < n` is used.
+
+## `stationaryUnique` (calibration)
+
+`Stmt_stationaryUnique` says that for `τ > 0` and every belief `θ` the chain
+(12) of the states under the smoothed best response `B̃(τ; θ)` has exactly
+one stationary distribution, and that it gives every state a positive
+frequency ([CCPW26], Section 4.1, first paragraph).
+
+*   **Proof idea.** Existence holds for every stochastic matrix `P`: `P - 1`
+    kills the constant vector, so `det (P - 1) = 0` and some `x ≠ 0` has
+    `x P = x`; then `|x| P ≥ |x|` entrywise by the triangle inequality, with
+    equal sums, so `|x| P = |x|`, and `|x| / ∑ |x|` is stationary. The logit
+    is positive, so every action profile has a positive probability in every
+    state. From any state `s` the chain reaches any state `s'` in `m` steps,
+    by playing the profiles of `s'` oldest first, so `P^m` has only positive
+    entries. A stationary `Γ` is also fixed by `P^m`; if `Γ_{s'} = 0` then
+    `∑_s Γ_s P^m(s, s') = 0` forces `Γ = 0`, so `Γ` is positive. For two
+    stationary `Γ, Γ'`, let `c = min_s Γ_s / Γ'_s`: then `Γ - c Γ'` is
+    nonnegative, fixed by `P^m` and zero somewhere, hence zero, and the sums
+    give `c = 1`.
+*   **Helper lemmas.** In `Lemmas/Stationary.lean`: `exists_stationary`
+    (existence for a stochastic matrix); `eq_zero_of_vecMul_pos` (a
+    nonnegative fixed vector of a positive matrix that vanishes somewhere
+    is zero); `vecMul_pow_of_vecMul`; `stationary_pos` and
+    `stationary_unique` (positivity and uniqueness when some power `P^k` is
+    positive); `profileProb_le_transitionMatrix`,
+    `pow_transitionMatrix_pathState_pos`, `pathTo`, `pathState_pathTo`,
+    `pathState_pathTo_self` and `pow_transitionMatrix_pos` (`P_θ^m` is
+    positive when every profile has positive probability, along the path
+    that writes `s'` into the window); `profileProb_smoothedBestResponse_pos`
+    and `stationary_smoothedBestResponse` (the statement for the smoothed
+    best response). In `Lemmas/Logit.lean`:
+    `isInteriorMixed_smoothedBestResponse`. Library lemmas:
+    `Matrix.exists_mulVec_eq_zero_iff`, `Matrix.exists_vecMul_eq_zero_iff`,
+    `Finset.abs_sum_le_sum_abs`.
+*   **Hypotheses found unused.** `0 < τ` and `G.IsStrategyProfile θ`: in
+    Lean the logit is positive for every real `τ`, `τ = 0` included (where
+    `x / 0 = 0` makes every action value `0`, and the logit uniform), and
+    for every array `θ`. Of `Instance.Valid`, only `0 < n` is used.

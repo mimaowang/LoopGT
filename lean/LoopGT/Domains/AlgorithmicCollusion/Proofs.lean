@@ -3,6 +3,7 @@ module
 public import LoopGT.Domains.AlgorithmicCollusion.Statements
 public import LoopGT.Domains.AlgorithmicCollusion.Lemmas.Values
 public import LoopGT.Domains.AlgorithmicCollusion.Lemmas.Logit
+public import LoopGT.Domains.AlgorithmicCollusion.Lemmas.Stationary
 
 /-!
 # Domain `algorithmic_collusion`: proofs
@@ -71,8 +72,8 @@ theorem smoothedBestResponseMaximizes : Stmt_smoothedBestResponse :=
     ⟨isInteriorMixed_smoothedBestResponse hG _ θ i s, fun _ hy hne =>
       objective_lt_smoothedBestResponse hG hτ θ i s ⟨fun a => (hy.1 a).le, hy.2⟩ hne⟩⟩
 
-theorem stationaryUnique : Stmt_stationaryUnique := by
-  sorry
+theorem stationaryUnique : Stmt_stationaryUnique :=
+  ⟨witness_true, fun G (hG : G.Valid) _ τ θ _ _ => stationary_smoothedBestResponse hG τ θ⟩
 
 theorem restPointIff : Stmt_restPointIff := by
   sorry
