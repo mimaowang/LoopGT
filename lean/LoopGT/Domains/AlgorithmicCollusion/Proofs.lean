@@ -1,6 +1,7 @@
 module
 
 public import LoopGT.Domains.AlgorithmicCollusion.Statements
+public import LoopGT.Domains.AlgorithmicCollusion.Lemmas.Values
 
 /-!
 # Domain `algorithmic_collusion`: proofs
@@ -12,6 +13,8 @@ Helper lemmas go here or in `Lemmas/*.lean`.
 @[expose] public section
 
 namespace LoopGT.AlgorithmicCollusion
+
+open Instance Matrix
 
 /-- The Prisoners' dilemma of Appendix B satisfies the standing assumptions for every gain `g`,
 every recall `m` and every `δ ∈ [0, 1)`. -/
@@ -28,7 +31,15 @@ theorem familyNonempty : Stmt_nonempty :=
   witness_true
 
 theorem continuationSeries : Stmt_continuationSeries := by
-  sorry
+  refine ⟨witness_true, fun G (hG : G.Valid) _ τ θ i s _ hθ => ?_⟩
+  have hP := isStochastic_transitionMatrix hθ
+  have h := fun j => neumann_entry hP hG.discount_nonneg hG.discount_lt_one s j
+  have hs := hasSum_sum (s := Finset.univ) fun j _ =>
+    (h j).mul_right (G.perturbedPayoff τ θ i j)
+  convert hs using 1
+  · funext k
+    simp [smul_pow, mulVec, dotProduct, Finset.mul_sum, mul_assoc]
+  · rfl
 
 theorem bellman : Stmt_bellman := by
   sorry
