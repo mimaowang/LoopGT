@@ -1,0 +1,21 @@
+I approved the `algorithmic_collusion` Setup with no required changes. The review is in `domains/algorithmic_collusion/setup_review_agent.md` and ends with `VERDICT: APPROVE`.
+
+**How I checked it**
+- I read the source in full (Cartea, Chang, Penalva and Waldon, GEB 2026, including both appendices) and wrote what a faithful Setup must contain to the run directory before opening the Lean files.
+- **Excluded cases:** `Valid` rules out every case the paper's model lacks: fewer than two players, a player with no actions, and a discount factor outside [0, 1). Negative perturbations and inputs that aren't probability distributions are excluded by a hypothesis on every statement that uses them.
+- **Definitions:** each one matches its equation or passage in the paper. That includes the equilibrium definition (weak inequality, every state, deviations limited to the same bounded-recall strategies), the action values, the smoothed best response, the regularity map and the Prisoners' dilemma payoffs.
+- **Targets:** each one states its cited result: Proposition 2.1, Proposition 2.2, footnote 11, the remarks in §3.3 and §4.1, and the Prisoners' dilemma threshold g/(1+g). I argued by hand that each holds for the Setup's definitions. None is proved in Lean yet; Provers close them after the seal.
+- **Source records:** I checked both against Crossref and doi.org; both are right.
+- **Commands:** `python -m loopgt selftest algorithmic_collusion` and `python -m loopgt status` passed, and the domain module builds. The only build warnings are the expected `sorry`s in `Proofs.lean`, which is outside the unit.
+
+**What the review flags for a human (not blocking)**
+- **Lemma 1 of the paper is false** under its own Definition 2. The Modeler had reported a counterexample; I confirmed it in exact arithmetic (Prisoners' dilemma, g = 1, δ = 1/2, recall 1). Lemma 2 fails for a similar reason. Theorems 2–5 rest on these lemmas, so they aren't established results about this model. No part of the Setup depends on them.
+- **The NEU condition (footnote 17)** says "constants c, d > 0", while the paper it cites requires only d > 0. The Setup follows the literal text. No target uses it, but someone should choose a reading before any claim does.
+- **Win-stay, lose-shift:** the paper calls it an equilibrium without giving g or δ. With the Appendix B payoffs it isn't one for g = 1 at any δ < 1. No target uses it.
+
+**Suggestions in the review**
+- Soften the `Statements.lean` docstring, which overstates the evidence against Lemma 2 (it is floating-point only).
+- Add a target that tells subgame perfection apart from Nash equilibrium.
+- Turn the Lemma 1 counterexample into a later claim.
+
+I modified none of the unit's files and ran no seal commands. The decision is also recorded in `notes/setup_review_decisions.md`.
