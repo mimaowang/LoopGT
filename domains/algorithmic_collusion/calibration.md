@@ -303,3 +303,23 @@ with the learning rate (10) ([CCPW26], (6), (9) and (10)).
     identity is about counting and holds for every instance. It holds also
     before a state is first visited, where the source assumes every state
     visited (footnote 7).
+
+## `pdPotential` (calibration)
+
+`Stmt_pdPotential` says that the Prisoners' dilemma of Appendix B, with any
+gain `g`, any `δ ∈ [0, 1)` and any recall `m`, is a valid instance whose
+stage game is an exact potential game, so a repeated potential game, the
+class of Theorems 2 to 5 ([CCPW26], Appendix B and Section 5.1).
+
+*   **Proof idea.** Validity is `prisonersDilemma_valid`. The potential is
+    `g` times the number of defectors: `φ(CC) = 0`, `φ(CD) = φ(DC) = g`,
+    `φ(DD) = 2g`. A unilateral switch from `C` to `D` raises the deviator's
+    payoff by `g` whatever the other plays (`1 → 1 + g` and `-g → 0`), and
+    raises `φ` by `g`; the identity is checked on all sixteen cases of
+    player, profile and new action.
+*   **Helper lemmas.** In `Proofs.lean`: `pdPotentialFun` (the potential),
+    `pdPotential_aux` (the identity, case by case), `fin_two_cases`,
+    `prisonersDilemma_valid`.
+*   **Hypotheses found unused.** None of the statement's (`0 ≤ δ` and
+    `δ < 1` give validity). The potential exists for every real `g`, also
+    `g ≤ 0`, where the source takes `g > 0`.

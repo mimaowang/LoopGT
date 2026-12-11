@@ -239,8 +239,30 @@ theorem beliefUpdate : Stmt_beliefUpdate := by
         ring
   · simp [hs]
 
+theorem fin_two_cases (x : Fin 2) : x = 0 ∨ x = 1 := by
+  rcases x with ⟨_ | _ | _, h⟩ <;> first | omega | rfl
+
+/-- The exact potential of the Prisoners' dilemma: `g` times the number of defectors. -/
+def pdPotentialFun (g : ℝ) (a : Fin 2 → Fin 2) : ℝ :=
+  g * (((a 0 : ℕ) : ℝ) + ((a 1 : ℕ) : ℝ))
+
+/-- The payoff of player `i` of the Prisoners' dilemma at the profile `a`. -/
+theorem pd_payoff (g δ : ℝ) (m : ℕ) (i : Fin 2) (a : Fin 2 → Fin 2) :
+    (prisonersDilemma g δ m).payoff i a =
+      if i = 0 then pdStagePayoff g (a 0) (a 1) else pdStagePayoff g (a 1) (a 0) := rfl
+
+theorem pdPotential_aux (g : ℝ) (i : Fin 2) (a : Fin 2 → Fin 2) (b : Fin 2) :
+    (if i = 0 then pdStagePayoff g (Function.update a i b 0) (Function.update a i b 1)
+      else pdStagePayoff g (Function.update a i b 1) (Function.update a i b 0)) -
+      (if i = 0 then pdStagePayoff g (a 0) (a 1) else pdStagePayoff g (a 1) (a 0)) =
+    pdPotentialFun g (Function.update a i b) - pdPotentialFun g a := by
+  rcases fin_two_cases i with rfl | rfl <;> rcases fin_two_cases (a 0) with ha0 | ha0 <;>
+    rcases fin_two_cases (a 1) with ha1 | ha1 <;> rcases fin_two_cases b with rfl | rfl <;>
+    simp [pdStagePayoff, pdPotentialFun, Function.update_apply, ha0, ha1] <;> ring
+
 theorem pdPotential : Stmt_pdPotential := by
-  sorry
+  intro g δ m h0 h1
+  exact ⟨prisonersDilemma_valid g δ m h0 h1, pdPotentialFun g, fun i a b => pdPotential_aux g i a b⟩
 
 theorem pdNashReversion : Stmt_pdNashReversion := by
   sorry
