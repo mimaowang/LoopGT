@@ -318,8 +318,59 @@ class of Theorems 2 to 5 ([CCPW26], Appendix B and Section 5.1).
     raises `φ` by `g`; the identity is checked on all sixteen cases of
     player, profile and new action.
 *   **Helper lemmas.** In `Proofs.lean`: `pdPotentialFun` (the potential),
-    `pdPotential_aux` (the identity, case by case), `fin_two_cases`,
-    `prisonersDilemma_valid`.
+    `pdPotential_aux` (the identity, case by case) and
+    `prisonersDilemma_valid`. In `Lemmas/PrisonersDilemma.lean`:
+    `fin_two_eq` (every element of `Fin 2` is `0` or `1`).
 *   **Hypotheses found unused.** None of the statement's (`0 ≤ δ` and
     `δ < 1` give validity). The potential exists for every real `g`, also
     `g ≤ 0`, where the source takes `g > 0`.
+
+## `pdNashReversion` (calibration)
+
+`Stmt_pdNashReversion` is about the Prisoners' dilemma with recall `m = 1`,
+a gain `g > 0` and `δ ∈ [0, 1)` ([CCPW26], Section 5.1 and Appendix B). It
+says that `DD` is the only pure stage Nash equilibrium; that `v_{CC} = (1, 1)`
+Pareto dominates `v_{DD} = (0, 0)`; that the pure minmax payoff of each
+player is `0`, so `v_{CC}` is feasible and individually rational; that for
+`δ > g / (1 + g)` the one-recall Nash-reversion profile is a pure
+equilibrium with normalized continuation payoff `1` in the state `CC` and
+`0` in every other state; and that for `δ < g / (1 + g)` it is no subgame
+perfect equilibrium of the unperturbed game.
+
+*   **Proof idea.** The stage facts are finite checks: a player who
+    cooperates gains `g` by defecting, whatever the other plays, so only
+    `DD` is an equilibrium; deviating from `DD` gives at most `0`, and
+    defecting gives at least `0` against anything, so the pure minmax is
+    `0`; `v_{CC}` lies in the convex hull of the pure payoffs. With `m = 1`
+    the state is the last profile and moves to the profile just played.
+    Nash reversion plays `CC` in the state `CC`, which stays there, and `DD`
+    elsewhere, which leads to the state `DD`; the vector equal to
+    `1 / (1 - δ)` in `CC` and `0` elsewhere solves its Bellman equation, so
+    it is its value (a solution of the Bellman equation of a strategy
+    profile is its value, since `1 - δ P_θ` is invertible). A pure profile
+    is a subgame perfect equilibrium of the unperturbed game exactly when in
+    every state no action has a larger action value than the one played
+    (the one-state deviation argument of `restPointSPE`, with a linear
+    objective at `τ = 0`). In `CC` the action values are `1 / (1 - δ)` for
+    `C` and `1 + g` for `D`; elsewhere `-g` for `C` and `0` for `D`. So Nash
+    reversion is an equilibrium if and only if `1 + g ≤ 1 / (1 - δ)`, that
+    is `δ ≥ g / (1 + g)`, which gives both threshold conjuncts.
+*   **Helper lemmas.** In `Lemmas/Pure.lean`: `continuationValue_eq_of_bellman`
+    (a solution of the Bellman equation is the value); `PlaysProfile` (a
+    pure profile that plays `e s` in `s`) with `PlaysProfile.isPure`,
+    `.profileProb`, `.deviationProb`, `.transitionMatrix`,
+    `.perturbedPayoff`, `.actionValue`, `.continuationValue_eq` and
+    `.isSPE_iff` (the equilibrium criterion above). In
+    `Lemmas/PrisonersDilemma.lean`: `pdC`, `pdD`, `pdRow`, `pdCC`, `pdDD`
+    (actions, a player and profiles typed by the instance, equal by
+    definition to `0`, `1`, `pdCooperate` and `pdDefect`); the stage payoffs
+    `pd_payoff_cc`, `pd_payoff_dd`, `pd_payoff_update_cc`,
+    `pd_payoff_update_dd`; `pd_isStageNash_iff` and `pd_pureMinmax`;
+    `pd_playsProfile`, `pd_next`, `pdNRValue`, `pd_continuationValue` (the
+    value of Nash reversion), `pd_actionValue_cc`, `pd_actionValue_ne` and
+    `pd_isSPE_iff` (Nash reversion is an equilibrium if and only if
+    `1 + g ≤ 1 / (1 - δ)`). Library lemma: `subset_convexHull`.
+*   **Hypotheses found unused.** None: `g > 0` gives the uniqueness of the
+    stage equilibrium (with `g = 0`, `CC` is one too), `g ≥ 0` the minmax
+    and the equilibrium criterion, and `0 ≤ δ < 1` the value. At `δ = g / (1 + g)` Nash reversion is still an equilibrium (the weak
+    inequality of Definition 3), a case the statement leaves out.

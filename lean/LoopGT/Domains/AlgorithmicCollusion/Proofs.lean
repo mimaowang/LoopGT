@@ -4,6 +4,7 @@ public import LoopGT.Domains.AlgorithmicCollusion.Statements
 public import LoopGT.Domains.AlgorithmicCollusion.Lemmas.Values
 public import LoopGT.Domains.AlgorithmicCollusion.Lemmas.Logit
 public import LoopGT.Domains.AlgorithmicCollusion.Lemmas.Stationary
+public import LoopGT.Domains.AlgorithmicCollusion.Lemmas.PrisonersDilemma
 
 /-!
 # Domain `algorithmic_collusion`: proofs
@@ -239,32 +240,53 @@ theorem beliefUpdate : Stmt_beliefUpdate := by
         ring
   · simp [hs]
 
-theorem fin_two_cases (x : Fin 2) : x = 0 ∨ x = 1 := by
-  rcases x with ⟨_ | _ | _, h⟩ <;> first | omega | rfl
-
 /-- The exact potential of the Prisoners' dilemma: `g` times the number of defectors. -/
 def pdPotentialFun (g : ℝ) (a : Fin 2 → Fin 2) : ℝ :=
   g * (((a 0 : ℕ) : ℝ) + ((a 1 : ℕ) : ℝ))
-
-/-- The payoff of player `i` of the Prisoners' dilemma at the profile `a`. -/
-theorem pd_payoff (g δ : ℝ) (m : ℕ) (i : Fin 2) (a : Fin 2 → Fin 2) :
-    (prisonersDilemma g δ m).payoff i a =
-      if i = 0 then pdStagePayoff g (a 0) (a 1) else pdStagePayoff g (a 1) (a 0) := rfl
 
 theorem pdPotential_aux (g : ℝ) (i : Fin 2) (a : Fin 2 → Fin 2) (b : Fin 2) :
     (if i = 0 then pdStagePayoff g (Function.update a i b 0) (Function.update a i b 1)
       else pdStagePayoff g (Function.update a i b 1) (Function.update a i b 0)) -
       (if i = 0 then pdStagePayoff g (a 0) (a 1) else pdStagePayoff g (a 1) (a 0)) =
     pdPotentialFun g (Function.update a i b) - pdPotentialFun g a := by
-  rcases fin_two_cases i with rfl | rfl <;> rcases fin_two_cases (a 0) with ha0 | ha0 <;>
-    rcases fin_two_cases (a 1) with ha1 | ha1 <;> rcases fin_two_cases b with rfl | rfl <;>
-    simp [pdStagePayoff, pdPotentialFun, Function.update_apply, ha0, ha1] <;> ring
+  rcases fin_two_eq i with rfl | rfl <;> rcases fin_two_eq (a 0) with ha0 | ha0 <;>
+    rcases fin_two_eq (a 1) with ha1 | ha1 <;> rcases fin_two_eq b with rfl | rfl <;>
+    simp [pdStagePayoff, pdPotentialFun, ha0, ha1] <;> ring
 
 theorem pdPotential : Stmt_pdPotential := by
   intro g δ m h0 h1
   exact ⟨prisonersDilemma_valid g δ m h0 h1, pdPotentialFun g, fun i a b => pdPotential_aux g i a b⟩
 
 theorem pdNashReversion : Stmt_pdNashReversion := by
-  sorry
+  intro g δ hg h0 h1
+  dsimp only
+  rw [pdCooperate_eq g δ 1, pdDefect_eq g δ 1]
+  have hδ1 : 0 < 1 - δ := by linarith
+  have hpay : ∀ i, (prisonersDilemma g δ 1).payoffVector (pdDD g δ 1) i = 0 ∧
+      (prisonersDilemma g δ 1).payoffVector (pdCC g δ 1) i = 1 := fun i =>
+    ⟨pd_payoff_dd g δ 1 i, pd_payoff_cc g δ 1 i⟩
+  refine ⟨fun e => pd_isStageNash_iff δ 1 hg e, ⟨fun i => ?_, pdRow g δ 1, ?_⟩,
+    fun i => pd_pureMinmax δ 1 hg.le i, ⟨subset_convexHull ℝ _ ⟨pdCC g δ 1, rfl⟩, fun i => ?_⟩,
+    fun hδ => ?_, fun hδ hspe => ?_⟩
+  · rw [(hpay i).1, (hpay i).2]; norm_num
+  · rw [(hpay _).1, (hpay _).2]; norm_num
+  · rw [pd_pureMinmax δ 1 hg.le i, (hpay i).2]; norm_num
+  · have hle : 1 + g ≤ 1 / (1 - δ) := by
+      rw [div_lt_iff₀ (by linarith)] at hδ
+      rw [le_div_iff₀ hδ1]
+      nlinarith
+    refine ⟨⟨(pd_isSPE_iff hg.le h0 h1).mpr hle, pd_playsProfile.isPure⟩, fun i s => ⟨?_, ?_⟩⟩
+    · intro hs
+      subst hs
+      rw [normalizedValue, pd_continuationValue h0 h1]
+      change (1 - δ) * pdNRValue g δ (pdCCState g δ) = 1
+      rw [pdNRValue_cc]
+      field_simp
+    · intro hs
+      rw [normalizedValue, pd_continuationValue h0 h1, pdNRValue_ne hs, mul_zero]
+  · have hle := (pd_isSPE_iff hg.le h0 h1).mp hspe
+    rw [lt_div_iff₀ (by linarith)] at hδ
+    rw [le_div_iff₀ hδ1] at hle
+    nlinarith
 
 end LoopGT.AlgorithmicCollusion
