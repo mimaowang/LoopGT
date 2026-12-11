@@ -60,3 +60,32 @@ and (A.15)).
 *   **Hypotheses found unused.** `0 ≤ τ`: the series converges to the closed
     form for every real `τ`. Of `Instance.Valid`, only `0 ≤ δ` and `δ < 1`
     are used; `2 ≤ I` and `0 < n` are not.
+
+## `bellman` (calibration)
+
+`Stmt_bellman` says that for every strategy profile `θ` and `τ ≥ 0` the
+continuation payoffs solve the Bellman equation (A.2),
+`V^i_s = ũ^i(θ_s) + δ ∑_{s'} P_θ(s' | s) V^i_{s'}`, and that the continuation
+payoff of a state is the `θ^i_s`-average of the action values,
+`V^i_s = ∑_a θ^i_{a|s} V^i_{a|s}` (end of Section 3.2).
+
+*   **Proof idea.** The first identity is `(1 - δ P_θ) (1 - δ P_θ)^{-1} = 1`
+    applied to `ũ^i(θ)`, with the inverse two-sided by `neumann`. For the
+    second, write the probability of a profile `b` as
+    `∑_a θ^i_{a|s} · deviationProb(a, b)`: averaging the action values (A.4)
+    over `θ^i_s` gives back `ũ^i(θ_s) + δ ∑_{s'} P_θ(s' | s) V^i_{s'}`, since
+    the first-period cost `C(τ; θ^i_s)` is multiplied by `∑_a θ^i_{a|s} = 1`.
+    That is `V^i_s` by the first identity.
+*   **Helper lemmas.** In `Lemmas/Values.lean`: `continuationValue_bellman`
+    (the first identity); `lookahead_update` (for any `σ` with
+    `∑_a σ_s(a) = 1`, the one-step lookahead
+    `ũ^i(θ'_s) + δ ∑_{s'} P_{θ'}(s' | s) V^i_{s'}(τ; θ)` at
+    `θ' = (σ, θ^{-i})` equals `J^i_s(σ_s) + C(τ; θ^i_s)`);
+    `continuationValue_eq_objective` and
+    `continuationValue_eq_sum_actionValue` (the second identity, as the case
+    `σ = θ^i`); `profileProb_update` and `sum_mul_deviationProb` (the
+    probability of `b` under `(σ, θ^{-i})` is
+    `σ_s(b^i) ∏_{j ≠ i} θ^j(b^j | s)`), together with the lemmas of
+    `continuationSeries`.
+*   **Hypotheses found unused.** `0 ≤ τ`: both identities hold for every real
+    `τ`. Of `Instance.Valid`, only `0 ≤ δ` and `δ < 1` are used.

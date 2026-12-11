@@ -41,8 +41,9 @@ theorem continuationSeries : Stmt_continuationSeries := by
     simp [smul_pow, mulVec, dotProduct, Finset.mul_sum, mul_assoc]
   · rfl
 
-theorem bellman : Stmt_bellman := by
-  sorry
+theorem bellman : Stmt_bellman :=
+  ⟨witness_true, fun G (hG : G.Valid) _ τ _ i s _ hθ =>
+    ⟨continuationValue_bellman hθ hG τ i s, continuationValue_eq_sum_actionValue hθ hG τ i s⟩⟩
 
 theorem noRecallActionValues : Stmt_noRecallActionValues := by
   sorry
