@@ -110,3 +110,32 @@ paragraph after Example 1).
 *   **Hypotheses found unused.** `0 ≤ τ`, and of `Instance.Valid` all four
     fields: the identity holds for every instance with `m = 0` and every
     real `τ`.
+
+## `smoothedBestResponseMaximizes` (calibration)
+
+`Stmt_smoothedBestResponse` says that for `τ > 0` the logit (8)
+`B̃^i_{a|s} = exp(V^i_{a|s} / τ) / ∑_{a'} exp(V^i_{a'|s} / τ)` lies in the
+interior of the simplex and is the unique maximiser there of the objective
+(7) `J^i_s(y) = y · V^i_{·|s} - C(τ; y)` ([CCPW26], (7), (8) and Section 3.3).
+
+*   **Proof idea.** The logit is positive and sums to `1`, since there is at
+    least one action. For the maximum, write
+    `V^i_{a|s} = τ (ln B̃_a + ln Z)` with `Z = ∑_{a'} exp(V^i_{a'|s} / τ)`.
+    Then `J(y) = τ ln Z + τ ∑_a (y_a ln B̃_a - y_a ln y_a)` for every
+    probability vector `y`, and `J(B̃) = τ ln Z`. The Gibbs inequality
+    `y ln b - y ln y ≤ b - y` (from `ln x ≤ x - 1`, and trivial at `y = 0`)
+    is strict unless `y = b`, so for `y ≠ B̃` the sum is below
+    `∑_a (B̃_a - y_a) = 0`. The argument covers every mixed action, the
+    boundary of the simplex included (with `0 ln 0 = 0`), which
+    `restPointSPE` uses.
+*   **Helper lemmas.** In `Lemmas/Logit.lean`: `gibbs_term` and
+    `gibbs_term_lt` (the Gibbs inequality for one term, and its strict
+    form); `logit`, `logit_pos`, `sum_logit`, `value_eq_log_logit`,
+    `objective_eq` and `objective_lt_logit` (the argument above for any
+    finite nonempty set of actions); `isInteriorMixed_smoothedBestResponse`
+    and `objective_lt_smoothedBestResponse` (the two conjuncts for the
+    Setup's `smoothedBestResponse`). Library lemmas:
+    `Real.log_le_sub_one_of_pos`, `Real.log_lt_sub_one_of_pos`.
+*   **Hypotheses found unused.** `G.IsStrategyProfile θ`: the logit of any
+    array of action values is the unique maximiser. Of `Instance.Valid`,
+    only `0 < n` is used.

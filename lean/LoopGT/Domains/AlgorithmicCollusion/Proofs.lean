@@ -2,6 +2,7 @@ module
 
 public import LoopGT.Domains.AlgorithmicCollusion.Statements
 public import LoopGT.Domains.AlgorithmicCollusion.Lemmas.Values
+public import LoopGT.Domains.AlgorithmicCollusion.Lemmas.Logit
 
 /-!
 # Domain `algorithmic_collusion`: proofs
@@ -65,8 +66,10 @@ theorem noRecallActionValues : Stmt_noRecallActionValues := by
   simp only [mul_left_comm _ G.discount, ← Finset.mul_sum, ← Finset.sum_mul, hsum]
   ring
 
-theorem smoothedBestResponseMaximizes : Stmt_smoothedBestResponse := by
-  sorry
+theorem smoothedBestResponseMaximizes : Stmt_smoothedBestResponse :=
+  ⟨witness_true, fun G (hG : G.Valid) _ _ θ i s hτ _ =>
+    ⟨isInteriorMixed_smoothedBestResponse hG _ θ i s, fun _ hy hne =>
+      objective_lt_smoothedBestResponse hG hτ θ i s ⟨fun a => (hy.1 a).le, hy.2⟩ hne⟩⟩
 
 theorem stationaryUnique : Stmt_stationaryUnique := by
   sorry
