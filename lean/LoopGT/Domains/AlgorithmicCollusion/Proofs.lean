@@ -95,8 +95,35 @@ theorem isRestPoint_iff {G : Instance} (hG : G.Valid) (τ : ℝ) (θ : G.Strateg
 theorem restPointIff : Stmt_restPointIff :=
   ⟨witness_true, fun _ hG _ τ θ _ => isRestPoint_iff hG τ θ⟩
 
+/-- For `τ > 0`, at a strategy profile that is a fixed point of the smoothed best response no
+mixed action improves the objective (7), and conversely. -/
+theorem objective_le_iff_fixed {G : Instance} (hG : G.Valid) {τ : ℝ} (hτ : 0 < τ)
+    {θ : G.StrategyProfile} (hθ : G.IsStrategyProfile θ) :
+    (∀ i s y, G.IsMixed y → G.smoothedObjective τ θ i s y ≤ G.smoothedObjective τ θ i s (θ i s)) ↔
+      G.smoothedBestResponse τ θ = θ := by
+  have hB := isStrategyProfile_smoothedBestResponse hG τ θ
+  constructor
+  · intro h
+    funext i s
+    by_contra hne
+    have := objective_lt_smoothedBestResponse hG hτ θ i s (hθ i s) (Ne.symm hne)
+    linarith [h i s _ (hB i s)]
+  · intro h i s y hy
+    rcases eq_or_ne y (G.smoothedBestResponse τ θ i s) with rfl | hne
+    · rw [h]
+    · have := objective_lt_smoothedBestResponse hG hτ θ i s hy hne
+      rw [h] at this
+      exact this.le
+
 theorem restPointSPE : Stmt_restPointSPE := by
-  sorry
+  refine ⟨witness_true, fun G (hG : G.Valid) _ τ θ hτ => ?_⟩
+  rw [isRestPoint_iff hG τ θ]
+  constructor
+  · intro h
+    exact ⟨h.1, (objective_le_iff_fixed hG hτ h.1).mp fun i s y hy =>
+      objective_le_of_isSPE hG h i s hy⟩
+  · rintro ⟨hθ, h⟩
+    exact isSPE_of_objective_le hG hθ ((objective_le_iff_fixed hG hτ hθ).mpr h)
 
 theorem restPointApproxSPE : Stmt_restPointApproxSPE := by
   sorry

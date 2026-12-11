@@ -195,3 +195,35 @@ vanishes at a strategy profile `θ` if and only if `B̃(τ; θ) = θ`
     `Lemmas/Stationary.lean`: `stationary_smoothedBestResponse`.
 *   **Hypotheses found unused.** `0 < τ`, for the reason given under
     `stationaryUnique`. Of `Instance.Valid`, only `0 < n` is used.
+
+## `restPointSPE` (calibration)
+
+`Stmt_restPointSPE` says that for `τ > 0` a strategy profile is an
+`m`-recall subgame perfect equilibrium of the perturbed game `G^∞_m(τ)` if
+and only if it is a rest point of (SBRD) ([CCPW26], Proposition 2.1).
+
+*   **Proof idea.** Fix player `i` and the others' strategies. When she
+    switches from `θ^i` to a stationary `σ`, the performance difference
+    identity gives
+    `V^i_s(τ; σ, θ^{-i}) - V^i_s(τ; θ) = ∑_{s'} N(s, s') (J^i_{s'}(σ_{s'}) - J^i_{s'}(θ^i_{s'}))`,
+    with `N = (1 - δ P_{(σ, θ^{-i})})^{-1}` and `J` the objective (7) at `θ`.
+    `N` has nonnegative entries and a diagonal at least `1` (Neumann
+    series). So `θ` is a subgame perfect equilibrium if and only if
+    `J^i_s(y) ≤ J^i_s(θ^i_s)` for every player, state and mixed action `y`:
+    "if" because every term is then `≤ 0`, "only if" by the deviation that
+    changes `θ^i` in the one state `s`. By the Gibbs inequality
+    (`smoothedBestResponseMaximizes`, which covers the boundary of the
+    simplex) this holds exactly when `θ^i_s = B̃^i_s(τ; θ)` everywhere, which
+    is a rest point by `restPointIff`.
+*   **Helper lemmas.** In `Proofs.lean`: `objective_le_iff_fixed` (no mixed
+    action improves `J` at `θ` if and only if `B̃(τ; θ) = θ`). In
+    `Lemmas/Values.lean`: `continuationValue_update_sub` (the performance
+    difference identity, from `lookahead_update`,
+    `continuationValue_eq_objective` and `neumann`); `neumann_nonneg` and
+    `one_le_neumann_diag` (entries of the Neumann series);
+    `objective_le_of_isSPE` (no one-state deviation is profitable at an
+    equilibrium) and `isSPE_of_objective_le` (the converse). In
+    `Lemmas/Logit.lean`: `objective_lt_smoothedBestResponse`. In
+    `Proofs.lean`: `isRestPoint_iff`.
+*   **Hypotheses found unused.** None of the statement's (`0 < τ` is used
+    by the Gibbs inequality). Of `Instance.Valid`, `2 ≤ I` is not used.
