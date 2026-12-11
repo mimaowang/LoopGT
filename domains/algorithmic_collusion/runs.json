@@ -41,6 +41,27 @@
         "cache_creation_input_tokens": 158659
       },
       "outcome": "completed"
+    },
+    {
+      "run_id": "20261211T230031Z-prover-claude-code-a2da",
+      "role": "prover",
+      "round": null,
+      "backend": "claude-code",
+      "backend_version": "2.1.346",
+      "model": "claude-opus-5-5",
+      "model_source": "recorded",
+      "effort": "high",
+      "user_config_not_kept_out": [],
+      "base_commit": "68cfa6e1c9e74f4c50dfa1ec9ecd2e28b3584ebb",
+      "started": "2026-12-11T23:00:31+00:00",
+      "finished": "2026-12-11T23:35:09+00:00",
+      "tokens": {
+        "input_tokens": 202,
+        "output_tokens": 162882,
+        "cache_read_input_tokens": 16546820,
+        "cache_creation_input_tokens": 271753
+      },
+      "outcome": "completed"
     }
   ]
 }

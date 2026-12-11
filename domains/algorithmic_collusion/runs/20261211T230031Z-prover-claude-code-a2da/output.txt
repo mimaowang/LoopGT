@@ -1,0 +1,32 @@
+I proved all 13 calibration targets of `algorithmic_collusion`, and `python -m loopgt audit algorithmic_collusion` reports `proved` for every one. The only axioms used are Lean's standard three (`propext`, `Classical.choice`, `Quot.sound`). No `sorry` is left.
+
+```
+familyNonempty                 proved     restPointSPE         proved
+continuationSeries             proved     restPointApproxSPE   proved
+bellman                        proved     equilibriumZero      proved
+noRecallActionValues           proved     beliefUpdate         proved
+smoothedBestResponseMaximizes  proved     pdPotential          proved
+stationaryUnique               proved     pdNashReversion      proved
+restPointIff                   proved
+```
+
+There are 13 commits on `agent/calibration-1211-2259`, one per target in the order the task gave. Each was made only after that target's audit said `proved`, and each message is a single line under 72 characters. `freeze check` passes, also against `origin/main`, and the strict Lean lint passes on the whole branch. The full audit output is in `runs/20261211T230031Z-prover-claude-code-a2da/audit.json`.
+
+**How the proofs work.** The helper lemmas sit in five new files under `lean/LoopGT/Domains/AlgorithmicCollusion/Lemmas/`:
+- **`Values.lean`:** the value of a strategy is the sum of the series Σ δ^k P^k, which also gives the Bellman equation. A formula for how a player's value changes when she switches strategy then gives the standard test: a profile is an equilibrium exactly when no player gains by changing her action in a single state.
+- **`Logit.lean`:** the Gibbs inequality shows the logit is the unique best smoothed response over the whole simplex, boundary included. It also bounds the entropy term between −ln n and 0.
+- **`Stationary.lean`:** every stochastic matrix has a stationary distribution, and that distribution is positive and unique when some power of the matrix (here P^m) has only positive entries.
+- **`Pure.lean` and `PrisonersDilemma.lean`:** the Nash-reversion profile in the Prisoners' dilemma, including its value and the exact threshold.
+
+**Records.** `domains/algorithmic_collusion/calibration.md` has one section per target: proof idea, helper lemmas, unused hypotheses. `domains/algorithmic_collusion/findings.md` is new. Its entries come from the two Setup reviews and from what the proofs showed: four statements hold more generally than the source says.
+- The logit is the best response over the whole simplex, not just its interior.
+- The stationary distribution is unique for any array θ, not only strategy profiles.
+- Proposition 2.2 holds with an explicit τ̃ = ε(1−δ)/(ln n + 1), which does not depend on the payoffs.
+- Nash reversion is also an equilibrium exactly at δ = g/(1+g).
+
+**What I decided on my own** (all written down in `notes/calibration_algorithmic_collusion.md`):
+- No statement turned out false, and the frozen Setup looked correct, so `notes/frozen_issues.md` is empty.
+- I left out the Co-Authored-By trailer so each commit message is the single line the task asked for.
+- For later provers: `pdCooperate` and `pdDefect` have type `Fin 2 → Fin 2`, but the Prisoners' dilemma instance expects its own profile type. That breaks `rw` and `simp`. I worked around it with constants typed by the instance (`pdC`, `pdD`, `pdCC`, `pdDD`); the Setup itself is fine.
+
+The report also has wall-clock time (about 35 minutes) and two candidate entries for `negative_examples.md`; it does not have cost. Following the calibration procedure, the report is not committed and needs your reading.
