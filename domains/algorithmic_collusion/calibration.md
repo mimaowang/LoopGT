@@ -257,3 +257,26 @@ that for every `τ ∈ (0, τ̃)` every rest point of (SBRD) is an `m`-recall
     `Instance.Valid`, `2 ≤ I` is not used. The proof gives an explicit
     `τ̃ = ε (1 - δ) / (ln n + 1)`, which depends on the instance only through
     `δ` and `n`, not on the payoffs.
+
+## `equilibriumZero` (calibration)
+
+`Stmt_equilibriumZero` says that if `θ` is an `m`-recall subgame perfect
+equilibrium of the unperturbed game and every reference action `a^i_s` has
+`θ^i_{a^i_s|s} > 0`, then the map `M` of (25) vanishes at `θ` ([CCPW26],
+Section 4.3 and footnote 11).
+
+*   **Proof idea.** The coordinates at the reference actions are
+    `∑_a θ^i_{a|s} - 1 = 0`. For the others: at an equilibrium no one-state
+    deviation is profitable (as in `restPointSPE`), and with `τ = 0` the
+    objective (7) is linear, `J^i_s(y) = y · V^i_{·|s}(0; θ)`. Deviating to a
+    pure action `b` shows `V^i_{b|s}(0; θ) ≤ J^i_s(θ^i_s) = V^i_s`, and since
+    `θ^i_s` averages the action values to `V^i_s`, every action it plays with
+    positive probability has `V^i_{a|s}(0; θ) = V^i_s`. So
+    `θ^i_{a|s} (V^i_{a|s} - V^i_{a^i_s|s})` is `0`: either `θ^i_{a|s} = 0` or
+    both values equal `V^i_s`.
+*   **Helper lemmas.** In `Proofs.lean`: `actionValue_eq_of_isSPE` (at an
+    equilibrium of the unperturbed game every action in the support has the
+    value of the state). In `Lemmas/Values.lean`: `objective_le_of_isSPE`,
+    `pureStrategy` and `isStrategy_pureStrategy`.
+*   **Hypotheses found unused.** None of the statement's. Of
+    `Instance.Valid`, `2 ≤ I` and `0 < n` are not used.

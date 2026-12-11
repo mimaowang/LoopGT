@@ -174,8 +174,34 @@ theorem restPointApproxSPE : Stmt_restPointApproxSPE := by
     nlinarith
   linarith
 
+/-- At an `m`-recall subgame perfect equilibrium of the unperturbed game, every action that
+`θ^i_s` plays with positive probability has the largest action value: the value of the state. -/
+theorem actionValue_eq_of_isSPE {G : Instance} (hG : G.Valid) {θ : G.StrategyProfile}
+    (h : G.IsSPE 0 θ) (i : G.Player) (s : G.State) {a : G.Action} (ha : 0 < θ i s a) :
+    G.actionValue 0 θ i s a = ∑ c, θ i s c * G.actionValue 0 θ i s c := by
+  set M := ∑ c, θ i s c * G.actionValue 0 θ i s c
+  have hle : ∀ b, G.actionValue 0 θ i s b ≤ M := fun b => by
+    have := objective_le_of_isSPE hG h i s (G.isStrategy_pureStrategy b s)
+    simpa [smoothedObjective, entropyCost, pureStrategy] using this
+  have hsum : ∑ c, θ i s c * (M - G.actionValue 0 θ i s c) = 0 := by
+    simp only [mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, (h.1 i s).2, one_mul, M,
+      sub_self]
+  have hz := (Finset.sum_eq_zero_iff_of_nonneg fun c _ =>
+    mul_nonneg ((h.1 i s).1 c) (sub_nonneg.mpr (hle c))).mp hsum a (Finset.mem_univ a)
+  rcases mul_eq_zero.mp hz with h0 | h0
+  · exact absurd h0 ha.ne'
+  · linarith
+
 theorem equilibriumZero : Stmt_equilibriumZero := by
-  sorry
+  refine ⟨witness_true, fun G (hG : G.Valid) _ θ ref h href => ?_⟩
+  funext i s a
+  simp only [regularityMap, Pi.zero_apply]
+  split_ifs with ha
+  · rw [(h.1 i s).2, sub_self]
+  · rcases ((h.1 i s).1 a).eq_or_lt with h0 | h0
+    · rw [← h0, zero_mul]
+    · rw [actionValue_eq_of_isSPE hG h i s h0, actionValue_eq_of_isSPE hG h i s (href i s),
+        sub_self, mul_zero]
 
 theorem beliefUpdate : Stmt_beliefUpdate := by
   sorry
