@@ -227,3 +227,33 @@ and only if it is a rest point of (SBRD) ([CCPW26], Proposition 2.1).
     `Proofs.lean`: `isRestPoint_iff`.
 *   **Hypotheses found unused.** None of the statement's (`0 < τ` is used
     by the Gibbs inequality). Of `Instance.Valid`, `2 ≤ I` is not used.
+
+## `restPointApproxSPE` (calibration)
+
+`Stmt_restPointApproxSPE` says that for every `ε > 0` there is `τ̃ > 0` such
+that for every `τ ∈ (0, τ̃)` every rest point of (SBRD) is an `m`-recall
+`ε`-subgame perfect equilibrium of the unperturbed game `G^∞_m(0)`
+([CCPW26], Proposition 2.2).
+
+*   **Proof idea.** Take `τ̃ = ε (1 - δ) / (ln n + 1)`, with `n` the number of
+    actions. A rest point is a subgame perfect equilibrium of `G^∞_m(τ)`
+    (`restPointSPE`). For any strategy profile `φ`,
+    `V^i(τ; φ) = V^i(0; φ) - (1 - δ P_φ)^{-1} C(τ; φ^i)`, and the entropy
+    cost of a mixed action lies in `[-τ ln n, 0]`; the Neumann series has
+    nonnegative entries and rows summing to `1 / (1 - δ)`, so
+    `V^i(0; φ) ≤ V^i(τ; φ) ≤ V^i(0; φ) + τ ln n / (1 - δ)`. For a deviation
+    `σ` of player `i`, `V^i(0; σ, θ^{-i}) ≤ V^i(τ; σ, θ^{-i}) ≤ V^i(τ; θ) ≤
+    V^i(0; θ) + τ ln n / (1 - δ)`, and `τ ln n / (1 - δ) < ε` for `τ < τ̃`.
+*   **Helper lemmas.** In `Proofs.lean`: `continuationValue_eq_sub` (the
+    decomposition above) and `continuationValue_bounds` (the two
+    inequalities). In `Lemmas/Values.lean`: `neumann_row_sum`,
+    `neumann_mulVec_le` and `le_neumann_mulVec` (a vector between `a` and
+    `b` stays between `a / (1 - δ)` and `b / (1 - δ)` under the Neumann
+    series). In `Lemmas/Logit.lean`: `entropyCost_nonpos` and
+    `neg_le_entropyCost` (the entropy cost lies in `[-τ ln n, 0]`, by the
+    Gibbs inequality against the uniform distribution). In `Proofs.lean`:
+    `isRestPoint_iff` and `objective_le_iff_fixed`.
+*   **Hypotheses found unused.** None of the statement's. Of
+    `Instance.Valid`, `2 ≤ I` is not used. The proof gives an explicit
+    `τ̃ = ε (1 - δ) / (ln n + 1)`, which depends on the instance only through
+    `δ` and `n`, not on the payoffs.

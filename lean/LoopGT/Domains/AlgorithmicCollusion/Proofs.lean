@@ -125,8 +125,54 @@ theorem restPointSPE : Stmt_restPointSPE := by
   · rintro ⟨hθ, h⟩
     exact isSPE_of_objective_le hG hθ ((objective_le_iff_fixed hG hτ hθ).mpr h)
 
+/-- The perturbed value is the unperturbed value minus the discounted entropy cost. -/
+theorem continuationValue_eq_sub {G : Instance} (τ : ℝ) (θ : G.StrategyProfile) (i : G.Player)
+    (s : G.State) :
+    G.continuationValue τ θ i s = G.continuationValue 0 θ i s -
+      ((1 - G.discount • G.transitionMatrix θ)⁻¹ *ᵥ fun t => G.entropyCost τ (θ i t)) s := by
+  unfold continuationValue perturbedPayoff
+  have h0 : (fun t => G.expectedPayoff θ i t - G.entropyCost 0 (θ i t)) =
+      fun t => G.expectedPayoff θ i t := by
+    funext t; simp [entropyCost]
+  rw [h0, ← Pi.sub_apply, ← mulVec_sub]
+  rfl
+
+/-- On a strategy profile the perturbed value lies within `τ ln n / (1 - δ)` below the
+unperturbed one, for `τ ≥ 0`. -/
+theorem continuationValue_bounds {G : Instance} (hG : G.Valid) {τ : ℝ} (hτ : 0 ≤ τ)
+    {θ : G.StrategyProfile} (hθ : G.IsStrategyProfile θ) (i : G.Player) (s : G.State) :
+    G.continuationValue τ θ i s ≤ G.continuationValue 0 θ i s + τ * Real.log G.numActions /
+        (1 - G.discount) ∧
+      G.continuationValue 0 θ i s ≤ G.continuationValue τ θ i s := by
+  have hP := isStochastic_transitionMatrix hθ
+  rw [continuationValue_eq_sub τ θ i s]
+  have hup := neumann_mulVec_le hP hG.discount_nonneg hG.discount_lt_one
+    (fun t => entropyCost_nonpos hG hτ (hθ i t)) s
+  have hlo := le_neumann_mulVec hP hG.discount_nonneg hG.discount_lt_one
+    (fun t => neg_le_entropyCost hG hτ (hθ i t)) s
+  rw [zero_div] at hup
+  rw [neg_div] at hlo
+  constructor <;> linarith
+
 theorem restPointApproxSPE : Stmt_restPointApproxSPE := by
-  sorry
+  refine ⟨witness_true, fun G (hG : G.Valid) _ ε hε => ?_⟩
+  have hδ : 0 < 1 - G.discount := by linarith [hG.discount_lt_one]
+  have hlog : 0 ≤ Real.log G.numActions :=
+    Real.log_nonneg (by exact_mod_cast hG.numActions_pos)
+  refine ⟨ε * (1 - G.discount) / (Real.log G.numActions + 1), by positivity,
+    fun τ hτ hτ₀ θ hθr => ?_⟩
+  obtain ⟨hθ, hfix⟩ := (isRestPoint_iff hG τ θ).mp hθr
+  have hspe : G.IsSPE τ θ :=
+    isSPE_of_objective_le hG hθ ((objective_le_iff_fixed hG hτ hθ).mpr hfix)
+  refine ⟨hθ, fun i σ hσ s => ?_⟩
+  have h1 := hspe.2 i σ hσ s
+  have h2 := (continuationValue_bounds hG hτ.le (hθ.update i hσ) i s).2
+  have h3 := (continuationValue_bounds hG hτ.le hθ i s).1
+  have h4 : τ * Real.log G.numActions / (1 - G.discount) < ε := by
+    rw [div_lt_iff₀ hδ]
+    rw [lt_div_iff₀ (by linarith)] at hτ₀
+    nlinarith
+  linarith
 
 theorem equilibriumZero : Stmt_equilibriumZero := by
   sorry
