@@ -2136,7 +2136,9 @@ with the same attempt number, which names the runs it resumes. While an
 attempt of the current base waits, the scheduler resumes it before
 anything else (the action `resume`), and its round counts once none of
 its attempts waits. An attempt that stops a third time is closed as not
-verified. A usage limit ends the command; run it again once the limit has
+verified. A run that was to resume an attempt and did not start counts as
+a stop, and the attempt waits on; once it is closed that way, its snapshot
+stays. A usage limit ends the command; run it again once the limit has
 reset, and it resumes the attempts first. A command that is stopped or
 killed while Solvers run leaves their work trees, and the record lists the
 runs in flight; the next start of the scheduler settles them before it
@@ -2150,8 +2152,9 @@ leaves `runs/<run id>/resumable.json`: the unit, the branch, HEAD and the
 paths it changed. The next Prover of the same unit resumes it if the
 work tree is on that branch at that commit, or at the pipeline's own
 commit of its record of runs that followed, and holds no change but
-those paths. `calibrate` starts again on its `agent/` branch with those
-changes in the tree.
+those paths. `calibrate` stops after a Prover that was interrupted and left
+changes, so that no Prover of another domain works on them, and starts
+again on its `agent/` branch with those changes in the tree.
 
 ## Bot identity
 

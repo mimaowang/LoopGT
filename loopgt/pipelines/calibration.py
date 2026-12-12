@@ -276,6 +276,12 @@ def _prove_open(context: pipeline.Context, repository: delivery.Repository,
             return True
         if repository.git('rev-parse', 'HEAD') != before:
             records += _record_runs(context.root, domain.name, record.run_id)
+        if resume.interrupted(record) and repository.changed_paths():
+            # No other Prover works on what it left: the next calibrate
+            # resumes it.
+            context.log(f'{domain.name}: run {record.run_id} stopped and left '
+                        'changes; stopping')
+            break
     before = repository.git('rev-parse', 'HEAD')
     _commit_records(context, repository, records)
     resume.carry_forward(context.root, before,
@@ -378,7 +384,8 @@ def calibrate(root: pathlib.Path,
     branch = delivery.branch_for_agents(
         repository,
         f'{delivery.AGENT_PREFIX}calibration-{delivery.stamp()}',
-        allowed=resume.leftovers(root, repository, pipeline.PROVER_ROLE))
+        allowed=resume.leftovers(root, repository, pipeline.PROVER_ROLE,
+                                 'calibration:'))
     pipeline.check_later_round(context, repository, branch, options.deliver)
     start = repository.git('rev-parse', 'HEAD')
     voided = _prove_open(context, repository, branch, loaded, build_runner)

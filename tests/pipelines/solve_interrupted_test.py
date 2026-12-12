@@ -7,8 +7,10 @@ stand-in; git, the work trees, the snapshots and the runs are real.
 import json
 import shutil
 import unittest
+from unittest import mock
 
 from loopgt.core import paths
+from loopgt.pipelines import delivery
 from loopgt.pipelines import resume
 from loopgt.pipelines import solve
 from loopgt.pipelines import solve_interrupted
@@ -227,6 +229,33 @@ class InterruptedAttemptTest(fake_repo.TestCase):
         self.assertEqual(lower[-1]['outcome'], 'verified')
         self.assertNotEqual(lower[0]['number'], lower[-1]['number'])
         self.assertEqual(len(self.snapshots()), 1)
+
+    def test_a_resumption_that_does_not_start_waits_then_closes(self):
+        self.solve({
+            'lower': [{
+                'value': '17/12',
+                'commit': False,
+                'limit': True
+            }],
+            'upper': [{
+                'value': '2'
+            }]
+        })
+        with mock.patch.object(resume,
+                               'restore',
+                               side_effect=delivery.DeliveryError('no tree')):
+            outcome = self.solve({'lower': []})
+        lower = self.side(outcome, 'lower')
+        self.assertEqual(
+            [a['outcome'] for a in lower],
+            ['interrupted', 'interrupted', 'interrupted', 'not verified'])
+        self.assertIsNone(lower[1]['run_id'])
+        self.assertIn('did not start: no tree', lower[1]['problems'][-1])
+        self.assertIn('so it is closed', lower[-1]['problems'][-1])
+        # Its files stay for the operator, and no tree is left.
+        self.assertEqual(self.snapshots(), [lower[0]['snapshot']])
+        self.assertFalse(resume.tree_path(lower[0]['branch']).parent.exists())
+        self.assertEqual(self.state()['rounds'], 1)
 
     def test_a_brief_leaves_out_the_runs_that_were_resumed(self):
         self.solve(

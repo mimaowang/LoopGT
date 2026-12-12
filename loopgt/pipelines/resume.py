@@ -62,6 +62,9 @@ from loopgt.records import run_files
 REF_PREFIX = 'refs/loopgt/wip/'
 MOST_RESUMPTIONS = 2
 RECORD_NAME = 'resumable.json'
+# What a record of an interrupted run names as the run that resumed it once
+# it was resumed ``MOST_RESUMPTIONS`` times, so that no run resumes it.
+CLOSED = 'closed'
 # Files above this size stay out of a snapshot: the output of a numerical
 # search, not work that a later run needs.
 LARGEST_FILE = 20 * 1024 * 1024
@@ -411,7 +414,8 @@ def _parse(data: object) -> InTree | None:
 def find_in_tree(root: pathlib.Path,
                  repository: delivery.Repository,
                  role: str,
-                 unit: str | None = None) -> InTree | None:
+                 unit: str | None = None,
+                 prefix: str = '') -> InTree | None:
     """Finds the interrupted run that the next run of a role resumes.
 
     Args:
@@ -419,18 +423,22 @@ def find_in_tree(root: pathlib.Path,
         repository: The work tree.
         role: The role.
         unit: The unit, or None for any.
+        prefix: What the unit's name starts with.
 
     Returns:
         The latest record of an interrupted run of the role on the unit,
         on the current branch at the current HEAD, that no run resumed, and
         whose changes include every change in the work tree; None if there
-        is none.
+        is none, or if git cannot say where the work tree is.
     """
-    branch = repository.branch()
+    try:
+        branch = repository.branch()
+        head = repository.git('rev-parse', 'HEAD') if branch else ''
+        changes = set(repository.changed_paths()) if branch else set()
+    except delivery.DeliveryError:
+        return None
     if not branch:
         return None
-    head = repository.git('rev-parse', 'HEAD')
-    changes = set(repository.changed_paths())
     found = []
     for path in (root / paths.RUNS_DIR).glob(f'*/{RECORD_NAME}'):
         try:
@@ -441,6 +449,7 @@ def find_in_tree(root: pathlib.Path,
             continue
         here = (entry.role, entry.branch, entry.head) == (role, branch, head)
         if (here and unit in (None, entry.unit) and
+                entry.unit.startswith(prefix) and
                 changes <= set(entry.changes)):
             found.append(entry)
     return max(found,
@@ -478,6 +487,7 @@ def run_in_tree(context: pipeline.Context, repository: delivery.Repository,
         context.log(f'{unit}: the {role} run {found.runs[-1]} stopped, after '
                     f'{len(found.runs) - 1} resumption(s); this run starts '
                     'afresh on its files')
+        _save(root, dataclasses.replace(found, resumed_by=CLOSED))
         found = None
     conversation = bool(found and found.session and
                         pipeline.resumes_sessions(context, role))
@@ -492,11 +502,16 @@ def run_in_tree(context: pipeline.Context, repository: delivery.Repository,
         _save(root, dataclasses.replace(found, resumed_by=record.run_id))
         note_resumption(root, record.run_id, found.runs)
     if interrupted(record):
+        try:
+            where = (repository.branch(), repository.git('rev-parse', 'HEAD'),
+                     tuple(repository.changed_paths()))
+        except delivery.DeliveryError:
+            return record
         left = InTree(role=role,
                       unit=unit,
-                      branch=repository.branch(),
-                      head=repository.git('rev-parse', 'HEAD'),
-                      changes=tuple(repository.changed_paths()),
+                      branch=where[0],
+                      head=where[1],
+                      changes=where[2],
                       runs=(found.runs if found else ()) + (record.run_id,),
                       session=session(root, record.run_id,
                                       pipeline.report_format(context, role)),
@@ -552,9 +567,10 @@ def with_resumed(root: pathlib.Path, run_ids: Sequence[str]) -> list[str]:
     return found
 
 
-def leftovers(root: pathlib.Path, repository: delivery.Repository,
-              role: str) -> tuple[str, ...]:
-    """The uncommitted paths that an interrupted run of a role left in the
-    work tree, which its resumption may find there (``find_in_tree``)."""
-    found = find_in_tree(root, repository, role)
+def leftovers(root: pathlib.Path, repository: delivery.Repository, role: str,
+              prefix: str) -> tuple[str, ...]:
+    """The uncommitted paths that an interrupted run of a role, on a unit
+    whose name starts with prefix, left in the work tree, which its
+    resumption may find there (``find_in_tree``)."""
+    found = find_in_tree(root, repository, role, prefix=prefix)
     return found.changes if found else ()

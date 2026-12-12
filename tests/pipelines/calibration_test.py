@@ -220,6 +220,22 @@ class CalibrateTest(fake_repo.TestCase):
         ]
         self.assertEqual(recorded, [first.run_ids[0], second.run_ids[0]])
 
+    def test_a_prover_that_stops_with_changes_stops_the_loop(self):
+        fake_repo.write_domain(self.root, name='more')
+        fake_repo.git(self.root, 'add', '-A')
+        fake_repo.git(self.root, 'commit', '-q', '-m', 'Another domain.')
+        tasks = []
+
+        def agent(argv, cwd, env, stdin):
+            del argv, stdin  # Unused.
+            tasks.append(env['LOOPGT_RUN_DIR'])
+            (cwd / 'Partial.lean').write_text('-- half a proof\n')
+            return 1
+
+        outcome = self._calibrate(agent, names=['toy', 'more'])
+        self.assertEqual(len(tasks), 1)
+        self.assertEqual(len(outcome.run_ids), 1)
+
     def test_bot_proves_pushes_and_opens_the_pull_request(self):
         recorder = fake_repo.RecordingRunner()
         outcome = calibration.calibrate(

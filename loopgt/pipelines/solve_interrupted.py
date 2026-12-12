@@ -21,8 +21,10 @@ completes, and its round counts only then. A run that stopped on a usage
 limit ends the invocation first: the next one, after the limit has reset,
 resumes it. An attempt that stops more than ``resume.MOST_RESUMPTIONS`` times
 is closed as not verified, and so is one that waits on another base
-(``close_moved``), whose snapshot stays for the operator to read. The
-snapshot of an attempt that ended otherwise is deleted with its branch.
+(``close_moved``), whose snapshot stays for the operator to read. A run
+that was to resume an attempt and did not start counts as a stop, and the
+attempt waits on (``unstarted``); closed that way, its snapshot stays too.
+The snapshot of an attempt that ended otherwise is deleted with its branch.
 
 If the command itself stops while Solvers run, their trees and the list of
 them in the file of the attempts (``running``) stay, and the next start
@@ -193,9 +195,9 @@ def prepare(scheduler: Any, job: Job) -> pathlib.Path | Exception:
     """Makes a job's work tree: a new branch from the base, or, for a
     resumed run, its branch with the files of its snapshot, at the path of
     the run it resumes. A failure is the job's."""
+    tree = resume.tree_path(job.branch)
     try:
         if job.resumes and job.snapshot:
-            tree = resume.tree_path(job.branch)
             resume.restore(scheduler.root, scheduler.repository, job.snapshot,
                            job.branch, tree)
             return tree
@@ -204,6 +206,7 @@ def prepare(scheduler: Any, job: Job) -> pathlib.Path | Exception:
         return resume.new_tree(scheduler.root, scheduler.repository,
                                scheduler.base, job.branch)
     except (delivery.DeliveryError, OSError) as error:
+        resume.remove_tree(scheduler.repository, tree)
         return error
 
 
@@ -282,6 +285,28 @@ def entry(scheduler: Any, job: Job, record: run_record.RunRecord,
     return attempt
 
 
+def unstarted(scheduler: Any, job: Job, error: Exception) -> dict:
+    """The entry of a run that was to resume an attempt and did not start,
+    or left no record: the attempt waits on as it was, and counts it as a
+    stop; past ``MOST_RESUMPTIONS`` resumptions it is closed, and its
+    snapshot kept."""
+    attempts = scheduler.state['attempts']
+    last = dict(solve_state.last_entries(attempts).get(job.number) or {})
+    problem = f'the run that was to resume it did not start: {error}'
+    if (last.get('outcome') != solve_state.INTERRUPTED or
+            solve_state.interruptions(attempts,
+                                      job.number) > resume.MOST_RESUMPTIONS):
+        attempt = failed(scheduler, job, None, [
+            problem, 'so it is closed; its files stay in '
+            f'{last.get("snapshot") or "no snapshot"}'
+        ])
+        attempt.update(snapshot=last.get('snapshot'),
+                       snapshot_commit=last.get('snapshot_commit'))
+        return attempt
+    last.update(run_id=None, problems=[*(last.get('problems') or []), problem])
+    return last
+
+
 def resume_jobs(scheduler: Any) -> list[Job]:
     """The runs that resume the attempts that wait (module docstring)."""
     attempts = scheduler.state['attempts']
@@ -327,6 +352,8 @@ def settle(scheduler: Any, job: Job, record: run_record.RunRecord | Exception,
         if kept is not None and kept.snapshot is not None:
             attempt.update(snapshot=kept.snapshot.ref,
                            snapshot_commit=kept.snapshot.commit)
+    elif job.resumes and not isinstance(record, run_record.RunRecord):
+        attempt = unstarted(scheduler, job, record)
     elif kept is not None and not tampered:
         attempt = entry(scheduler, job, record, kept)
     else:

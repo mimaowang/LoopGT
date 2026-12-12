@@ -159,8 +159,11 @@ class RunInTreeTest(fake_repo.TestCase):
         self.assertEqual(found.runs, (first.run_id,))
         self.assertEqual(found.changes, ('Partial.lean',))
         self.assertEqual(
-            resume.leftovers(self.root, self.repository, pipeline.PROVER_ROLE),
-            ('Partial.lean',))
+            resume.leftovers(self.root, self.repository, pipeline.PROVER_ROLE,
+                             'calibration:'), ('Partial.lean',))
+        self.assertEqual(
+            resume.leftovers(self.root, self.repository, pipeline.PROVER_ROLE,
+                             'repair:'), ())
         second = self.run_prover(agent)
         argv = agent.calls[1]['argv']
         self.assertEqual(argv[argv.index('--resume') + 1],
@@ -184,11 +187,12 @@ class RunInTreeTest(fake_repo.TestCase):
         self.assertNotIn('--resume', agent.calls[2]['argv'])
 
     def test_a_run_resumed_twice_is_not_resumed_again(self):
-        agent = ProverAgent(1, 1, 1, 0)
-        for _ in range(4):
+        agent = ProverAgent(1, 1, 1, 1, 0)
+        for _ in range(5):
             self.run_prover(agent)
+        # The fourth starts afresh, and the fifth resumes the fourth.
         self.assertEqual(['--resume' in call['argv'] for call in agent.calls],
-                         [False, True, True, False])
+                         [False, True, True, False, True])
 
     def test_a_commit_of_the_pipeline_carries_the_record_forward(self):
         agent = ProverAgent(1, 0)
