@@ -771,6 +771,101 @@
       },
       "unit": "affine_congestion@sequential_poa_n_players"
     },
+    "algorithmic_collusion@mixed_equilibria_unstable/calibration/20261212T022019Z": {
+      "audit": {
+        "proofs": {
+          "lean/LoopGT/Domains/AlgorithmicCollusion/Challenges/MixedEquilibriaUnstable/Calibration/Basic.lean": "4d98c764a016ecc19a4875e3bacccb1c98b96bb841c63ff6424fc17424388955",
+          "lean/LoopGT/Domains/AlgorithmicCollusion/Challenges/MixedEquilibriaUnstable/Calibration/Coord.lean": "735e5a1c0988ec65b511dedbf5a49abb1ffef7664fa6b02109f32b8d86e686d7",
+          "lean/LoopGT/Domains/AlgorithmicCollusion/Challenges/MixedEquilibriaUnstable/Calibration/PD.lean": "0b73b7cca1176e9fe41a1b88a4098852f1f78202f58eecdb4165f21bb397b5e5",
+          "lean/LoopGT/Domains/AlgorithmicCollusion/Challenges/MixedEquilibriaUnstable/Calibration/Proof.lean": "bc0d751652af693abf21e093b563dabd2d42354dbd0c0e0eab50e6188da6a4ea"
+        },
+        "proved": {
+          "LoopGT.AlgorithmicCollusion.Challenges.MixedEquilibriaUnstable.Calibration.complexEigenvalue": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "LoopGT.AlgorithmicCollusion.Challenges.MixedEquilibriaUnstable.Calibration.equilibriumNotRestPoint": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "LoopGT.AlgorithmicCollusion.Challenges.MixedEquilibriaUnstable.Calibration.everyRestPoint": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "LoopGT.AlgorithmicCollusion.Challenges.MixedEquilibriaUnstable.Calibration.fieldWeight": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "LoopGT.AlgorithmicCollusion.Challenges.MixedEquilibriaUnstable.Calibration.jacobianNonzero": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "LoopGT.AlgorithmicCollusion.Challenges.MixedEquilibriaUnstable.Calibration.nearFixedRadius": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "LoopGT.AlgorithmicCollusion.Challenges.MixedEquilibriaUnstable.Calibration.noRecallField": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "LoopGT.AlgorithmicCollusion.Challenges.MixedEquilibriaUnstable.Calibration.partlyPure": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "LoopGT.AlgorithmicCollusion.Challenges.MixedEquilibriaUnstable.Calibration.perturbationDependence": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "LoopGT.AlgorithmicCollusion.Challenges.MixedEquilibriaUnstable.Calibration.positiveRealPart": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "LoopGT.AlgorithmicCollusion.Challenges.MixedEquilibriaUnstable.Calibration.smallPerturbation": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "LoopGT.AlgorithmicCollusion.Challenges.MixedEquilibriaUnstable.Calibration.witness": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        }
+      },
+      "content": {
+        "domains/algorithmic_collusion/challenges/mixed_equilibria_unstable.json": "2c3b63cc32adc3133652e193020f0528a1546f75d55385b0cf0f38935b134057",
+        "lean/LoopGT/Domains/AlgorithmicCollusion/Challenges/MixedEquilibriaUnstable.lean": "867b97c5935dc414ff1888da4a2e1152275790e6abf9b7357d405dd597bd3a0a"
+      },
+      "files": {
+        "domains/algorithmic_collusion/challenges/mixed_equilibria_unstable/calibration.json": "8634fc48b2fcc7842111160a5c18da865c9ec24f88394aaa9b2adb3a13d80d0f",
+        "lean/LoopGT/Domains/AlgorithmicCollusion/Challenges/MixedEquilibriaUnstable/Calibration.lean": "e68b5a3f65b418a761f81f28fc35c3b1bb747a42dc706ac375312c4bebf75c57"
+      },
+      "imports": {
+        "lean/LoopGT/Domains/AlgorithmicCollusion/Setup.lean": "dbd5b0b04614c654d308e75e12db518bf42a793422352365ddc26dc005c37501"
+      },
+      "kind": "calibration",
+      "origin": "seal",
+      "recorded_at": "2026-12-12T02:20:19+00:00",
+      "review": {
+        "backend": "claude-code",
+        "endpoint": null,
+        "file": "domains/algorithmic_collusion/challenges/mixed_equilibria_unstable_review_agent.md",
+        "model": "claude-opus-5-5",
+        "run_id": "20261212T021403Z-setup_reviewer-claude-code-6f94",
+        "sha256": "4c31fd09c06a750c741ca34ccd3fe489e6bd33873cae70fd458ab4942573e9e9"
+      },
+      "unit": "algorithmic_collusion@mixed_equilibria_unstable"
+    },
     "algorithmic_collusion@sbrd_convergence_repeated_potential/calibration/20261212T002924Z": {
       "audit": {
         "proofs": {
@@ -2307,6 +2402,26 @@
         "sha256": "7b565e1e0af84a829755bb811aceaa55ca84aea7277d17dc9cb750f324f6a7c2"
       },
       "sealed_at": "2026-12-11T22:59:42+00:00"
+    },
+    "algorithmic_collusion@mixed_equilibria_unstable": {
+      "domain": "algorithmic_collusion",
+      "files": {
+        "domains/algorithmic_collusion/challenges/mixed_equilibria_unstable.json": "2c3b63cc32adc3133652e193020f0528a1546f75d55385b0cf0f38935b134057",
+        "lean/LoopGT/Domains/AlgorithmicCollusion/Challenges/MixedEquilibriaUnstable.lean": "867b97c5935dc414ff1888da4a2e1152275790e6abf9b7357d405dd597bd3a0a"
+      },
+      "imports": {
+        "lean/LoopGT/Domains/AlgorithmicCollusion/Setup.lean": "dbd5b0b04614c654d308e75e12db518bf42a793422352365ddc26dc005c37501"
+      },
+      "kind": "challenge",
+      "review": {
+        "backend": "claude-code",
+        "endpoint": null,
+        "file": "domains/algorithmic_collusion/challenges/mixed_equilibria_unstable_review_agent.md",
+        "model": "claude-opus-5-5",
+        "run_id": "20261212T021403Z-setup_reviewer-claude-code-6f94",
+        "sha256": "4c31fd09c06a750c741ca34ccd3fe489e6bd33873cae70fd458ab4942573e9e9"
+      },
+      "sealed_at": "2026-12-12T02:20:19+00:00"
     },
     "algorithmic_collusion@sbrd_convergence_repeated_potential": {
       "domain": "algorithmic_collusion",
