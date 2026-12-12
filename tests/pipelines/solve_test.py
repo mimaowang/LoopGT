@@ -68,33 +68,51 @@ class ScriptedSolver:
     proves it), ``extra`` (another file it also changes), ``code`` (the exit
     code of the run), ``commit`` (whether it commits), ``searched`` (what it
     says it searched without success), ``helper`` (it starts a run of its
-    own). It ends with the four closing lines.
+    own), ``write`` (files it leaves uncommitted, by path), ``stop`` (it
+    exits with ``code``, 1 by default, before its closing lines), ``limit``
+    (it stops on a usage limit), ``interrupt`` (the command stops while it
+    runs). It ends with the four closing lines, unless it stops. A claim
+    that a resumed run finds in its tree is not scaffolded again.
 
     Attributes:
         tasks: The task of each run, by direction.
+        calls: The command line, the work tree and the files of ``notes/``
+            and ``Claims/`` that it found, of each run, by direction.
     """
 
     def __init__(self, lean: ProvedTheorems, plans: dict[str, list[dict]]):
         self.lean = lean
         self.plans = {side: list(found) for side, found in plans.items()}
         self.tasks: dict[str, list[str]] = {}
+        self.calls: dict[str, list[dict]] = {}
         self.lock = threading.Lock()
 
     def __call__(self, argv, cwd, env, stdin):
-        del argv, stdin  # Unused.
+        del stdin  # Unused.
         task = (cwd / env[run_record.RUN_DIR_ENV] / 'prompt.md').read_text()
         side = _DIRECTION.search(task).group(1)
+        found = sorted(
+            path.relative_to(cwd).as_posix()
+            for folder in ('notes', 'lean')
+            for path in (cwd / folder).rglob('*')
+            if path.is_file() and ('notes' == folder or 'Proof' in path.name))
         with self.lock:
             self.tasks.setdefault(side, []).append(task)
+            self.calls.setdefault(side, []).append({
+                'argv': list(argv),
+                'cwd': cwd,
+                'found': found
+            })
             plan = self.plans[side].pop(0)
         if plan.get('raises'):
             raise OSError('the agent is not installed')
         value = plan.get('value')
-        scaffold.new_solution(cwd, QUESTION, side, value, 'scripted 1.0',
-                              'scripted-model')
         claim = solutions.claim_name(
             QUESTION, side,
             None if value is None else solutions.parse_value(value))
+        if not (cwd / 'domains' / 'toy' / 'claims' / f'{claim}.json').exists():
+            scaffold.new_solution(cwd, QUESTION, side, value, 'scripted 1.0',
+                                  'scripted-model')
         if plan.get('proves', True):
             self.lean.add(f'{solutions.namespace("toy", claim)}.'
                           f'{solutions.THEOREM}')
@@ -114,13 +132,30 @@ class ScriptedSolver:
             fake_repo.git(cwd, 'add', '-A')
             fake_repo.git(cwd, 'commit', '-q', '-m',
                           f'Solve {QUESTION} in the direction {side}')
-        said = 'proved' if plan.get('proves', True) else 'failed'
-        (cwd / env[run_record.RUN_DIR_ENV] / run_record.OUTPUT_NAME).write_text(
-            f'Done.\nATTEMPT: {said} {value or ""}\n'
-            f'METHOD: {plan.get("method", "by hand")}\n'
-            f'OBSTACLE: {plan.get("obstacle", "none")}\n'
-            f'SEARCHED: {plan.get("searched", "none")}\n')
-        return plan.get('code', 0)
+        for name, text in (plan.get('write') or {}).items():
+            (cwd / name).parent.mkdir(parents=True, exist_ok=True)
+            (cwd / name).write_text(text)
+        return _end(plan,
+                    cwd / env[run_record.RUN_DIR_ENV] / run_record.OUTPUT_NAME)
+
+
+def _end(plan: dict, output: pathlib.Path) -> int:
+    """Ends a scripted Solver's run as its plan says, and returns its exit
+    code: stopped, on a usage limit, or with the four closing lines."""
+    if plan.get('interrupt'):
+        raise KeyboardInterrupt
+    if plan.get('stop'):
+        output.write_text('Working on it.\n')
+        return plan.get('code', 1)
+    if plan.get('limit'):
+        output.write_text('You have hit your usage limit. Resets in 2 hours.\n')
+        return 1
+    said = 'proved' if plan.get('proves', True) else 'failed'
+    output.write_text(f'Done.\nATTEMPT: {said} {plan.get("value") or ""}\n'
+                      f'METHOD: {plan.get("method", "by hand")}\n'
+                      f'OBSTACLE: {plan.get("obstacle", "none")}\n'
+                      f'SEARCHED: {plan.get("searched", "none")}\n')
+    return plan.get('code', 0)
 
 
 HELPER = '20261205T120000Z-explorer-claude-code-5e6f'

@@ -103,6 +103,7 @@ from loopgt.pipelines import claim_review
 from loopgt.pipelines import delivery
 from loopgt.pipelines import misreadings
 from loopgt.pipelines import pipeline
+from loopgt.pipelines import resume
 from loopgt.pipelines import setup
 from loopgt.pipelines import stall
 from loopgt.records import frontier
@@ -219,12 +220,16 @@ class _Challenge:
     def run(self,
             role: str,
             task: str,
-            review_unit: str | None = None) -> run_record.RunRecord:
+            review_unit: str | None = None,
+            session: str | None = None) -> run_record.RunRecord:
         """Runs a role in place (``pipeline.run_in_place``)."""
-        return pipeline.run_in_place(
-            self.context, delivery.Repository(self.context.root,
-                                              self.git_runner), role, task,
-            review_unit)
+        return pipeline.run_in_place(self.context,
+                                     delivery.Repository(
+                                         self.context.root, self.git_runner),
+                                     role,
+                                     task,
+                                     review_unit,
+                                     session=session)
 
 
 @dataclasses.dataclass
@@ -445,9 +450,11 @@ def _run_prover(challenge: _Challenge, open_targets: dict[str, str]) -> str:
         name: (root / name).read_bytes() if (root / name).is_file() else None
         for name in _files(root, unit)
     }
-    record = challenge.run(
-        pipeline.PROVER_ROLE,
-        challenge_tasks.prover(challenge.subject, open_targets))
+    record = resume.run_in_tree(
+        challenge.context, delivery.Repository(root, challenge.git_runner),
+        pipeline.PROVER_ROLE, unit.name,
+        challenge_tasks.prover(challenge.subject, open_targets), lambda text,
+        session: challenge.run(pipeline.PROVER_ROLE, text, session=session))
     _restore(challenge, files)
     pipeline.require_ok(record)
     return record.run_id
@@ -650,10 +657,10 @@ def _record_runs(challenge: _Challenge, round_number: int) -> None:
     record of runs (``unit_runs``)."""
     root, domain = challenge.context.root, challenge.unit.domain
     try:
-        unit_runs.record_runs(root, f'{paths.DOMAINS_DIR}/{domain}',
-                              [(run_id, round_number)
-                               for run_id in unit_runs.with_descendants(
-                                   root, challenge.context.run_ids)])
+        unit_runs.record_runs(
+            root, f'{paths.DOMAINS_DIR}/{domain}',
+            [(run_id, round_number) for run_id in unit_runs.with_descendants(
+                root, resume.with_resumed(root, challenge.context.run_ids))])
     except unit_runs.RunsError as error:
         challenge.context.log(f'{domain}: {unit_runs.FILE_NAME} not updated: '
                               f'{error}')

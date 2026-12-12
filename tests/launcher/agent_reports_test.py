@@ -359,5 +359,39 @@ class AntigravityStreamJsonTest(unittest.TestCase):
         self.assertEqual(reader.feed('plain text\n').message, 'plain text')
 
 
+class SessionIdTest(unittest.TestCase):
+    """The id of a run's session, which a later run resumes."""
+
+    def _events(self, *events) -> pathlib.Path:
+        # pylint: disable-next=consider-using-with
+        temp_dir = tempfile.TemporaryDirectory()
+        self.addCleanup(temp_dir.cleanup)
+        path = pathlib.Path(temp_dir.name) / agent_reports.EVENTS_NAME
+        path.write_text(''.join(json.dumps(event) + '\n' for event in events))
+        return path
+
+    def test_each_format_names_its_session_where_it_does(self):
+        claude = self._events(
+            {
+                'type': 'system',
+                'subtype': 'init',
+                'session_id': '19f4b17e-6b1b'
+            }, {'type': 'result'})
+        self.assertEqual(agent_reports.session_id('claude-stream-json', claude),
+                         '19f4b17e-6b1b')
+        codex = self._events({'type': 'thread.started', 'thread_id': 't-7'})
+        self.assertEqual(agent_reports.session_id('codex-json', codex), 't-7')
+        self.assertIsNone(
+            agent_reports.session_id('antigravity-stream-json', claude))
+        self.assertIsNone(agent_reports.session_id(None, claude))
+
+    def test_a_missing_or_odd_id_is_none(self):
+        odd = self._events({'type': 'system', 'session_id': '../etc'})
+        self.assertIsNone(agent_reports.session_id('claude-stream-json', odd))
+        self.assertIsNone(
+            agent_reports.session_id('claude-stream-json',
+                                     odd.parent / 'missing.jsonl'))
+
+
 if __name__ == '__main__':
     unittest.main()

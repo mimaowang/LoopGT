@@ -66,6 +66,14 @@ Three keys of a row describe what a run uses, so that its record can say it:
 * ``version``: arguments that make the executable print its version. The
   launcher runs it after a run whose report did not name the version, for
   example an interactive one.
+* ``resume``: arguments that make a headless run go on in the session of an
+  earlier run, with ``{session}`` for its id, which the report names
+  (``agent_reports.session_id``). They come before the prompt, which is
+  then the next message of that session. A pipeline that resumes an
+  interrupted run uses them (``loopgt.pipelines.resume``); a row without
+  them resumes no session, and the pipeline gives its new run the files and
+  the checkpoint alone. The shipped ``claude-code`` row has them, checked
+  with a real run; ``codex`` and ``antigravity`` have none so far.
 
 
 Configuration
@@ -171,13 +179,15 @@ _PROMPT_MODES = ('argument', 'stdin')
 _ROW_KEYS = frozenset({
     'description', 'executable', 'protocols', 'settings_format', 'prompt',
     'effort', 'default_model', 'report', 'version', 'user_config',
-    'sign_in_environment', 'rules'
+    'sign_in_environment', 'resume', 'rules'
 })
 _RULE_KEYS = frozenset({
     'when', 'settings', 'arguments', 'environment', 'isolates', 'prompt_flag',
     'stop_if_printed', 'stop_unless_logged'
 })
 KEY_PLACEHOLDER = '{api_key}'
+# The id of the session that a run resumes, in a row's ``resume``.
+SESSION_PLACEHOLDER = '{session}'
 _LEVEL = re.compile(r'[a-z][a-z0-9-]*')
 
 
@@ -239,6 +249,9 @@ class Backend:
         user_config: What the agent can load from the user's own
             configuration, out of ``USER_CONFIG``.
         sign_in_environment: The variables that the agent's sign-in needs.
+        resume: Arguments that resume the session of an earlier run, with
+            ``SESSION_PLACEHOLDER`` for its id; empty if the row resumes
+            none.
     """
     name: str
     description: str
@@ -256,6 +269,14 @@ class Backend:
     version: tuple[str, ...] = ()
     user_config: tuple[str, ...] = ()
     sign_in_environment: tuple[str, ...] = ()
+    resume: tuple[str, ...] = ()
+
+    def resume_arguments(self, session: str) -> tuple[str, ...]:
+        """The arguments that resume a session, none if the row has no
+        ``resume``."""
+        return tuple(
+            argument.replace(SESSION_PLACEHOLDER, session)
+            for argument in self.resume)
 
 
 @dataclasses.dataclass(frozen=True)
@@ -502,8 +523,8 @@ def _parse_run_keys(name: str, raw: dict, rules: Sequence[Rule]) -> dict:
 
     Returns:
         ``efforts``, ``default_effort``, ``effort_separator``,
-        ``default_model``, ``report``, ``version``, ``user_config`` and
-        ``sign_in_environment``.
+        ``default_model``, ``report``, ``version``, ``user_config``,
+        ``sign_in_environment`` and ``resume``.
     """
     efforts, default_effort, separator = _parse_effort(name, raw.get('effort'))
     default_model = raw.get('default_model')
@@ -527,6 +548,13 @@ def _parse_run_keys(name: str, raw: dict, rules: Sequence[Rule]) -> dict:
             re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]*', item) for item in sign_in)):
         raise BackendError(f'backend "{name}": sign_in_environment must be a '
                            'list of variable names')
+    resume = raw.get('resume', [])
+    if not (_is_string_list(resume) and
+            (not resume or sum(SESSION_PLACEHOLDER in item for item in resume)
+             == 1) and not any(KEY_PLACEHOLDER in item for item in resume)):
+        raise BackendError(
+            f'backend "{name}": resume must be a list of arguments, one of '
+            f'which holds {SESSION_PLACEHOLDER}')
     return {
         'efforts':
             efforts,
@@ -544,6 +572,8 @@ def _parse_run_keys(name: str, raw: dict, rules: Sequence[Rule]) -> dict:
             _parse_user_config(name, raw.get('user_config', []), rules),
         'sign_in_environment':
             tuple(sign_in),
+        'resume':
+            tuple(resume),
     }
 
 

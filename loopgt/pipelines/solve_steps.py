@@ -9,6 +9,8 @@ a row of steps, each one an action (``actions``):
 *   ``literature``: a search of the literature (``solve_literature``);
 *   ``solve_round``: a round of Solvers and the checks of their attempts
     (``solve``, "Rounds" and "Checking");
+*   ``resume``: one Solver for each attempt whose run stopped before it
+    completed, on what that run left (``solve_interrupted``);
 *   ``stop``: the end of the task.
 
 The scheduler (``solve``) carries each of them out. This module says which
@@ -22,6 +24,8 @@ Before each step the task says which actions are allowed (``Task.menu``):
 *   no round after ``rounds`` rounds, once a conjecture is settled or the
     two sides of a bound meet, or after a search whose conclusion a person
     has to read: then ``stop`` alone;
+*   while an attempt waits to be resumed, ``resume`` and ``stop`` alone:
+    its round is not over until it has run to its end;
 *   an Advisor where an attempt ran and did not hold that no Advisor has
     read, a planner where the round has no plan yet, a search where the
     attempts stall (``solve_literature.wanted``): each at most once before
@@ -37,9 +41,10 @@ the menu what the budget no longer pays for (``executor``, "The cap").
 The default policy
 ==================
 
-``Task.default`` is the fixed order that the scheduler always had: before
-a round an Advisor, if ``advisor`` is set and one is on the menu; then a
-planner, if ``planning`` is set and the round is worth a plan
+``Task.default`` is the fixed order that the scheduler always had, after
+the attempts that wait to be resumed: before a round an Advisor, if
+``advisor`` is set and one is on the menu; then a planner, if ``planning``
+is set and the round is worth a plan
 (``solve_planning.wanted``); then the round, as the scheduler deals it;
 until the rounds are run. It never starts a search.
 
@@ -97,6 +102,11 @@ ROUND = actions.Action(
     'solve_round', actions.ROUND,
     'A round of Solvers in parallel, each in one direction, and the checks '
     'of their attempts. This is the only action that can verify anything.')
+RESUME = actions.Action(
+    'resume', actions.ROUND,
+    'One Solver for each attempt whose run stopped before it completed, on '
+    'the files that run left and, where its backend can, in its session; '
+    'then the checks of the attempts, as for a round.')
 SIDES = 'sides'
 
 
@@ -149,6 +159,18 @@ class Task:
         if (scheduler.halted or state['rounds'] >= options.rounds or
                 scheduler.settled(scheduler.best())):
             return [stop]
+        waiting = solve_state.pending(state['attempts'], scheduler.base)
+        if waiting:
+            return [
+                actions.Offer(
+                    RESUME,
+                    now=f'{len(waiting)} attempt(s) of round {self.at} '
+                    'stopped before their runs completed, and wait to be '
+                    'resumed: ' + ', '.join(
+                        f'{attempt.get("side")} (run {attempt.get("run_id")}, '
+                        f'{attempt.get("ended") or "stopped"})'
+                        for attempt in waiting) + '.'), stop
+            ]
         tried = self._tried()
         attempts = state['attempts']
         offers = []
@@ -206,6 +228,10 @@ class Task:
         scheduler = self.scheduler
         options = scheduler.options
         number = scheduler.state['rounds'] + 1
+        if actions.offered(menu, RESUME.name):
+            return actions.Decision(
+                RESUME.name, {},
+                f'round {number} has attempts that wait to be resumed')
         if actions.offered(menu, ROUND.name) is None:
             if scheduler.halted:
                 why = scheduler.halted
@@ -245,6 +271,8 @@ class Task:
                 return 'no plan that can be used: the round runs without one'
             return 'a plan for the round: ' + '; '.join(
                 f'{route.side}, {route.family}' for route in routes)
+        if decision.action == RESUME.name:
+            return scheduler.resume_attempts()
         if decision.action == ROUND.name:
             routes = scheduler.routes()
             sides = ([route.side for route in routes]

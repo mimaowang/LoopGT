@@ -23,6 +23,12 @@ commit of the pipeline's after the Provers' commits.
 
 A voided run stops everything: an agent changed protected files, so no
 later run may build on its output.
+
+A Prover run that stops before it completes, on a usage limit for example,
+is recorded as interrupted (``resume.run_in_tree``). Run again on its branch
+with nothing changed since, the pipeline takes the files that it left in
+the work tree, and the domain's next Prover resumes it, in its session
+where the backend can; its record of runs names the interrupted runs too.
 """
 
 from collections.abc import Mapping, Sequence
@@ -39,6 +45,7 @@ from loopgt.launcher import run_record
 from loopgt.launcher import runner
 from loopgt.pipelines import delivery
 from loopgt.pipelines import pipeline
+from loopgt.pipelines import resume
 from loopgt.records import ledger
 from loopgt.records import unit_runs
 
@@ -209,8 +216,9 @@ def render_report(root: pathlib.Path,
 
 
 def _run_prover(context: pipeline.Context, repository: delivery.Repository,
-                branch: str, task: str) -> run_record.RunRecord:
-    """Runs a Prover; the first one gets the branch, if it can start.
+                branch: str, domain: str, task: str) -> run_record.RunRecord:
+    """Runs a domain's Prover, resuming its interrupted run if there is one
+    (module docstring); the first one gets the branch, if it can start.
 
     Raises:
         run_record.RunRefusedError, backends.BackendError: If the run could not
@@ -218,11 +226,23 @@ def _run_prover(context: pipeline.Context, repository: delivery.Repository,
         run_record.AgentNotFoundError: If the agent did not start. The branch is
             gone if it was created for this run.
     """
-    if context.run_ids:
-        return pipeline.run_role(context, pipeline.PROVER_ROLE, task)
-    pipeline.check_start(context, pipeline.PROVER_ROLE)
-    return pipeline.run_role_on_branch(context, repository, branch,
-                                       pipeline.PROVER_ROLE, task)
+
+    def run(text: str, session: str | None) -> run_record.RunRecord:
+        if context.run_ids:
+            return pipeline.run_role(context,
+                                     pipeline.PROVER_ROLE,
+                                     text,
+                                     session=session)
+        pipeline.check_start(context, pipeline.PROVER_ROLE)
+        return pipeline.run_role_on_branch(context,
+                                           repository,
+                                           branch,
+                                           pipeline.PROVER_ROLE,
+                                           text,
+                                           session=session)
+
+    return resume.run_in_tree(context, repository, pipeline.PROVER_ROLE,
+                              f'calibration:{domain}', task, run)
 
 
 def _prove_open(context: pipeline.Context, repository: delivery.Repository,
@@ -248,7 +268,7 @@ def _prove_open(context: pipeline.Context, repository: delivery.Repository,
             context.log(f'{domain.name}: every Setup target is proved')
             continue
         before = repository.git('rev-parse', 'HEAD')
-        record = _run_prover(context, repository, branch,
+        record = _run_prover(context, repository, branch, domain.name,
                              prover_task(domain, open_targets))
         if record.status == run_record.VOIDED:
             context.log(
@@ -256,7 +276,10 @@ def _prove_open(context: pipeline.Context, repository: delivery.Repository,
             return True
         if repository.git('rev-parse', 'HEAD') != before:
             records += _record_runs(context.root, domain.name, record.run_id)
+    before = repository.git('rev-parse', 'HEAD')
     _commit_records(context, repository, records)
+    resume.carry_forward(context.root, before,
+                         repository.git('rev-parse', 'HEAD'))
     return False
 
 
@@ -269,8 +292,8 @@ def _record_runs(root: pathlib.Path, domain: str, run_id: str) -> list[str]:
     """
     unit_dir = f'{paths.DOMAINS_DIR}/{domain}'
     added = unit_runs.record_runs(
-        root, unit_dir,
-        [(run, None) for run in unit_runs.with_descendants(root, [run_id])])
+        root, unit_dir, [(run, None) for run in unit_runs.with_descendants(
+            root, resume.with_resumed(root, [run_id]))])
     return unit_runs.committed_paths(unit_dir) if added else []
 
 
@@ -353,7 +376,9 @@ def calibrate(root: pathlib.Path,
                                     roles=(pipeline.PROVER_ROLE,))
     repository = delivery.Repository(root, git_runner)
     branch = delivery.branch_for_agents(
-        repository, f'{delivery.AGENT_PREFIX}calibration-{delivery.stamp()}')
+        repository,
+        f'{delivery.AGENT_PREFIX}calibration-{delivery.stamp()}',
+        allowed=resume.leftovers(root, repository, pipeline.PROVER_ROLE))
     pipeline.check_later_round(context, repository, branch, options.deliver)
     start = repository.git('rev-parse', 'HEAD')
     voided = _prove_open(context, repository, branch, loaded, build_runner)

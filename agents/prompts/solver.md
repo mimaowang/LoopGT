@@ -97,6 +97,14 @@ When a pipeline started you (`auto-paper --auto-solve` or `auto-solve`):
     solution there; do not push and open no pull request. The scheduler
     that started you checks it itself, and delivers it if it is the best of
     its direction.
+*   Keep a short checkpoint in `notes/checkpoint_solve.md` in your work
+    tree, and bring it up to date whenever you finish a step: what is
+    proved and compiles, what is left, and the next step. If your run
+    stops before it ends, on a usage limit for example, the scheduler keeps
+    your files and the checkpoint, and the next run of your attempt goes on
+    from them. A task that begins by saying that an earlier run of it
+    stopped is such a run: go on from where that run stood, as the task
+    says.
 *   The task names the best value of each direction so far, and the
     method, the obstacle and what was searched without success of each
     earlier attempt in yours. Beat that value; do not repeat a method that

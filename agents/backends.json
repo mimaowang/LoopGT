@@ -17,6 +17,7 @@
         "skills", "hooks", "environment"
       ],
       "sign_in_environment": ["CLAUDE_CONFIG_DIR"],
+      "resume": ["--resume", "{session}"],
       "rules": [
         {
           "when": "always",

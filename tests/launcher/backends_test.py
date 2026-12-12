@@ -734,5 +734,47 @@ class AdapterTableTest(unittest.TestCase):
             backends.load(pathlib.Path(temp_dir.name))
 
 
+class ResumeTest(unittest.TestCase):
+    """A row's ``resume``, and the run that uses it."""
+
+    def _load(self, **row) -> dict[str, backends.Backend]:
+        # pylint: disable-next=consider-using-with
+        temp_dir = tempfile.TemporaryDirectory()
+        self.addCleanup(temp_dir.cleanup)
+        root = pathlib.Path(temp_dir.name)
+        (root / 'agents').mkdir()
+        (root / 'agents' / 'backends.json').write_text(
+            json.dumps({
+                'backends': {
+                    'other': {
+                        'executable': 'agent',
+                        'protocols': ['openai-responses'],
+                        'effort': {
+                            'levels': ['low', 'high'],
+                            'default': 'high'
+                        },
+                        'rules': [_EFFORT_RULE],
+                        **row
+                    }
+                }
+            }))
+        return backends.load(root)
+
+    def test_the_arguments_carry_the_session(self):
+        row = self._load(resume=['--resume', '{session}'])['other']
+        self.assertEqual(row.resume_arguments('s-1'), ('--resume', 's-1'))
+        self.assertEqual(self._load()['other'].resume_arguments('s-1'), ())
+
+    def test_a_resume_without_one_session_is_refused(self):
+        for bad in (['--resume'], ['{session}', '{session}'], '--resume',
+                    ['{session}', '{api_key}']):
+            with self.assertRaisesRegex(backends.BackendError, 'resume'):
+                self._load(resume=bad)
+
+    def test_claude_code_resumes_a_session(self):
+        table = backends.load(pathlib.Path(__file__).resolve().parents[2])
+        self.assertEqual(table['claude-code'].resume, ('--resume', '{session}'))
+
+
 if __name__ == '__main__':
     unittest.main()

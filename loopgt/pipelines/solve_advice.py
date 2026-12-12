@@ -90,6 +90,9 @@ _LONGEST_PROBLEMS = 1500
 _SUFFIX = '.advice.md'
 # The outcome of an attempt that held (``solve.VERIFIED``).
 _VERIFIED = 'verified'
+# The outcome of a run that stopped before it completed
+# (``solve_state.INTERRUPTED``).
+_INTERRUPTED = 'interrupted'
 _BULLETS = ('*', '-')
 
 
@@ -133,8 +136,11 @@ def wanted(attempts: Sequence[Mapping], seen: int) -> bool:
         seen: How many of them an Advisor has read.
     """
     # An attempt without a run did not start: no note would have saved it.
+    # A run that was interrupted is resumed, and its resumption says how it
+    # went.
     return any(
-        attempt.get('run_id') and attempt.get('outcome') != _VERIFIED
+        attempt.get('run_id') and attempt.get('outcome') not in (_VERIFIED,
+                                                                 _INTERRUPTED)
         for attempt in unread(attempts, seen))
 
 

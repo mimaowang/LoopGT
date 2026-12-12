@@ -376,18 +376,45 @@ def _resolve(
     role: str,
     task: str = '',
     review_unit: str | None = None,
-    review_kind: str = attestations.CONTENT_REVIEW
+    review_kind: str = attestations.CONTENT_REVIEW,
+    session: str | None = None
 ) -> tuple[backends.Backend, backends.Settings, run_record.RunOptions]:
     """Returns how the pipeline runs a role: backend, settings, options."""
     settings = backends.settings_from_environ(context.environ, role)
-    return (backends.select(context.table, settings), settings,
-            run_record.RunOptions(task=task,
-                                  headless=True,
-                                  permission=permission_for(context, settings),
-                                  allow_unlocked=context.allow_unlocked,
-                                  review_unit=review_unit,
-                                  review_kind=review_kind,
-                                  bot=context.bot))
+    backend = backends.select(context.table, settings)
+    return (backend, settings,
+            run_record.RunOptions(
+                task=task,
+                headless=True,
+                permission=permission_for(context, settings),
+                extra_args=backend.resume_arguments(session) if session else (),
+                allow_unlocked=context.allow_unlocked,
+                review_unit=review_unit,
+                review_kind=review_kind,
+                bot=context.bot))
+
+
+def resumes_sessions(context: Context, role: str) -> bool:
+    """Whether the backend of a role can resume the session of an earlier
+    run (``backends``, ``resume``)."""
+    try:
+        backend = backends.select(
+            context.table,
+            backends.settings_from_environ(context.environ, role))
+    except backends.BackendError:
+        return False
+    return bool(backend.resume)
+
+
+def report_format(context: Context, role: str) -> str | None:
+    """The format of the report of a role's headless runs, None if its
+    backend has none or none can be chosen."""
+    try:
+        return backends.select(
+            context.table,
+            backends.settings_from_environ(context.environ, role)).report
+    except backends.BackendError:
+        return None
 
 
 def check_start(context: Context, *roles: str) -> None:
@@ -416,12 +443,12 @@ def check_start(context: Context, *roles: str) -> None:
         runner.check_bot_token(context.root, context.environ)
 
 
-def run_role(
-        context: Context,
-        role: str,
-        task: str,
-        review_unit: str | None = None,
-        review_kind: str = attestations.CONTENT_REVIEW) -> run_record.RunRecord:
+def run_role(context: Context,
+             role: str,
+             task: str,
+             review_unit: str | None = None,
+             review_kind: str = attestations.CONTENT_REVIEW,
+             session: str | None = None) -> run_record.RunRecord:
     """Runs one role headless and returns its record, whatever the outcome.
 
     Args:
@@ -432,12 +459,15 @@ def run_role(
         review_kind: For a review run, what it reviews: ``content``, the
             unit, or ``calibration``, a challenge's calibration alone
             (``run_record.RunOptions``).
+        session: The agent's id of an earlier run's session, which this run
+            resumes where its backend can (``resumes_sessions``); the task
+            is then the next message of that session.
 
     Returns:
         The final run record.
     """
     backend, settings, options = _resolve(context, role, task, review_unit,
-                                          review_kind)
+                                          review_kind, session)
     record = runner.run(context.root,
                         role,
                         backend,
@@ -465,13 +495,13 @@ def position(repository: delivery.Repository) -> tuple[str, str] | None:
         return None
 
 
-def run_in_place(
-        context: Context,
-        repository: delivery.Repository,
-        role: str,
-        task: str,
-        review_unit: str | None = None,
-        review_kind: str = attestations.CONTENT_REVIEW) -> run_record.RunRecord:
+def run_in_place(context: Context,
+                 repository: delivery.Repository,
+                 role: str,
+                 task: str,
+                 review_unit: str | None = None,
+                 review_kind: str = attestations.CONTENT_REVIEW,
+                 session: str | None = None) -> run_record.RunRecord:
     """Runs one role (``run_role``) that may not commit or switch branches.
 
     The pipelines that seal start their agents so (module docstring,
@@ -488,6 +518,7 @@ def run_in_place(
         task: The task text.
         review_unit: For a review run, the unit under review.
         review_kind: For a review run, what it reviews (``run_role``).
+        session: A session to resume (``run_role``).
 
     Returns:
         The final run record.
@@ -496,7 +527,7 @@ def run_in_place(
         PipelineError: If HEAD or the branch moved (``stay_in_place``).
     """
     start = position(repository)
-    record = run_role(context, role, task, review_unit, review_kind)
+    record = run_role(context, role, task, review_unit, review_kind, session)
     stay_in_place(context, repository, start, record)
     return record
 
@@ -529,9 +560,12 @@ def stay_in_place(context: Context, repository: delivery.Repository,
     raise PipelineError(context.session.moved)
 
 
-def run_role_on_branch(context: Context, repository: delivery.Repository,
-                       branch: str, role: str,
-                       task: str) -> run_record.RunRecord:
+def run_role_on_branch(context: Context,
+                       repository: delivery.Repository,
+                       branch: str,
+                       role: str,
+                       task: str,
+                       session: str | None = None) -> run_record.RunRecord:
     """Runs one role on a branch, which it creates unless HEAD is on it.
 
     If the agent does not start, the branch is deleted if it was created
@@ -544,6 +578,7 @@ def run_role_on_branch(context: Context, repository: delivery.Repository,
         branch: The branch, from ``delivery.branch_for_agents``.
         role: The role to play.
         task: The task text.
+        session: A session to resume (``run_role``).
 
     Returns:
         The final run record.
@@ -564,8 +599,10 @@ def run_role_on_branch(context: Context, repository: delivery.Repository,
             raise
 
     try:
-        return run_role(dataclasses.replace(context, executor=executor), role,
-                        task)
+        return run_role(dataclasses.replace(context, executor=executor),
+                        role,
+                        task,
+                        session=session)
     finally:
         if not started and repository.drop_empty_branch(branch, origin):
             context.log(f'deleted {branch}, because no agent started on it')

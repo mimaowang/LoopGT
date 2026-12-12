@@ -34,11 +34,23 @@ another split (``sides``): any number of Solvers from one to that many,
 each in a direction of the challenge.
 
 Each Solver works in a work tree of its own, on an ``agent/`` branch that
-leaves the base, the paper's tip (``seal_solutions.fresh_tree``). Freeze
-protection records and restores the modes of the protected files of the
-tree it guards, and two runs in one tree would undo it for each other. The
-run's files are copied into the root's ``runs/`` before the tree goes, where
-the record of the paper looks for them.
+leaves the base, the paper's tip, at a path named after its branch
+(``resume.tree_path``). Freeze protection records and restores the modes of
+the protected files of the tree it guards, and two runs in one tree would
+undo it for each other. The run's files are copied into the root's
+``runs/`` before the tree goes, where the record of the paper looks for
+them. A round counts once none of its attempts waits to be resumed.
+
+Interrupted attempts
+====================
+
+A Solver's run that stops before its closing lines interrupted its attempt
+(``solve_interrupted``, for which runs count).
+What its tree held is kept as a snapshot, and before anything else starts,
+the next step resumes the attempt in a run of its own, on its files and,
+where the backend can, in its session (``solve_interrupted``). If the
+command stops while Solvers run, the next start settles them first
+(``recover``).
 
 The brief
 =========
@@ -113,7 +125,6 @@ keep it in the repository, as reported (``loopgt.records.searched``).
 
 from collections.abc import Mapping, Sequence
 import concurrent.futures
-import contextlib
 import dataclasses
 import fractions
 import pathlib
@@ -121,7 +132,6 @@ import pathlib
 from loopgt.core import certificates
 from loopgt.core import challenges
 from loopgt.core import domains
-from loopgt.core import paths
 from loopgt.core import seal
 from loopgt.core import settled
 from loopgt.core import solutions
@@ -132,10 +142,12 @@ from loopgt.pipelines import executor as executor_lib
 from loopgt.pipelines import inbox
 from loopgt.pipelines import orchestrator
 from loopgt.pipelines import pipeline
+from loopgt.pipelines import resume
 from loopgt.pipelines import seal_solutions
 from loopgt.pipelines import solve_advice
 from loopgt.pipelines import solve_briefs
 from loopgt.pipelines import solve_checks
+from loopgt.pipelines import solve_interrupted
 from loopgt.pipelines import solve_literature
 from loopgt.pipelines import solve_planning
 from loopgt.pipelines import solve_state
@@ -226,20 +238,12 @@ class SolveOutcome:
     capped: bool = False
 
 
-@dataclasses.dataclass(frozen=True)
-class _Job:
-    """One Solver's run: its direction, its branch, its task, and the
-    family of its route if the round has a plan."""
-    number: int
-    side: str
-    branch: str
-    task: str
-    family: str = ''
-
+_Job = solve_interrupted.Job
 
 STATE_DIR = solve_state.STATE_DIR
 VERIFIED = solve_state.VERIFIED
 NOT_VERIFIED = solve_state.NOT_VERIFIED
+INTERRUPTED = solve_state.INTERRUPTED
 CLOSING_KEYS = solve_state.CLOSING_KEYS
 # What other modules read of the record and of the values (``solve_state``).
 directions = solve_state.directions
@@ -254,26 +258,7 @@ beats = solve_state.beats
 crossing = solve_state.crossing
 closing_lines = solve_state.closing_lines
 
-
-@contextlib.contextmanager
-def _trees(root: pathlib.Path, repository: delivery.Repository, base: str,
-           jobs: Sequence[_Job]):
-    """Yields a fresh work tree for each job, on its branch from base."""
-    with contextlib.ExitStack() as stack:
-        yield [
-            stack.enter_context(
-                seal_solutions.fresh_tree(root, repository, base, job.branch))
-            for job in jobs
-        ]
-
-
-def _output(root: pathlib.Path, run_id: str) -> str:
-    try:
-        return (root / paths.RUNS_DIR / run_id /
-                run_record.OUTPUT_NAME).read_text(encoding='utf-8',
-                                                  errors='replace')
-    except OSError:
-        return ''
+_output = solve_interrupted.output
 
 
 @dataclasses.dataclass
@@ -442,7 +427,7 @@ class _Scheduler:
                 solve_briefs.informal_proofs(self.root, self.challenge))
         ], [
             solve_briefs.earlier_line(attempt, with_side=True)
-            for attempt in attempts
+            for attempt in solve_state.finished(attempts)
         ])
         run_id, routes = solve_planning.make(
             context, self.repository, self.challenge, self.base, text,
@@ -543,14 +528,15 @@ class _Scheduler:
         first with the first of ``routes`` and so on, if the round has a
         plan."""
         found = []
-        number = len(self.state['attempts'])
+        number = solve_state.next_number(self.state['attempts']) - 1
         proofs = solve_briefs.informal_proofs(self.root, self.challenge)
         noted = solve_advice.notes(self._notes_file())
         found_in_print = solve_literature.finding_lines(self.searches())
         for index, side in enumerate(sides):
             number += 1
             earlier = [
-                attempt for attempt in self.state['attempts']
+                attempt
+                for attempt in solve_state.finished(self.state['attempts'])
                 if attempt['side'] == side
             ]
             branch = self.repository.free_name(
@@ -562,12 +548,14 @@ class _Scheduler:
                 other for place, other in enumerate(routes) if place != index
             ]
             found.append(
-                _Job(
-                    number, side, branch,
-                    solve_briefs.brief(self.challenge, side, best, earlier,
-                                       route, others, proofs, noted,
-                                       found_in_print),
-                    route.family if route else ''))
+                _Job(number,
+                     side,
+                     branch,
+                     solve_briefs.brief(self.challenge, side, best, earlier,
+                                        route, others, proofs, noted,
+                                        found_in_print),
+                     route.family if route else '',
+                     round=self.state['rounds'] + 1))
         return found
 
     def run(self, job: _Job, tree: pathlib.Path) -> run_record.RunRecord:
@@ -579,7 +567,10 @@ class _Scheduler:
                                         executor=self.executor,
                                         log=self.log,
                                         bot=self.options.bot)
-        return pipeline.run_role(context, SOLVER_ROLE, job.task)
+        return pipeline.run_role(context,
+                                 SOLVER_ROLE,
+                                 job.task,
+                                 session=job.session)
 
     def check(self, job: _Job, record: run_record.RunRecord,
               best: Mapping[str, dict]) -> dict:
@@ -603,7 +594,10 @@ class _Scheduler:
             'searched': lines.get('SEARCHED', ''),
         }
         if not record.ok:
-            attempt['problems'] = [f'the run is {record.status}']
+            attempt['problems'] = [
+                'the command stopped while it ran' if record.status
+                == run_record.RUNNING else f'the run is {record.status}'
+            ]
             return attempt
         commit = self.repository.git('rev-parse', job.branch)
         found = solve_checks.changes(self.repository, self.base, commit)
@@ -690,90 +684,97 @@ class _Scheduler:
                  f'{len(jobs)} Solver(s): ' +
                  ', '.join(job.side + (f' ({job.family})' if job.family else '')
                            for job in jobs))
-        try:
-            with _trees(self.root, self.repository, self.base, jobs) as trees:
-                with concurrent.futures.ThreadPoolExecutor(
-                        max_workers=self.options.solvers) as pool:
-                    records = list(pool.map(self._run_one, jobs, trees))
-                for tree, record in zip(trees, records):
-                    if isinstance(record, run_record.RunRecord):
-                        self.run_ids.append(record.run_id)
-                        pipeline.keep_runs(tree, self.root, record.run_id)
-        except BaseException:
-            self._drop(jobs)
-            raise
-        errors = [record for record in records if isinstance(record, Exception)]
-        if len(errors) == len(records):
-            # Nothing started: a problem of the set-up, not of a Solver.
-            self._drop(jobs)
-            raise errors[0]
-        tampered = solve_checks.packages_problems(self.root, self.git_runner)
-        came = []
-        for job, record in zip(jobs, records):
-            attempt = self._check_one(job, record, tampered)
-            attempt.update(round=self.state['rounds'] + 1, family=job.family)
-            self.state['attempts'].append(attempt)
-            solve_state.save(self.root, self.state)
-            came.append(f'{job.side}: {attempt["outcome"]}' +
-                        (f', {attempt["value"]}' if attempt['value'] else ''))
-            self.log(f'{self.challenge.unit}: {job.side}: run '
-                     f'{attempt["run_id"] or "-"}: {attempt["outcome"]}' +
-                     (f', {attempt["value"]}' if attempt['value'] else '') +
-                     (f' ({"; ".join(attempt["problems"])})'
-                      if attempt['problems'] else ''))
-            if attempt['outcome'] != VERIFIED and self._exists(job.branch):
-                self.repository.git('branch', '-q', '-D', job.branch)
-        self.state['rounds'] += 1
+        came = self._carry_out(jobs)
+        return f'round {self.state["rounds"]}: ' + '; '.join(came)
+
+    def resume_attempts(self) -> str:
+        """Resumes the attempts that wait (module docstring, "Interrupted
+        attempts").
+
+        Returns:
+            What came of it, in a line.
+        """
+        jobs = solve_interrupted.resume_jobs(self)
+        self.log(f'{self.unit}: resuming {len(jobs)} interrupted attempt(s): ' +
+                 ', '.join(f'{job.number} ({job.side}, after run '
+                           f'{job.resumes[-1]}' +
+                           (', in its session' if job.session else '') + ')'
+                           for job in jobs))
+        came = self._carry_out(jobs)
+        return 'resumed: ' + '; '.join(came)
+
+    def _carry_out(self, jobs: Sequence[_Job]) -> list[str]:
+        """Runs jobs at once, each in its tree, keeps what each interrupted
+        run left, records an entry for each, and counts the round once none
+        of its attempts waits.
+
+        If the command stops meanwhile, the trees and ``running`` stay for
+        the next start (``recover``).
+
+        Returns:
+            A few words on each job.
+        """
+        self.state['running'] = [
+            solve_interrupted.running_entry(self, job) for job in jobs
+        ]
         solve_state.save(self.root, self.state)
-        self.prune()
+        trees = [solve_interrupted.prepare(self, job) for job in jobs]
+        with concurrent.futures.ThreadPoolExecutor(
+                max_workers=self.options.solvers) as pool:
+            records = list(pool.map(self._run_one, jobs, trees))
+        kept = []
+        for job, tree, record in zip(jobs, trees, records):
+            if isinstance(record, run_record.RunRecord):
+                self.run_ids.append(record.run_id)
+                pipeline.keep_runs(tree, self.root, record.run_id)
+                if job.resumes:
+                    resume.note_resumption(self.root, record.run_id,
+                                           job.resumes)
+            kept.append(
+                solve_interrupted.keep(self, job, tree, record) if isinstance(
+                    tree, pathlib.Path) else None)
+        for tree in trees:
+            if isinstance(tree, pathlib.Path):
+                resume.remove_tree(self.repository, tree)
+        self.state['running'] = []
+        solve_state.save(self.root, self.state)
+        if all(isinstance(record, Exception) for record in records) and not any(
+                job.resumes and isinstance(tree, Exception)
+                for job, tree in zip(jobs, trees)):
+            # Nothing started: a problem of the set-up, not of a Solver. An
+            # attempt that waits to be resumed waits on.
+            self._drop([job for job in jobs if not job.resumes])
+            raise next(
+                record for record in records if isinstance(record, Exception))
+        tampered = solve_checks.packages_problems(self.root, self.git_runner)
+        came = [
+            solve_interrupted.settle(self, job, record, keep, tampered)
+            for job, record, keep in zip(jobs, records, kept)
+        ]
+        solve_interrupted.count_round(self)
         if tampered:
             raise pipeline.PipelineError(
                 'the Lean packages that the work trees share changed during a '
                 'round of Solvers, so none of its attempts counts: ' +
                 '; '.join(tampered) + '. Restore them (lake) before going on')
-        return f'round {self.state["rounds"]}: ' + '; '.join(came)
+        return came
 
-    def _run_one(self, job: _Job,
-                 tree: pathlib.Path) -> run_record.RunRecord | Exception:
-        """Runs one Solver; a failure to start is its own, not the round's."""
+    def recover(self) -> None:
+        """Settles what a command that stopped while Solvers ran left
+        (``solve_interrupted.recover``)."""
+        solve_interrupted.recover(self)
+
+    def _run_one(
+            self, job: _Job,
+            tree: pathlib.Path | Exception) -> run_record.RunRecord | Exception:
+        """Runs one Solver; a failure to start, or to make its tree, is its
+        own, not the round's."""
+        if isinstance(tree, Exception):
+            return tree
         try:
             return self.run(job, tree)
         except Exception as error:  # pylint: disable=broad-exception-caught
             return error
-
-    def _check_one(self, job: _Job, record: run_record.RunRecord | Exception,
-                   tampered: Sequence[str]) -> dict:
-        """Checks one attempt; a check that fails is the attempt's."""
-        if isinstance(record, Exception):
-            return self._failed(job, None,
-                                [f'the Solver did not start: {record}'])
-        if tampered:
-            return self._failed(job, record.run_id, list(tampered))
-        try:
-            return self.check(job, record, self.best())
-        except Exception as error:  # pylint: disable=broad-exception-caught
-            return self._failed(job, record.run_id,
-                                [f'the check did not end: {error}'])
-
-    def _failed(self, job: _Job, run_id: str | None,
-                problems: list[str]) -> dict:
-        """The entry of an attempt that cannot count."""
-        return {
-            'number': job.number,
-            'base': self.base,
-            'side': job.side,
-            'branch': job.branch,
-            'run_id': run_id,
-            'outcome': NOT_VERIFIED,
-            'claim': None,
-            'value': None,
-            'commit': None,
-            'problems': problems,
-            'method': '',
-            'obstacle': '',
-            'said': '',
-            'searched': '',
-        }
 
     def _drop(self, jobs: Sequence[_Job]) -> None:
         """Deletes the branches of jobs."""
@@ -965,6 +966,7 @@ def solve(root: pathlib.Path,
                           log,
                           started=started)
     scheduler = task.scheduler
+    scheduler.recover()
     ended = executor_lib.run(
         task,
         root,

@@ -978,6 +978,7 @@ def reporting(agent, model='claude-fable-5-2'):
             events = [{
                 'type': 'system',
                 'subtype': 'init',
+                'session_id': f'session-{env["LOOPGT_RUN_DIR"][-4:]}',
                 'model': model,
                 'claude_code_version': '2.1.332',
                 'plugins': [],

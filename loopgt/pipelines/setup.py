@@ -69,6 +69,7 @@ from loopgt.launcher import run_record
 from loopgt.launcher import runner
 from loopgt.pipelines import delivery
 from loopgt.pipelines import pipeline
+from loopgt.pipelines import resume
 from loopgt.pipelines import stall
 from loopgt.records import ledger
 from loopgt.records import unit_runs
@@ -367,12 +368,16 @@ class _Setup:
     def run(self,
             role: str,
             task: str,
-            review_unit: str | None = None) -> run_record.RunRecord:
+            review_unit: str | None = None,
+            session: str | None = None) -> run_record.RunRecord:
         """Runs a role in place (``pipeline.run_in_place``)."""
-        return pipeline.run_in_place(
-            self.context, delivery.Repository(self.context.root,
-                                              self.git_runner), role, task,
-            review_unit)
+        return pipeline.run_in_place(self.context,
+                                     delivery.Repository(
+                                         self.context.root, self.git_runner),
+                                     role,
+                                     task,
+                                     review_unit,
+                                     session=session)
 
 
 def _repair(setup: _Setup, before: set[str]) -> None:
@@ -395,15 +400,18 @@ def _repair(setup: _Setup, before: set[str]) -> None:
     setup.context.log(f'proofs broken by the revision: {", ".join(lost)}')
     files = seal.hashes(root, setup.unit)
     pipeline.require_ok(
-        setup.run(
-            pipeline.PROVER_ROLE,
+        resume.run_in_tree(
+            setup.context, delivery.Repository(root, setup.git_runner),
+            pipeline.PROVER_ROLE, f'repair:{name}',
             f'The Setup of {name} was revised after a review; see `git diff`. '
             'These targets were proved before the revision and are not any '
             f'more: {", ".join(lost)}. Repair their proofs in '
             f'{lean_dir}/Proofs.lean and {lean_dir}/Lemmas/ until '
             f'`python -m loopgt audit {name}` reports them as '
             'proved. Do not change Setup.lean, Statements.lean or anything '
-            f'under domains/. Do not commit. {pipeline.UNATTENDED}'))
+            f'under domains/. Do not commit. {pipeline.UNATTENDED}',
+            lambda text, session: setup.run(
+                pipeline.PROVER_ROLE, text, session=session)))
     if seal.hashes(root, setup.unit) != files:
         raise pipeline.PipelineError(
             f'the Prover changed files of the Setup unit {name}; nothing was '
@@ -483,10 +491,10 @@ def _record_runs(setup: _Setup, round_number: int) -> None:
     if not _has_pack(root, domain):
         return
     try:
-        unit_runs.record_runs(root, f'{paths.DOMAINS_DIR}/{domain}',
-                              [(run_id, round_number)
-                               for run_id in unit_runs.with_descendants(
-                                   root, setup.context.run_ids)])
+        unit_runs.record_runs(
+            root, f'{paths.DOMAINS_DIR}/{domain}',
+            [(run_id, round_number) for run_id in unit_runs.with_descendants(
+                root, resume.with_resumed(root, setup.context.run_ids))])
     except unit_runs.RunsError as error:
         setup.context.log(f'{domain}: {unit_runs.FILE_NAME} not updated: '
                           f'{error}')
