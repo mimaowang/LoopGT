@@ -1,0 +1,23 @@
+I approve the challenge `algorithmic_collusion@mixed_equilibria_unstable`, with no required changes. The review is in `domains/algorithmic_collusion/challenges/mixed_equilibria_unstable_review_agent.md` and ends with `VERDICT: APPROVE`.
+
+**Statement.** It says what the question says. I compared it with [CCPW26] (Sections 3.1–4.3 and Appendix A.2), having written down beforehand what a faithful statement must contain:
+- It covers valid instances whose stage game has an exact potential and whose unperturbed game is regular. For each, it takes every subgame perfect equilibrium of the unperturbed game that is not a pure profile.
+- The radius and the cutoff for τ are both fixed before τ. Every rest point inside that radius must be linearly unstable.
+- The vector field is (SBRD) itself, with its weight Γ. It is not the map `B̃ − θ` from (A.18), and Γ is not uniform.
+- The Jacobian is taken within the set of strategy profiles, on its tangent space. At a rest point it exists and is unique there, so the definition cannot be trivially false.
+- A complex eigenvalue counts, and its real part must be strictly positive.
+
+**Calibration.** Lean proves all 12 targets (the audit says so). Between them they rule out all eight misreadings in the task. I checked the explicit Jacobians and eigenvalues of the coordination and Prisoners' dilemma examples by hand. One variant, "for arbitrarily small τ", has no target separating it, because it gives the same statement as "for all small τ" on every instance. The two changes the first review round asked for, about the notes on `everyRestPoint` and `perturbationDependence`, have been made.
+
+**Checks.**
+- `lake build` of both modules succeeded.
+- `loopgt status` reports the ledger OK, and `freeze check` reports the frozen files unchanged.
+- All four source records match Crossref by DOI.
+
+**Suggestions (not required):**
+1. Add a target showing that some instance in the class actually has a non-pure equilibrium. The current witness, a game with one action per player, has none, so only my hand check shows the conjecture isn't vacuously true. That check found the 2×2 coordination game is regular, with its equilibrium at ½, ½. The first review round left this as a suggestion too, and I kept it that way so the two reviews agree.
+2. Note in the Hofbauer–Hopkins record that a 2000 working-paper version of the paper is in the local notes. Its Theorem 4.6 matches the question's reading in the no-recall case.
+
+**Unverified sources:** Hofbauer–Hopkins 2005 (I saw only part of the 2000 version), Pemantle 1990 and Brandière 1998. Nothing in the challenge depends on a value or definition from them.
+
+I also added a short summary of this round's decisions to `notes/algorithmic_collusion_mixed_equilibria_unstable_challenge_review_decisions.md`. I changed no file of the unit and sealed nothing.
