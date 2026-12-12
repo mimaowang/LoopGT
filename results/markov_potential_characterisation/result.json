@@ -13,7 +13,5 @@
   "human_signoff": null,
   "research_run": "20261212T101512Z-researcher-claude-code-c474",
   "review_run": "20261212T102401Z-reviewer-claude-code-2047",
-  "unverified_sources": [
-    "D. González-Sánchez and O. Hernández-Lerma, Discrete-Time Stochastic Control and Dynamic Potential Games: The Euler-Equation Approach, SpringerBriefs in Mathematics, Springer, 2013, https://doi.org/10.1007/978-3-319-01059-5"
-  ]
+  "unverified_sources": []
 }

@@ -1,0 +1,18 @@
+I read the whole book (all 81 pages) and wrote the recheck to `results/markov_potential_characterisation/review_recheck.md`. Nothing in the book touches the claim itself, but some prose in the review files is partly wrong about what the book assumes. I changed no other file and committed nothing.
+
+**Verdict:** `READ: 1`, `FINDING: WORDING`, `RECHECK: INCONSISTENT`.
+
+**Where the book agrees with the unit:**
+- **The source record is right:** authors, title, series, year and DOI all match the copyright page.
+- **It has no result that would lower the grade.** The book proves no necessary condition for a game to be a potential game, under any definition. Its Theorem 4.4 only shows that two sufficient conditions are equivalent. It never treats repeated games, finite stochastic games, or states that record past actions. So the claim that no source characterises these games for the Setup's state still holds, and the SUBSTANTIVE grade stands.
+- **Its "Markov potential game" is a different property.** In Definition 4.2 (p. 54) it means "some optimal control problem has a solution that is an equilibrium", not Definition 2 of Cartea et al. The unit never says otherwise, so this is a name clash, not an error.
+- **The citation note is consistent:** the book does treat the great fish war and the stochastic lake game, as Zhang, Ren and Li say when they cite it.
+
+**What the book contradicts (prose only):**
+- `review_literature.md` (lines 107–113) says the book "needs differentiable rewards and invertible dynamics, so [it does] not cover finite games". `review.md` (lines 322–326 and 403–412) says it "treats continuous-state models with differentiable rewards, which exclude the Setup".
+- Both are only partly true. Remark 4.4 (p. 60) says Theorems 4.5 and 4.6 and Corollary 4.1 need no differentiability or convexity. Their model also allows any state set, finite ones included.
+- Those results cover open-loop strategies only, and they give sufficient conditions. So they don't give either direction of the claim, and the reviewers' conclusion (about 90% confident the book lacks the "only if" direction) is right.
+
+**Bookkeeping that is now out of date:** the book's record in `sources.json` still says `read: "none"` and "might contain a necessity result". The book is also still listed as unverified in `result.json` and `summary.md`.
+
+The recheck file gives the corrected wording for each of these places. No Lean statement, baseline, bound or grade depends on them.
