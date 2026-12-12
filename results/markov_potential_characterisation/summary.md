@@ -33,14 +33,23 @@ source's own Prisoners' dilemma, that route to convergence is closed; whether
 the dynamics converge there stays open (the challenge
 `sbrd_convergence_repeated_potential`). It answers the domain's open question
 `markov_potential_characterisation` in full. The "if" direction is known in
-wider settings (Leonardos et al., Proposition 3.2 and Remark 3) or immediate;
-what is new is the "only if" direction, for every number of players, actions
-and recall length. It is proved by one 4-cycle of pure strategies in which a
-player reacts to another's last action. Single counterexamples were known only
-for other state structures (Zhang, Ren and Li, Game 1), and within this project
-at one instance, `prisonersDilemma 1 (1/2) 1`, which the domain's setup review
-found and a sealed calibration theorem (`notMarkovPotential`) proves; the claim
-extends that to every `g ≠ -1/2` and to the characterisation. The closest
+wider settings (Leonardos et al., Proposition 3.2 and Remark 3; Zhang, Ren and
+Li, Lemma 7, Appendix A, part B.2, for action-independent transitions) or
+immediate. The negative half of part 2 at `g = 1` overlaps a known
+calculation. Zhang, Ren and Li's Game 1 (Section 5.1), with zero noise as in
+their proof of Proposition 2 (Appendix A, part B.1), has the source's `g = 1`
+payoffs minus a constant 2, which cancels in deviations. Its policies read only
+whether the last profile was mutual cooperation, so they lift to every recall
+`m >= 1`. Their cycle then has sum `3δ/(1-δ) > 0`. On the general gain table
+the same cycle has sum `(1+2g)δ/(1-δ)`, which covers the whole negative half
+of part 2. Within this project the instance `prisonersDilemma 1 (1/2) 1` was
+found by the domain's setup review and is proved by a sealed calibration
+theorem (`notMarkovPotential`). What is new is the general classification:
+the "only if" direction for every exact potential stage game, every number of
+players and actions and every recall length, including asymmetric games and
+games with more than two players. It is proved by one 4-cycle of pure
+strategies in which a player reacts to another's last action, and that cycle
+detects a change of one player's dummy term in any other player's action. The closest
 necessity result is in another model: Guo and Zhang (Proposition 4.8) for
 continuous-time linear-quadratic games. The claim says nothing about whether the
 conclusions of the source's theorems hold, nor about the perturbed games
@@ -50,9 +59,8 @@ conclusions of the source's theorems hold, nor about the perturbed games
 
 Written by `auto-research` from the review and the record of its run. The reasons are in [review.md](review.md).
 
-*   Round 2: `SIGNIFICANCE: SUBSTANTIVE`, `VERDICT: APPROVE`.
-*   Review run: `20261212T032123Z-reviewer-claude-code-1e65` (backend `claude-code`, model `claude-opus-5-5`).
-*   Refutation run: `20261212T031728Z-explorer-claude-code-2a29` (backend `claude-code`, model `claude-opus-5-5`): `HYPOTHESES: satisfied`, `REFUTATION: none`, in [review_refutation.md](review_refutation.md).
+*   Round 1: `SIGNIFICANCE: SUBSTANTIVE`, `VERDICT: APPROVE`.
+*   Review run: `20261212T090209Z-reviewer-claude-code-36fb` (backend `claude-code`, model `claude-opus-5-5`).
+*   Refutation run: `20261212T085453Z-explorer-claude-code-03e0` (backend `claude-code`, model `claude-opus-5-5`): `HYPOTHESES: satisfied`, `REFUTATION: none`, in [review_refutation.md](review_refutation.md).
 *   Unverified sources:
-    *   D. Monderer and L. S. Shapley, Potential Games, Games and Economic Behavior 14(1) (1996) 124-143, https://doi.org/10.1006/game.1996.0044
     *   D. González-Sánchez and O. Hernández-Lerma, Discrete-Time Stochastic Control and Dynamic Potential Games: The Euler-Equation Approach, SpringerBriefs in Mathematics, Springer, 2013, https://doi.org/10.1007/978-3-319-01059-5
