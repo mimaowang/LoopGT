@@ -1,0 +1,39 @@
+# Repeated potential games with recall: Markov potential games only with identical interests
+
+**Statement.** In the model of Cartea, Chang, Penalva and Waldon (Games and
+Economic Behavior 2026), a repeated game with recall `m`, discount factor
+`δ ∈ [0, 1)` and stationary `m`-recall strategies: for every stage game with an
+exact potential, the unperturbed game `G^∞_m(0)` is a Markov potential game in
+the sense of their Definition 2 if and only if `m = 0`, or `δ = 0`, or the
+stage game has identical interests up to a constant for each player
+(`u^i - u^j` constant for all players `i, j`). For their Prisoners' dilemma
+with gain `g`, `δ ∈ (0, 1)` and `m >= 1`, this holds only at `g = -1/2`, so for
+every `g > 0` it is a repeated potential game that is no Markov potential game.
+This refutes their Lemma 1 ("A repeated potential game with bounded recall
+strategies is a Markov potential game") and says exactly where it holds.
+
+**Trust level.** L1: `markovPotentialCharacterisation` is proved in Lean
+against the sealed Setup, with the standard axioms only.
+
+**Audit.** `python -m loopgt audit algorithmic_collusion --only
+LoopGT.AlgorithmicCollusion.MarkovPotentialCharacterisation.markovPotentialCharacterisation`:
+`proved`; axioms `propext`, `Classical.choice`, `Quot.sound`.
+
+**Review level.** `draft`: the claim unit is not yet sealed or frozen. The
+Setup is at level `agent`.
+
+**Why it matters.** Lemma 1 of the source is the step from repeated potential
+games to Markov potential games on which its Proposition 1 (a strict Lyapunov
+function for the learning dynamics) and, through it, its convergence Theorems
+2 and 3 for repeated potential games rest. The claim shows that with recall and
+discounting the lemma holds only in the team case, so for every repeated
+potential game that is not a team game up to constants, including the source's
+own Prisoners' dilemma, that route to convergence is closed. It answers the
+domain's open question `markov_potential_characterisation` in full. The "if"
+direction is known in wider settings (Leonardos et al., Proposition 3.2 and
+Remark 3) or immediate; what is new is the "only if" direction, for every
+number of players, actions and recall length. It is proved by one 4-cycle of
+pure strategies in which a player reacts to another's last action. Single
+counterexamples were known only for other state structures (Zhang, Ren and Li,
+Game 1). The claim says nothing about whether the conclusions of the source's
+theorems hold, nor about the perturbed games `τ > 0`.
