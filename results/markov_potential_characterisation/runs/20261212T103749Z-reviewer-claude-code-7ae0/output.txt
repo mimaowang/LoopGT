@@ -1,0 +1,30 @@
+The blind review of `markov_potential_characterisation` is written: the claim is sound and I graded it `INCREMENTAL`, with no required changes.
+
+```
+SIGNIFICANCE: INCREMENTAL
+VERDICT: APPROVE
+```
+
+**Soundness**
+- **Verification:** the audit reports the theorem `proved` with the three standard axioms only, and the whole domain audit passes (38 targets). `freeze check` is clean, and there are no certificates to verify.
+- **Statement against text:** my own reading of the Lean statement matches the title, `claim.md` and `summary.md`; I found no place where the text claims more than the theorem.
+- **Refutation attempt:** there was no `review_refutation.md` in the tree, so I ran my own exact-arithmetic checks at the boundary cases. These covered δ near 0 and 1, recall up to 3, three players with a dummy term that only one other player moves, the trivial cases `m = 0` and `δ = 0`, and the Prisoners' dilemma cycle for several `g`. All agree with the claim.
+- **Direct statement:** part 3 (the Prisoners' dilemma) is stated directly, not through a Core predicate. It follows from part 2, so I reported it for the owner's sign-off and did not make it a required change.
+
+**Significance**
+- **Baseline:** the closest result my search found is Zhang, Ren and Li, Proposition 2. It already shows, on a Prisoners' dilemma whose state is a function of the last profile, that state-independent potential rewards do not give a Markov potential game. So the failure of the source's Lemma 1 was in print at one payoff table.
+- **What is new:** the "only if" direction for every potential stage game; no source I found states it.
+- **Why the gain is small:** the proof is the standard closed-path test on a direct generalisation of their cycle. I wrote the argument down in a few lines before opening the evidence, and it is the argument of the proof.
+- **Grade:** I was between `SUBSTANTIVE` and `INCREMENTAL` and gave the stricter one.
+
+**Unverified sources**
+- The Cartea et al. article itself: the publisher refused the download and this run excludes `notes/`. I read the same definition, lemma and proof in Chang's thesis instead; if the journal wording differs, only the wording about the lemma changes, not the theorem.
+- The González-Sánchez and Hernández-Lerma book, carried over from the Researcher's list.
+
+Suggestions in the review include dropping the potential hypothesis: a paper argument, not proved in Lean, indicates the classification extends to all instances of the Setup.
+
+Nothing but the two review files changed, and nothing is committed; scratch work is in the run directory.
+
+Files are in `results/markov_potential_characterisation/`:
+- review.md
+- review_literature.md
