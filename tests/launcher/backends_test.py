@@ -771,9 +771,24 @@ class ResumeTest(unittest.TestCase):
             with self.assertRaisesRegex(backends.BackendError, 'resume'):
                 self._load(resume=bad)
 
-    def test_claude_code_resumes_a_session(self):
+    def test_claude_code_and_codex_resume_a_session(self):
         table = backends.load(pathlib.Path(__file__).resolve().parents[2])
         self.assertEqual(table['claude-code'].resume, ('--resume', '{session}'))
+        self.assertEqual(table['codex'].resume, ('resume', '{session}'))
+        self.assertEqual(table['antigravity'].resume, ())
+        # Codex takes them after exec and its options, before the prompt,
+        # as checked with a real run.
+        argv = command_line.build(
+            table['codex'],
+            backends.Settings(),
+            'Go on.',
+            headless=True,
+            permission=backends.AUTO,
+            extra_args=table['codex'].resume_arguments('t-7')).argv
+        self.assertEqual(
+            argv[argv.index('exec'):],
+            ('exec', '--json', '--ignore-user-config', '--ignore-rules',
+             '--approve-for-me', 'resume', 't-7', 'Go on.'))
 
 
 if __name__ == '__main__':
