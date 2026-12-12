@@ -44,6 +44,7 @@ that follows, such as its record of runs, carries the record forward
 from collections.abc import Callable, Mapping, Sequence
 import dataclasses
 import datetime
+import hashlib
 import json
 import pathlib
 import re
@@ -72,18 +73,21 @@ _NOTES_DIR = 'notes'
 _TREE_NAME = 'tree'
 
 
-def tree_path(name: str) -> pathlib.Path:
+def tree_path(root: pathlib.Path, name: str) -> pathlib.Path:
     """Returns the path of the work tree of a run that may be resumed.
 
-    It is the same for every run of one attempt, so that a resumed session
-    finds its tree where it left it. Its folder starts with
+    It is the same for every run of one attempt in one repository, so that
+    a resumed session finds its tree where it left it, and differs between
+    repositories, whose branches may share names. Its folder starts with
     ``run_files.WORK_TREE_PREFIX``, so that a published file shows no path
     of the machine.
 
     Args:
+        root: Repository root.
         name: What names the attempt, such as its branch.
     """
-    key = re.sub(r'[^A-Za-z0-9_]', '_', name)
+    where = hashlib.sha256(str(root.resolve()).encode()).hexdigest()[:8]
+    key = where + '_' + re.sub(r'[^A-Za-z0-9_]', '_', name)
     return (pathlib.Path(tempfile.gettempdir()) /
             f'{run_files.WORK_TREE_PREFIX}{key}' / _TREE_NAME)
 
@@ -118,7 +122,7 @@ def new_tree(root: pathlib.Path, repository: delivery.Repository, base: str,
     """Checks a new branch out from base at the path of its attempt
     (``tree_path``), and returns the tree. A tree left there before is
     removed first."""
-    tree = tree_path(branch)
+    tree = tree_path(root, branch)
     remove_tree(repository, tree)
     tree.parent.mkdir(parents=True)
     repository.git('worktree', 'add', '-b', branch, str(tree), base)

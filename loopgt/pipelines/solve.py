@@ -34,8 +34,8 @@ another split (``sides``): any number of Solvers from one to that many,
 each in a direction of the challenge.
 
 Each Solver works in a work tree of its own, on an ``agent/`` branch that
-leaves the base, the paper's tip, at a path named after its branch
-(``resume.tree_path``). Freeze protection records and restores the modes of
+leaves the base, the paper's tip, at a path named after its branch and
+the repository (``resume.tree_path``). Freeze protection records and restores the modes of
 the protected files of the tree it guards, and two runs in one tree would
 undo it for each other. The run's files are copied into the root's
 ``runs/`` before the tree goes, where the record of the paper looks for

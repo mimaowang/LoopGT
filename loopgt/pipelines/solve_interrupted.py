@@ -195,7 +195,7 @@ def prepare(scheduler: Any, job: Job) -> pathlib.Path | Exception:
     """Makes a job's work tree: a new branch from the base, or, for a
     resumed run, its branch with the files of its snapshot, at the path of
     the run it resumes. A failure is the job's."""
-    tree = resume.tree_path(job.branch)
+    tree = resume.tree_path(scheduler.root, job.branch)
     try:
         if job.resumes and job.snapshot:
             resume.restore(scheduler.root, scheduler.repository, job.snapshot,
@@ -415,7 +415,7 @@ def recover(scheduler: Any) -> None:
         except (KeyError, TypeError, ValueError):
             continue
         here = here or job.base == scheduler.base
-        tree = resume.tree_path(job.branch)
+        tree = resume.tree_path(scheduler.root, job.branch)
         record = left_run(scheduler, tree) if tree.is_dir() else None
         kept = keep(scheduler, job, tree, record) if record else None
         resume.remove_tree(scheduler.repository, tree)

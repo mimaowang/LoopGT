@@ -182,7 +182,7 @@ class InterruptedAttemptTest(fake_repo.TestCase):
             })
         running = self.state()['running']
         self.assertEqual(len(running), 2)
-        tree = resume.tree_path(running[0]['branch'])
+        tree = resume.tree_path(self.root, running[0]['branch'])
         self.assertTrue(tree.is_dir())
         outcome = self.solve({'lower': [{'value': '17/12'}]})
         lower = self.side(outcome, 'lower')
@@ -254,7 +254,8 @@ class InterruptedAttemptTest(fake_repo.TestCase):
         self.assertIn('so it is closed', lower[-1]['problems'][-1])
         # Its files stay for the operator, and no tree is left.
         self.assertEqual(self.snapshots(), [lower[0]['snapshot']])
-        self.assertFalse(resume.tree_path(lower[0]['branch']).parent.exists())
+        self.assertFalse(
+            resume.tree_path(self.root, lower[0]['branch']).parent.exists())
         self.assertEqual(self.state()['rounds'], 1)
 
     def test_a_brief_leaves_out_the_runs_that_were_resumed(self):

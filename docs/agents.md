@@ -1047,8 +1047,8 @@ model of its own and judges no mathematics:
 *   **Work trees.** Each Solver works in a work tree of its own, on an
     `agent/` branch from the paper's tip, which shares only the built Lean
     packages: freeze protection guards one tree per run. The tree's path
-    is named after its branch, so that a run that resumes the attempt works
-    at the same path (below, "Resuming a run"). Its run's files are copied
+    is named after its branch and the repository, so that a run that
+    resumes the attempt works at the same path (below, "Resuming a run"). Its run's files are copied
     into `runs/` before the tree goes.
 *   **The brief.** A Solver's task names the best value of each direction so
     far, and the method, the obstacle and what was searched without

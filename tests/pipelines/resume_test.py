@@ -30,7 +30,7 @@ class SnapshotTest(fake_repo.TestCase):
         self.addCleanup(resume.remove_tree, self.repository, self.tree)
 
     def test_a_tree_keeps_its_path_from_its_branch(self):
-        self.assertEqual(self.tree, resume.tree_path(self.branch))
+        self.assertEqual(self.tree, resume.tree_path(self.root, self.branch))
         self.assertTrue(
             self.tree.parent.name.startswith(run_files.WORK_TREE_PREFIX))
         text = f'I wrote {self.tree}/notes/a.md in {self.tree} today'
