@@ -1,0 +1,22 @@
+I couldn't refute the claim: no counterexample turned up, and an instance satisfying every hypothesis exists. The report is at `results/markov_potential_characterisation/review_refutation.md`, ending `HYPOTHESES: satisfied` / `REFUTATION: none`. I read only `claim.md` and the Setup, not the claim's Lean files or other result files. All numbers come from exact rational arithmetic.
+
+1. **The "only if" direction has a simple general cycle.** Take a potential game whose stage payoffs are not all equal up to constants, with recall `m >= 1` and `δ > 0`. Then some player `i`'s payoff depends on another player `j`'s action in a way the potential `φ` doesn't capture. The test cycle:
+   - player `i` switches between two constant actions;
+   - player `j` switches between a constant action and "react to `i`'s last action";
+   - the other players play constant actions.
+
+   By hand, the payoff changes around this cycle sum to ±δ/(1−δ) times that difference in `i`'s payoff, in every state. So no potential `Φ` exists. The cycle sum was nonzero in all 198 random games of this kind (2–4 players, 2–4 actions). It was also nonzero in every Prisoners' dilemma with `g ≠ −1/2`. That held even near the boundary: `g = −1/2 + 1/1000`, `δ = 1/1000`, `m = 3` gives `1/499500`.
+
+2. **The "if" direction holds with explicit potentials.**
+   - Identical interests up to constants: `Φ = V^1`.
+   - `δ = 0` or `m = 0`: the multilinear extension of `φ` (divided by `1−δ`).
+
+   Each satisfied the definition's equation exactly in 600 random games. For `g = −1/2`, all random 4-cycles summed to 0. Degenerate cases (one action, `δ = 0`, `m = 0`) agree with the statement.
+
+3. **The hypotheses are met.** `prisonersDilemma 1 (1/2) 1` is a potential game that is not a Markov potential game. `prisonersDilemma (−1/2) (1/2) m` is a Markov potential game with `m >= 1`.
+
+This is evidence at level L5, not a proof. The cycle argument is short enough that a proof looks easy to formalise.
+
+I wrote nothing else in the work tree and committed nothing. The scripts and their output are in `runs/20261212T031728Z-explorer-claude-code-2a29/scripts/`:
+- `mpg_exact.py`, seed 20261212, about 50 s;
+- `value_sanity.py`, which checks the value solver against the truncated discounted sum (largest gap 2e-14, floating point).

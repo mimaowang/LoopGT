@@ -1,0 +1,19 @@
+The review is written, ending in **`SIGNIFICANCE: SUBSTANTIVE`** and **`VERDICT: REVISE`**. The theorem itself holds up; the four required changes are all fixes to labels and source records.
+
+**Soundness.** The audit reports the theorem as `proved` with only the standard axioms. Its notion of a Markov potential game (MPG) matches Definition 2 and the Prisoners' dilemma of Appendix B in the owner's copy of the source paper (Cartea, Chang, Penalva and Waldon, 2026). The Explorer found no counterexample. I re-checked its instance and its formula for the Prisoners' dilemma in exact arithmetic at 63 parameter points, including edge values of `g` and `δ`. I also checked the general 4-cycle formula in `evidence.md` on 40 random games; everything matched. Each case of the equivalence holds for at least one game, so the statement is not empty.
+
+**Required changes:**
+1. **Wrong place in a source record.** The record for Zhang, Ren and Li puts their open question in "Appendix A", and `claim.md` says the same. The sentence is in Section 4 of v5, and it appears only once in the paper.
+2. **Missing record.** `claim.md` cites Mguni et al. (2021), Proposition 4, but `sources.json` has no record for it.
+3. **The title claims too much.** "Markov potential games only with identical interests" is false at `δ = 0`, where every such game is an MPG. It also leaves out "up to constants".
+4. **Wrong wording in the statement file.** Its docstring calls `δ = 0` "no discounting of the future". It means the opposite: the future gets no weight. The formal statement does not need to change.
+
+**Grade.** I found no published necessary-and-sufficient condition for this kind of state, and no published refutation of the source's Lemma 1. The closest results are Zhang–Ren–Li's single Prisoners' dilemma counterexample in a different state structure, and Guo–Zhang's "MPG iff identical costs" for linear-quadratic games. The strongest case for a lower grade, recorded in the review, is that the proof is elementary and the conclusion was widely expected.
+
+**For you:** the project already found and proved in Lean that Lemma 1 fails at one instance (`setup_review.md`, `findings.md`, and the sealed calibration theorem `notMarkovPotential`). The claim does not credit that in `claim.md` or `summary.md`. I listed this as a suggestion, not a required change, because it is not a published source.
+
+Files are in `results/markov_potential_characterisation/`:
+- review.md
+- review_literature.md
+
+My scratch files and the audit output are in `runs/20261212T025746Z-reviewer-claude-code-141d/`. I changed nothing else and committed nothing.
