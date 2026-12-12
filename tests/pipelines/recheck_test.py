@@ -158,6 +158,12 @@ class IdentifiesTest(unittest.TestCase):
                 **_LEE, 'arxiv': None
             }))
 
+    def test_an_identifier_and_a_title_are_told_apart(self):
+        text = 'arXiv:1201.00001\nAs in Bounds on Ratios by A. Smith, ...'
+        self.assertTrue(recheck.shows_identifier(text, _LEE))
+        self.assertFalse(recheck.shows_identifier(text, _SMITH))
+        self.assertTrue(recheck.shows_title(text, _SMITH))
+
     def test_a_title_without_its_authors_is_not_enough(self):
         self.assertFalse(
             recheck.identifies('Bounds on Ratios\nby someone else', _SMITH))
@@ -347,19 +353,29 @@ class RecheckTest(fake_repo.TestCase):
         papers.mkdir()
         self.addCleanup(shutil.rmtree, papers)
         (papers / 'download (3).pdf').write_text('doi 10.1000/smith.2010')
-        (papers / 'other.pdf').write_text('Nothing that is wanted.')
+        (papers / 'other.pdf').write_text('Nothing that is wanted. ' * 30)
         (papers /
          'both.pdf').write_text('doi 10.1000/smith.2010 and arXiv:1201.00001')
+        # Its arXiv id shows which it is, though it cites Smith's title.
+        (papers / 'cites.pdf').write_text(
+            'arXiv:1201.00001 Efficient Fixed Points, C. Lee. As in Bounds on '
+            'Ratios by Smith and Jones, ...')
+        # A scan: the cover page that a library adds, and no text.
+        (papers / 'scan.pdf').write_text('Digitised by a library.')
         (papers / 'notes.txt').write_text('doi 10.1000/smith.2010')
         outcome = self._recheck(_Reviewer(), papers=str(papers))
         placement = outcome.placement
-        self.assertEqual([file for _, file in placement.placed], [_SMITH_FILE])
+        self.assertEqual(
+            [(pathlib.Path(pdf).name, file) for pdf, file in placement.placed],
+            [('cites.pdf', _LEE_FILE), ('download (3).pdf', _SMITH_FILE)])
         self.assertEqual(
             [pathlib.Path(pdf).name for pdf in placement.unmatched],
             ['other.pdf'])
         self.assertEqual(
             [pathlib.Path(pdf).name for pdf, _ in placement.ambiguous],
             ['both.pdf'])
+        self.assertEqual([pathlib.Path(pdf).name for pdf in placement.textless],
+                         ['scan.pdf'])
         self.assertEqual(len(outcome.checked), 1)
 
     def test_the_model_wants_its_records_that_were_not_read(self):

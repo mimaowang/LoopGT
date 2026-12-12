@@ -578,6 +578,12 @@ def _cmd_recheck(args: argparse.Namespace, root: pathlib.Path) -> int:
         for pdf, files in placement.ambiguous:
             print(f'NOT MATCHED: {pdf} shows more than one: {", ".join(files)}',
                   file=sys.stderr)
+        for pdf in placement.textless:
+            print(
+                f'NOT MATCHED: {pdf} has almost no text in its first pages, '
+                'as a scan has: copy it by hand to the file of its source in '
+                'the list below',
+                file=sys.stderr)
     missing = sorted({
         item.file
         for item in outcome.wanted

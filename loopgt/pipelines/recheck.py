@@ -19,10 +19,13 @@ python -m loopgt recheck <d> --papers ~/Downloads   # files found by content
     its first authors and year, which the command prints.
 2.  **The files** (``place``): with ``--papers <dir>``, each PDF there is
     read with ``pdftotext`` (Poppler), its first pages only, and copied to
-    the name of the one wanted source whose DOI, arXiv id, or title and an
-    author's surname it shows (``identifies``). A PDF that shows none, or
-    more than one, is listed and left alone. Without ``--papers`` the files
-    are taken where the list puts them.
+    the name of the one wanted source whose DOI or arXiv id it shows, or,
+    if it shows none, whose title with an author's surname
+    (``identifies``): an identifier is exact, and a short title can occur in
+    the text of another paper. A PDF that shows none, or more than one, is
+    listed and left alone, and one with almost no text in its first pages,
+    such as a scan, is listed as such (``NO_TEXT``). Without ``--papers``
+    the files are taken where the list puts them.
 3.  **The recheck** (``recheck``): each unit with a wanted file is read by
     its reviewing role, the Reviewer for a result and the Setup Reviewer
     for the model and a challenge, in place, told which sources it now has,
@@ -106,6 +109,10 @@ KEPT_NAME = 'recheck.json'
 # The tool that reads a PDF, and how many of its first pages.
 PDF_TOOL = 'pdftotext'
 PDF_PAGES = 2
+# Below so many characters other than spaces, the first pages of a PDF hold
+# no text to match, as those of a scan without a text layer do: the cover
+# page that a library adds is shorter.
+NO_TEXT = 400
 BRANCH_PREFIX = 'recheck/'
 
 _DOI_ANYWHERE = re.compile(r'10\.\d{4,9}(?:\.\d+)*/[^\s"<>\[\]]+')
@@ -150,10 +157,14 @@ class Placement:
         placed: Each PDF copied, with the file it became.
         unmatched: The PDFs that show no wanted source.
         ambiguous: The PDFs that show more than one, with their files.
+        textless: The PDFs that show none and have almost no text in their
+            first pages (``NO_TEXT``), such as scans: a person puts each
+            where the list says.
     """
     placed: tuple[tuple[str, str], ...] = ()
     unmatched: tuple[str, ...] = ()
     ambiguous: tuple[tuple[str, tuple[str, ...]], ...] = ()
+    textless: tuple[str, ...] = ()
 
 
 @dataclasses.dataclass(frozen=True)
@@ -379,6 +390,11 @@ def pdf_text(path: pathlib.Path) -> str:
 def identifies(text: str, record: Mapping[str, object]) -> bool:
     """Whether the first pages of a text show a source: its DOI, its arXiv
     id, or its title with the surname of one of its authors."""
+    return shows_identifier(text, record) or shows_title(text, record)
+
+
+def shows_identifier(text: str, record: Mapping[str, object]) -> bool:
+    """Whether the first pages of a text show a source's DOI or arXiv id."""
     own = record.get('doi')
     if isinstance(own, str) and own:
         found = {
@@ -394,6 +410,12 @@ def identifies(text: str, record: Mapping[str, object]) -> bool:
                 match.group(1).lower() == bare
                 for match in _ARXIV_ANYWHERE.finditer(text)):
             return True
+    return False
+
+
+def shows_title(text: str, record: Mapping[str, object]) -> bool:
+    """Whether the first pages of a text show a source's title with the
+    surname of one of its authors."""
     title = record.get('title')
     if not isinstance(title, str) or not title.strip():
         return False
@@ -412,7 +434,8 @@ def place(root: pathlib.Path,
           papers: pathlib.Path,
           reader: Reader = pdf_text) -> Placement:
     """Copies each PDF of a folder that shows exactly one wanted source to
-    that source's file (module docstring, step 2).
+    that source's file: by its identifier if it shows one, by its title
+    otherwise (module docstring, step 2).
 
     Raises:
         RecheckError: If the folder does not exist, or ``reader`` fails.
@@ -420,14 +443,17 @@ def place(root: pathlib.Path,
     if not papers.is_dir():
         raise RecheckError(f'{papers} is not a folder')
     files = sorted({item.file: item for item in wanting}.items())
-    placed, unmatched, ambiguous = [], [], []
+    placed, unmatched, ambiguous, textless = [], [], [], []
     for pdf in sorted(papers.rglob('*')):
         if not pdf.is_file() or pdf.suffix.lower() != '.pdf':
             continue
         text = reader(pdf)
-        shown = [file for file, item in files if identifies(text, item.record)]
+        shown = ([
+            file for file, item in files if shows_identifier(text, item.record)
+        ] or [file for file, item in files if shows_title(text, item.record)])
         if not shown:
-            unmatched.append(str(pdf))
+            (textless if len(''.join(text.split())) < NO_TEXT else
+             unmatched).append(str(pdf))
         elif len(shown) > 1:
             ambiguous.append((str(pdf), tuple(shown)))
         else:
@@ -435,7 +461,8 @@ def place(root: pathlib.Path,
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(pdf, target)
             placed.append((str(pdf), shown[0]))
-    return Placement(tuple(placed), tuple(unmatched), tuple(ambiguous))
+    return Placement(tuple(placed), tuple(unmatched), tuple(ambiguous),
+                     tuple(textless))
 
 
 def verdict(path: pathlib.Path) -> str | None:
