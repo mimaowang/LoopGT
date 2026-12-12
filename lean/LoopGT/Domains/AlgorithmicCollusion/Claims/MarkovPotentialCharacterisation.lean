@@ -21,10 +21,19 @@ https://doi.org/10.1016/j.geb.2025.11.012. Its Lemma 1 says that every repeated 
 with bounded recall strategies is a Markov potential game; the claim shows that this holds exactly
 in the three cases above. Baseline: S. Leonardos, W. Overman, I. Panageas and G. Piliouras,
 arXiv:2106.01969, Proposition 3.2 and Remark 3, give sufficient conditions for stochastic games,
-which include the identical-interest case; R. Zhang, Z. Ren and N. Li, arXiv:2106.00198,
-Proposition 2 and Game 1, give one stochastic Prisoners' dilemma, with two states and noisy
-transitions, that is not a Markov potential game. Neither characterises the instances of the
-Setup.
+which include the identical-interest case. R. Zhang, Z. Ren and N. Li, arXiv:2106.00198 v5,
+Game 1 (Section 5.1, Table 2) and Proposition 2: the proof of Proposition 2 (Appendix A, part
+B.1, p. 23) sets the noise `ε = 0`, and the noiseless Game 1, whose state is whether the last
+profile was mutual cooperation, has the payoffs of the Prisoners' dilemma of [CCPW26], Appendix
+B, at `g = 1` up to a constant (minus 2 for each player at every profile); they show that it is
+not a Markov potential game. So the "no Markov potential game" half of the statement on the
+Prisoners' dilemma, at `g = 1`, is their calculation, read on the last profile of the state,
+which works for every recall `m ≥ 1` and every `δ ∈ (0, 1)`. S. Valcarcel Macua, J. Zazo and S. Zazo, arXiv:1802.00899 (ICLR 2018),
+Theorem 2, characterise Markov potential games with closed-loop parametric policies under
+assumptions of convex state and parameter sets and differentiable rewards and transitions, which
+the finite histories of the Setup do not meet. None of these characterises the instances of the
+Setup: what is new is the "only if" direction of the characterisation, for every exact
+potential stage game.
 
 Definitions and the statement only. The proof is `markovPotentialCharacterisation` in
 `MarkovPotentialCharacterisation/Proof.lean`, which this file never imports.
@@ -54,7 +63,8 @@ def IdenticalUpToConstants (G : Instance) : Prop :=
 3. the Prisoners' dilemma of [CCPW26], Appendix B, with any real gain `g`, any `δ ∈ (0, 1)` and
    any recall `m ≥ 1` is a Markov potential game if and only if `g = -1/2`; so for every `g > 0`
    it is a repeated potential game (`Stmt_pdPotential`) that is no Markov potential game, a
-   counterexample to [CCPW26], Lemma 1. -/
+   counterexample to [CCPW26], Lemma 1; at `g = 1` this half is the calculation of Zhang, Ren
+   and Li for their noiseless Game 1 (module docstring). -/
 def Stmt_markovPotentialCharacterisation : Prop :=
   LoopGT.Witness family (fun G => G.IsPotentialGame) ∧
     LoopGT.Holds family (fun G => G.IsPotentialGame) (fun G =>

@@ -1,0 +1,20 @@
+I made the three changes the review asked for in `markov_potential_characterisation` and committed them as `a88a953` on `agent/algorithmic-collusion-research-1212-1015`. The work tree is clean. I started no Reviewer and wrote no review file; auto-research runs the review next.
+
+The Lean statement itself and its proof did not change. The statement module still builds, the audit still reports **`proved`** (axioms `propext`, `Classical.choice`, `Quot.sound` only), and the Lean lint finds nothing.
+
+1. **Game 1 described correctly in the Lean file.** The module docstring of `Claims/MarkovPotentialCharacterisation.lean` now says:
+   - the proof of Zhang, Ren and Li's Proposition 2 sets ε = 0 (I checked p. 23);
+   - their noiseless Game 1 is the source's Prisoners' dilemma at g = 1, minus 2 for each player;
+   - the "not a Markov potential game" half of the Prisoners' dilemma part, at g = 1, is their calculation, read on the last profile.
+
+   The words "noisy transitions" are gone. The statement's own docstring also credits them at g = 1.
+2. **Macua, Zazo and Zazo cited.** I opened arXiv:1802.00899 (v2) and read Sections 2–4, but not the proofs in the appendices. `sources.json` has a new record for it, with an empty `uses`. The baseline section of `claim.md` now names their Theorem 2 as the closest necessity result found. It gives the theorem's assumptions and conditions (25) and (26), and says why it does not cover the Setup: the states are finite, non-convex histories with no state gradient, and the strategies are mixed actions over finite action sets. Guo and Zhang stay in, described as further away.
+3. **González-Sánchez and Hernández-Lerma note fixed.** Following p. 8 of Zhang, Ren and Li v5, the note now says the book is cited as [34] for applications such as the great fish war. The works on conditions they cite are [35, 36, 61].
+
+Beyond the three changes, I aligned two things that would otherwise contradict them. `summary.md` now also names Macua et al.'s Theorem 2 as the closest necessity result, and the Guo–Zhang note no longer calls their result "the closest". `response.md` says so.
+
+In `result.json`, `research_run` is now this run's id, and the review fields are null until the next review.
+
+- **Status check:** `python -m loopgt status` reports one problem: `runs.json` has no entry for this run yet. Agents never write that file, so the pipeline should add it when it records the round.
+- **Review level:** `draft`, since the claim is neither sealed nor frozen; the Setup is at level `agent`.
+- **Unverified sources:** unchanged, still only the González-Sánchez and Hernández-Lerma book, which nobody has read.

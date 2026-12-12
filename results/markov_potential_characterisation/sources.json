@@ -186,6 +186,29 @@
     },
     {
       "authors": [
+        "S. Valcarcel Macua",
+        "J. Zazo",
+        "S. Zazo"
+      ],
+      "title": "Learning Parametric Closed-Loop Policies for Markov Potential Games",
+      "venue": "arXiv preprint (presented at ICLR 2018, per the arXiv comments)",
+      "year": 2018,
+      "doi": null,
+      "arxiv": "1802.00899v2",
+      "links": [
+        "https://arxiv.org/abs/1802.00899v2"
+      ],
+      "read": "full",
+      "note": "Read in the v2 PDF text (22 May 2018): the abstract, Section 2 (the game (8) with parametric closed-loop policies and Assumptions 1 to 4), Section 3 and Section 4 (Definition 2 (15), Theorem 1, Corollary 1, the notation (22)-(24) and Theorem 2 with conditions (25) and (26), and the remarks after it); the proofs in the appendices were not read. Theorem 2: under Assumptions 1 to 4 (convex nonempty state and parameter sets; rewards twice continuously differentiable in states and parameters; transitions and constraints continuously differentiable, with a regularity condition; proper rewards with bounded level sets), the game is a Markov potential game if and only if (25) each reward is a common term plus a term that depends neither on the agent's own state components nor on its own policy parameter, and (26) the expected state gradient of that term is zero. Zhang, Ren and Li (arXiv:2106.00198v5, p. 8) cite it as [35] among the efforts to identify conditions for a stochastic game to be a Markov potential game. The closest necessity result found; it does not cover the Setup, whose state set of recent histories is finite (not convex, no state gradient) for m >= 1, and whose strategies are mixed actions over finite action sets. It contains no part of the result.",
+      "full_names": [
+        "Sergio Valcarcel Macua",
+        "Javier Zazo",
+        "Santiago Zazo"
+      ],
+      "uses": []
+    },
+    {
+      "authors": [
         "X. Guo",
         "Y. Zhang"
       ],
@@ -198,7 +221,7 @@
         "https://arxiv.org/abs/2310.02259v3"
       ],
       "read": "full",
-      "note": "Read in the v3 PDF text (6 Sep 2024): the abstract, the introduction, Remark 2.1 ('few known examples of MPGs beyond the team Markov game') and Proposition 4.8 with Remark 4.5. Proposition 4.8: under a full row rank condition on the control coefficients, a continuous-time linear-quadratic game is a Markov potential game iff all players have identical cost coefficients; the closest analogue of the necessity direction, in another model.",
+      "note": "Read in the v3 PDF text (6 Sep 2024): the abstract, the introduction, Remark 2.1 ('few known examples of MPGs beyond the team Markov game') and Proposition 4.8 with Remark 4.5. Proposition 4.8: under a full row rank condition on the control coefficients, a continuous-time linear-quadratic game is a Markov potential game iff all players have identical cost coefficients; an analogue of the necessity direction in another model, further from the claim than Theorem 2 of Macua, Zazo and Zazo (arXiv:1802.00899).",
       "full_names": [
         "Xin Guo",
         "Yufei Zhang"
@@ -219,7 +242,7 @@
         "https://link.springer.com/doi/10.1007/978-3-319-01059-5"
       ],
       "read": "none",
-      "note": "Cited by Zhang, Ren and Li (arXiv:2106.00198v5) as [34] among works that identify conditions for Markov potential games; Euler-equation and inverse-optimal-control characterisation of dynamic potential games with differentiable rewards and continuous states. Might contain a necessity result in that setting; not read.",
+      "note": "Cited by Zhang, Ren and Li (arXiv:2106.00198v5, p. 8) as [34], with Macua et al. [35], for finding that continuous Markov potential games can model applications such as the great fish war and the stochastic lake game; the works on conditions for a stochastic game to be a Markov potential game that they cite there are [35, 36, 61] (Macua et al., Leonardos et al., Mguni et al.). Macua et al. (arXiv:1802.00899v2, Section 3) describe it as the standard Euler-equation approach to closed-loop dynamic games with differentiable rewards and continuous states. Might contain a necessity result in that setting; not read.",
       "uses": []
     }
   ]
