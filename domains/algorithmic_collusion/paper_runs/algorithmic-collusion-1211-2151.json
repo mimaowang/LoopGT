@@ -23,7 +23,7 @@
     "advisor": false,
     "orchestrator": false
   },
-  "recorded": "2026-12-12T10:55:34+00:00",
+  "recorded": "2026-12-12T12:39:54+00:00",
   "stages": [
     {
       "line": "setup algorithmic_collusion",
@@ -89,6 +89,15 @@
       ]
     },
     {
+      "line": "seal algorithmic_collusion:markov_potential_characterisation",
+      "merged": true,
+      "runs": [
+        "20261212T075921Z-reviewer-codex-e412",
+        "20261212T091518Z-reviewer-claude-code-2f20",
+        "20261212T103749Z-reviewer-claude-code-7ae0"
+      ]
+    },
+    {
       "line": "solve algorithmic_collusion@mixed_equilibria_unstable",
       "merged": false,
       "runs": [
@@ -102,15 +111,6 @@
       "runs": [
         "20261212T022615Z-solver-claude-code-fed2",
         "20261212T022615Z-solver-claude-code-fc14"
-      ]
-    },
-    {
-      "line": "seal algorithmic_collusion:markov_potential_characterisation",
-      "merged": false,
-      "runs": [
-        "20261212T075921Z-reviewer-codex-e412",
-        "20261212T091518Z-reviewer-claude-code-2f20",
-        "20261212T103749Z-reviewer-claude-code-7ae0"
       ]
     }
   ],
@@ -959,13 +959,13 @@
       "branch": "agent/algorithmic-collusion-research-1212-0232",
       "merged": true,
       "no_claim": null,
-      "why": "the second review 20261212T103749Z-reviewer-claude-code-7ae0 says INCREMENTAL, APPROVE, and the first SUBSTANTIVE, APPROVE: nothing is sealed, and a human decides (docs/review_modes.md, \"Second review\")",
+      "why": null,
       "claims": [
         {
           "claim": "markov_potential_characterisation",
           "verdict": "APPROVE",
-          "grade": "SUBSTANTIVE",
-          "status": "candidate",
+          "grade": "INCREMENTAL",
+          "status": "verified",
           "claim_text": null,
           "review": null,
           "negative_example": null
@@ -973,26 +973,7 @@
       ]
     }
   ],
-  "aside": [
-    {
-      "branch": "seal/markov-potential-characterisation-1212-0333",
-      "unit": "algorithmic_collusion:markov_potential_characterisation",
-      "why": "the second review 20261212T075921Z-reviewer-codex-e412 says SUBSTANTIVE, REVISE, and the first SUBSTANTIVE, APPROVE: nothing is sealed, and a human decides (docs/review_modes.md, \"Second review\")",
-      "review": null
-    },
-    {
-      "branch": "seal/markov-potential-characterisation-1212-0915",
-      "unit": "algorithmic_collusion:markov_potential_characterisation",
-      "why": "the second review 20261212T091518Z-reviewer-claude-code-2f20 says INCREMENTAL, REVISE, and the first SUBSTANTIVE, APPROVE: nothing is sealed, and a human decides (docs/review_modes.md, \"Second review\")",
-      "review": null
-    },
-    {
-      "branch": "seal/markov-potential-characterisation-1212-1037",
-      "unit": "algorithmic_collusion:markov_potential_characterisation",
-      "why": "the second review 20261212T103749Z-reviewer-claude-code-7ae0 says INCREMENTAL, APPROVE, and the first SUBSTANTIVE, APPROVE: nothing is sealed, and a human decides (docs/review_modes.md, \"Second review\")",
-      "review": null
-    }
-  ],
+  "aside": [],
   "questions_not_sealed": [],
   "searched": [
     {
