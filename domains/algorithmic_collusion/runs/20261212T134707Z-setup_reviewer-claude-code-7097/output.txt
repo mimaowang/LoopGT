@@ -1,0 +1,16 @@
+The recheck found nothing in the unit that the Monderer–Shapley paper contradicts. I read the paper in full (all 20 pages, appendices and references included) and wrote the result to `domains/algorithmic_collusion/setup_recheck_agent.md`. It ends with `READ: 1`, `FINDING: NONE`, `RECHECK: CONSISTENT`.
+
+What I checked against the text:
+
+- **`IsPotentialGame` in `Setup.lean`:** it matches the paper's exact potential, equation (2.2) with every weight equal to 1. The Setup's identity, written per profile and action, is the same condition.
+- **The source record in `sources.json`:** the authors, full names, title, volume 14, pages 124–143 and the year match the first page. The printed article number, 0044, matches the DOI. The PDF doesn't print the issue number, and nothing in it contradicts "14(1)".
+- **The two setup reviews:** both say the paper's "potential game" means an exact potential game and that weighted and ordinal potentials are separate notions. The paper says exactly that on p. 128. The Cournot example also agrees with the paper's linear-demand Cournot game, equations (1.2)–(1.3).
+- **`Stmt_pdPotential`:** I recomputed the potential, `g` times the number of defectors, under (2.2). It is exact for every real `g`.
+- **The two challenge calibrations:** `zeroGame`, `ownActionGame` and `coordGame` are exact potential games. `weightedGame` is a weighted potential game. Its 4-cycle sum of −1 rules out an exact potential, by the paper's Corollary 2.9.
+- **`frontier_review_agent.md`:** it cites the paper for two facts, and both are in the text. Each payoff equals the potential plus a term that doesn't depend on the player's own action (Appendix B, (B.4)). The 4-cycle test is Theorem 2.8 and Corollary 2.9.
+
+I noted one remark in the file that isn't a contradiction. The `weightedGame` docstring puts the weight on the payoff side, so its weights are the reciprocals of the paper's: (1, 3/2) where the paper's form gives (1, 2/3). Both define the same class of games, and the docstring doesn't cite the paper for that formula.
+
+The source record still says the text was not read (`read: "none"`). That is now out of date but not wrong about the paper, so I left updating it to the pipeline.
+
+I wrote only that one file: nothing committed, branch unchanged.
