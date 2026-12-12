@@ -23,7 +23,7 @@
     "advisor": false,
     "orchestrator": false
   },
-  "recorded": "2026-12-12T09:34:10+00:00",
+  "recorded": "2026-12-12T10:55:34+00:00",
   "stages": [
     {
       "line": "setup algorithmic_collusion",
@@ -82,7 +82,10 @@
         "20261212T032123Z-reviewer-claude-code-1e65",
         "20261212T085036Z-researcher-claude-code-b8c8",
         "20261212T085453Z-explorer-claude-code-03e0",
-        "20261212T090209Z-reviewer-claude-code-36fb"
+        "20261212T090209Z-reviewer-claude-code-36fb",
+        "20261212T101512Z-researcher-claude-code-c474",
+        "20261212T102000Z-explorer-claude-code-f05e",
+        "20261212T102401Z-reviewer-claude-code-2047"
       ]
     },
     {
@@ -106,7 +109,8 @@
       "merged": false,
       "runs": [
         "20261212T075921Z-reviewer-codex-e412",
-        "20261212T091518Z-reviewer-claude-code-2f20"
+        "20261212T091518Z-reviewer-claude-code-2f20",
+        "20261212T103749Z-reviewer-claude-code-7ae0"
       ]
     }
   ],
@@ -784,6 +788,78 @@
       }
     },
     {
+      "stage": "research algorithmic_collusion:markov_potential_characterisation",
+      "entry": {
+        "run_id": "20261212T101512Z-researcher-claude-code-c474",
+        "role": "researcher",
+        "round": null,
+        "backend": "claude-code",
+        "backend_version": "2.1.346",
+        "model": "claude-opus-5-5",
+        "model_source": "recorded",
+        "effort": "high",
+        "user_config_not_kept_out": [],
+        "base_commit": "4cc33c77e6ac603175f982391693028878d77768",
+        "started": "2026-12-12T10:15:12+00:00",
+        "finished": "2026-12-12T10:20:00+00:00",
+        "tokens": {
+          "input_tokens": 58,
+          "output_tokens": 18400,
+          "cache_read_input_tokens": 1983590,
+          "cache_creation_input_tokens": 77489
+        },
+        "outcome": "completed"
+      }
+    },
+    {
+      "stage": "research algorithmic_collusion:markov_potential_characterisation",
+      "entry": {
+        "run_id": "20261212T102000Z-explorer-claude-code-f05e",
+        "role": "explorer",
+        "round": null,
+        "backend": "claude-code",
+        "backend_version": "2.1.346",
+        "model": "claude-opus-5-5",
+        "model_source": "recorded",
+        "effort": "high",
+        "user_config_not_kept_out": [],
+        "base_commit": "a88a9538b7c0ebeea644a7f0a9687d091332b5c9",
+        "started": "2026-12-12T10:20:00+00:00",
+        "finished": "2026-12-12T10:24:01+00:00",
+        "tokens": {
+          "input_tokens": 28,
+          "output_tokens": 21039,
+          "cache_read_input_tokens": 738716,
+          "cache_creation_input_tokens": 65215
+        },
+        "outcome": "completed"
+      }
+    },
+    {
+      "stage": "research algorithmic_collusion:markov_potential_characterisation",
+      "entry": {
+        "run_id": "20261212T102401Z-reviewer-claude-code-2047",
+        "role": "reviewer",
+        "round": null,
+        "backend": "claude-code",
+        "backend_version": "2.1.346",
+        "model": "claude-opus-5-5",
+        "model_source": "recorded",
+        "effort": "high",
+        "user_config_not_kept_out": [],
+        "base_commit": "a88a9538b7c0ebeea644a7f0a9687d091332b5c9",
+        "started": "2026-12-12T10:24:01+00:00",
+        "finished": "2026-12-12T10:36:37+00:00",
+        "tokens": {
+          "input_tokens": 812112,
+          "output_tokens": 89932,
+          "cache_read_input_tokens": 5030784,
+          "cache_creation_input_tokens": 462303
+        },
+        "outcome": "completed"
+      }
+    },
+    {
       "stage": "seal algorithmic_collusion:markov_potential_characterisation",
       "entry": {
         "run_id": "20261212T075921Z-reviewer-codex-e412",
@@ -834,6 +910,30 @@
         },
         "outcome": "completed"
       }
+    },
+    {
+      "stage": "seal algorithmic_collusion:markov_potential_characterisation",
+      "entry": {
+        "run_id": "20261212T103749Z-reviewer-claude-code-7ae0",
+        "role": "reviewer",
+        "round": null,
+        "backend": "claude-code",
+        "backend_version": "2.1.346",
+        "model": "claude-fable-5-2",
+        "model_source": "recorded",
+        "effort": "high",
+        "user_config_not_kept_out": [],
+        "base_commit": "02ef50abfca03ea5b4e6f799b92771a0096fb29b",
+        "started": "2026-12-12T10:37:49+00:00",
+        "finished": "2026-12-12T10:55:33+00:00",
+        "tokens": {
+          "input_tokens": 1876993,
+          "output_tokens": 271726,
+          "cache_read_input_tokens": 5343142,
+          "cache_creation_input_tokens": 1211302
+        },
+        "outcome": "completed"
+      }
     }
   ],
   "calibration": {
@@ -859,7 +959,7 @@
       "branch": "agent/algorithmic-collusion-research-1212-0232",
       "merged": true,
       "no_claim": null,
-      "why": "the second review 20261212T091518Z-reviewer-claude-code-2f20 says INCREMENTAL, REVISE, and the first SUBSTANTIVE, APPROVE: nothing is sealed, and a human decides (docs/review_modes.md, \"Second review\")",
+      "why": "the second review 20261212T103749Z-reviewer-claude-code-7ae0 says INCREMENTAL, APPROVE, and the first SUBSTANTIVE, APPROVE: nothing is sealed, and a human decides (docs/review_modes.md, \"Second review\")",
       "claims": [
         {
           "claim": "markov_potential_characterisation",
@@ -884,6 +984,12 @@
       "branch": "seal/markov-potential-characterisation-1212-0915",
       "unit": "algorithmic_collusion:markov_potential_characterisation",
       "why": "the second review 20261212T091518Z-reviewer-claude-code-2f20 says INCREMENTAL, REVISE, and the first SUBSTANTIVE, APPROVE: nothing is sealed, and a human decides (docs/review_modes.md, \"Second review\")",
+      "review": null
+    },
+    {
+      "branch": "seal/markov-potential-characterisation-1212-1037",
+      "unit": "algorithmic_collusion:markov_potential_characterisation",
+      "why": "the second review 20261212T103749Z-reviewer-claude-code-7ae0 says INCREMENTAL, APPROVE, and the first SUBSTANTIVE, APPROVE: nothing is sealed, and a human decides (docs/review_modes.md, \"Second review\")",
       "review": null
     }
   ],
