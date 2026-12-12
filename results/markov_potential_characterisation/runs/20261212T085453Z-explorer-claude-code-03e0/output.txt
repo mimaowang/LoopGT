@@ -1,0 +1,11 @@
+I found no counterexample: every exact test agrees with the claim. The report is at `results/markov_potential_characterisation/review_refutation.md` and ends with `HYPOTHESES: satisfied` and `REFUTATION: none`. Nothing else in the work tree changed, and I committed nothing.
+
+The three main findings:
+
+1. **Necessity (part 1) holds exactly at every grid point tested with m ≥ 1 and δ > 0.** I tested 2–4 players, 1–4 actions, recall 1–3, and δ from 1/1000 to 999/1000. At each point, the only potential games that pass the sampled cycles are those whose payoffs differ by a constant per player. So every other potential game fails a cycle there and is not a Markov potential game. This is exact rational arithmetic, but from uncertified code. The domain has no certificate checker, so there is no certificate.
+2. **The "if" direction never failed.** No sampled cycle was nonzero on payoffs that differ by a constant per player, nor on any potential game when m = 0 or δ = 0. Sampling cannot prove this direction; the short arguments for it hold.
+3. **Part 2 (the Prisoners' dilemma) agrees.** For m = 1, 2, 3 and five values of δ, g = −1/2 is exactly the only gain at which every cycle sum vanishes. The claim's "lifted Game 1" cycle sums to exactly ±(1+2g)δ/(1−δ) for m = 1, 2, 4.
+
+The instance I give for the hypotheses is `prisonersDilemma 1 (1/2) 1`. I read the claim one way only. Not covered: irrational δ, recall 4 or more in part 1, and larger three-player games.
+
+Scripts and their outputs are in `runs/20261212T085453Z-explorer-claude-code-03e0/` (`scripts/`, `part1_output.txt`, `part2_output.txt`).

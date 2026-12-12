@@ -59,9 +59,8 @@ conclusions of the source's theorems hold, nor about the perturbed games
 
 Written by `auto-research` from the review and the record of its run. The reasons are in [review.md](review.md).
 
-*   Round 2: `SIGNIFICANCE: SUBSTANTIVE`, `VERDICT: APPROVE`.
-*   Review run: `20261212T032123Z-reviewer-claude-code-1e65` (backend `claude-code`, model `claude-opus-5-5`).
-*   Refutation run: `20261212T031728Z-explorer-claude-code-2a29` (backend `claude-code`, model `claude-opus-5-5`): `HYPOTHESES: satisfied`, `REFUTATION: none`, in [review_refutation.md](review_refutation.md).
+*   Round 1: `SIGNIFICANCE: SUBSTANTIVE`, `VERDICT: APPROVE`.
+*   Review run: `20261212T090209Z-reviewer-claude-code-36fb` (backend `claude-code`, model `claude-opus-5-5`).
+*   Refutation run: `20261212T085453Z-explorer-claude-code-03e0` (backend `claude-code`, model `claude-opus-5-5`): `HYPOTHESES: satisfied`, `REFUTATION: none`, in [review_refutation.md](review_refutation.md).
 *   Unverified sources:
-    *   D. Monderer and L. S. Shapley, Potential Games, Games and Economic Behavior 14(1) (1996) 124-143, https://doi.org/10.1006/game.1996.0044
     *   D. González-Sánchez and O. Hernández-Lerma, Discrete-Time Stochastic Control and Dynamic Potential Games: The Euler-Equation Approach, SpringerBriefs in Mathematics, Springer, 2013, https://doi.org/10.1007/978-3-319-01059-5

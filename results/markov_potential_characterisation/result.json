@@ -8,13 +8,12 @@
   "status": "candidate",
   "lean_theorem": "LoopGT.AlgorithmicCollusion.MarkovPotentialCharacterisation.markovPotentialCharacterisation",
   "certificates": [],
-  "review_verdict": null,
-  "review_significance": null,
+  "review_verdict": "APPROVE",
+  "review_significance": "SUBSTANTIVE",
   "human_signoff": null,
   "research_run": "20261212T085036Z-researcher-claude-code-b8c8",
-  "review_run": null,
+  "review_run": "20261212T090209Z-reviewer-claude-code-36fb",
   "unverified_sources": [
-    "D. Monderer and L. S. Shapley, Potential Games, Games and Economic Behavior 14(1) (1996) 124-143, https://doi.org/10.1006/game.1996.0044",
     "D. González-Sánchez and O. Hernández-Lerma, Discrete-Time Stochastic Control and Dynamic Potential Games: The Euler-Equation Approach, SpringerBriefs in Mathematics, Springer, 2013, https://doi.org/10.1007/978-3-319-01059-5"
   ]
 }
