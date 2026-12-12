@@ -8,11 +8,11 @@
   "status": "candidate",
   "lean_theorem": "LoopGT.AlgorithmicCollusion.MarkovPotentialCharacterisation.markovPotentialCharacterisation",
   "certificates": [],
-  "review_verdict": null,
-  "review_significance": null,
+  "review_verdict": "REVISE",
+  "review_significance": "SUBSTANTIVE",
   "human_signoff": null,
   "research_run": "20261212T023241Z-researcher-claude-code-6b1b",
-  "review_run": null,
+  "review_run": "20261212T025746Z-reviewer-claude-code-141d",
   "unverified_sources": [
     "D. Monderer and L. S. Shapley, Potential Games, Games and Economic Behavior 14(1) (1996) 124-143, https://doi.org/10.1006/game.1996.0044"
   ]

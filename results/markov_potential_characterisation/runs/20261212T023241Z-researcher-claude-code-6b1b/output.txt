@@ -1,0 +1,24 @@
+I developed one new claim, `markov_potential_characterisation`, in `algorithmic_collusion`, and the round's research commit is `1de6712`. Nothing is left uncommitted. As the task says, I started no Reviewer and wrote no review file.
+
+**What it says.** Take any valid instance whose stage game has an exact potential. Then `G^∞_m(0)` is a Markov potential game (the source's Definition 2) if and only if one of these holds:
+- there is no recall (`m = 0`);
+- the future has no weight (`δ = 0`);
+- the stage game gives every player the same payoff up to a constant (`u^i − u^j` is constant for all players).
+
+For the source's Prisoners' dilemma with `δ ∈ (0,1)` and `m ≥ 1`, this holds only at `g = −1/2`. So for every gain `g > 0` it refutes the source's Lemma 1, the step its Proposition 1 and convergence Theorems 2 and 3 depend on. The claim does not say whether those theorems' conclusions are false. It also says nothing about the perturbed games (`τ > 0`). It fully answers the open question with the same name in `frontier.md`.
+
+**Status.**
+- **Trust level L1:** the audit reports the theorem `proved`, using only the standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
+- **Review level `draft`:** the claim is not yet sealed. The Setup is at level `agent`.
+- **Status `candidate`.**
+
+**What is new and what was known.**
+- The "if" direction is known in wider settings or is immediate: Leonardos et al. (arXiv:2106.01969, Proposition 3.2 and Remark 3) cover the no-recall and constant-payoff-difference cases. Zhang, Ren and Li (arXiv:2106.00198) have the no-recall case too, and give one counterexample with a different kind of state.
+- The new part is the "only if" direction, for every number of players, actions and recall length. The proof uses a cycle of four pure strategy profiles in which one player reacts to another's last action.
+- I found no source that gives a full characterisation.
+- I read the source paper, Chang's thesis, and the relevant passages of both arXiv papers myself. An exact rational check of the four-strategy cycle on six random games agreed with the predicted formula every time.
+- Monderer and Shapley (1996) is the one source not read. I checked its DOI only, and it is listed in `unverified_sources`.
+
+A Prover subagent wrote the Lean proof inside the claim's own folder. It is correct but simpler than my sketch in two places, and I've recorded those in `evidence.md`. My notes on the literature, the three candidates and the checkpoint are in `notes/`. The other two candidates were a refutation of the source's Lemma 2, deferred, and a dichotomy for the time spent cooperating under Nash reversion, dropped as too costly to prove in Lean.
+
+**If the review approves:** after the merge, the operator seals the claim with `python -m loopgt seal-claim markov_potential_characterisation`. I neither sealed anything nor changed `sealed.lock`.

@@ -37,3 +37,13 @@ pure strategies in which a player reacts to another's last action. Single
 counterexamples were known only for other state structures (Zhang, Ren and Li,
 Game 1). The claim says nothing about whether the conclusions of the source's
 theorems hold, nor about the perturbed games `τ > 0`.
+
+## Review record
+
+Written by `auto-research` from the review and the record of its run. The reasons are in [review.md](review.md).
+
+*   Round 1: `SIGNIFICANCE: SUBSTANTIVE`, `VERDICT: REVISE`.
+*   Review run: `20261212T025746Z-reviewer-claude-code-141d` (backend `claude-code`, model `claude-opus-5-5`).
+*   Refutation run: `20261212T025355Z-explorer-claude-code-9ea6` (backend `claude-code`, model `claude-opus-5-5`): `HYPOTHESES: satisfied`, `REFUTATION: none`, in [review_refutation.md](review_refutation.md).
+*   Unverified sources:
+    *   D. Monderer and L. S. Shapley, Potential Games, Games and Economic Behavior 14(1) (1996) 124-143, https://doi.org/10.1006/game.1996.0044
