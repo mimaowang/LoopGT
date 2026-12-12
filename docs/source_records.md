@@ -195,10 +195,15 @@ python -m loopgt recheck <d> --deliver pr            # recheck, in a pull reques
 2.  With `--papers <dir>`, it reads the first two pages of each PDF in the
     folder with `pdftotext`, from Poppler (`brew install poppler`,
     `apt install poppler-utils`), and copies a PDF that shows exactly one
-    wanted source, by its DOI, its arXiv id, or its title with an author's
-    surname, to that source's file. A PDF that shows none, or more than one,
-    is listed and left alone. Without `--papers` it takes the files where
-    the list puts them.
+    wanted source to that source's file: by its DOI or its arXiv id, or, if
+    the PDF shows neither of any wanted source, by its title with an
+    author's surname. An identifier is exact, and a short title, such as
+    "Potential Games", can occur in the text of another paper. A PDF that
+    shows none, or more than one, is listed and left alone. So is a PDF
+    with almost no text in its first pages, as a scan without a text layer
+    has, which the list names as such: copy it by hand to the file of its
+    source, since an agent reads its pages as images. Without `--papers` it
+    takes the files where the list puts them.
 3.  Each unit with a text there is read, in place, by its reviewing role:
     the Reviewer for a result, the Setup Reviewer for the model and for a
     challenge. It checks every statement of the unit that rests on those
