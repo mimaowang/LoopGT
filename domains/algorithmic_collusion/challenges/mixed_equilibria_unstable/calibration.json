@@ -1,0 +1,76 @@
+{
+  "challenge": "algorithmic_collusion@mixed_equilibria_unstable",
+  "targets": [
+    {
+      "theorem": "LoopGT.AlgorithmicCollusion.Challenges.MixedEquilibriaUnstable.Calibration.witness",
+      "statement": "LoopGT.AlgorithmicCollusion.Challenges.MixedEquilibriaUnstable.Calibration.Stmt_witness",
+      "kind": "witness"
+    },
+    {
+      "theorem": "LoopGT.AlgorithmicCollusion.Challenges.MixedEquilibriaUnstable.Calibration.noRecallField",
+      "statement": "LoopGT.AlgorithmicCollusion.Challenges.MixedEquilibriaUnstable.Calibration.Stmt_noRecallField",
+      "kind": "known",
+      "source": "Á. Cartea, P. Chang, J. Penalva and H. Waldon, Algorithmic collusion and a folk theorem from learning with bounded rationality, Games and Economic Behavior 157 (2026) 1-21, Section 3.4 (if |S| = 1 then the weight is identically 1 and (SBRD) reduces to the standard smoothed best response dynamics), https://doi.org/10.1016/j.geb.2025.11.012"
+    },
+    {
+      "theorem": "LoopGT.AlgorithmicCollusion.Challenges.MixedEquilibriaUnstable.Calibration.nearFixedRadius",
+      "statement": "LoopGT.AlgorithmicCollusion.Challenges.MixedEquilibriaUnstable.Calibration.Stmt_nearFixedRadius",
+      "kind": "distinguish",
+      "note": "misreading 1: the neighbourhood near theta is chosen after tau (a tau-dependent radius), which holds vacuously at every theta that is no rest point; also misreading 4 read as 'for some tau'"
+    },
+    {
+      "theorem": "LoopGT.AlgorithmicCollusion.Challenges.MixedEquilibriaUnstable.Calibration.complexEigenvalue",
+      "statement": "LoopGT.AlgorithmicCollusion.Challenges.MixedEquilibriaUnstable.Calibration.Stmt_complexEigenvalue",
+      "kind": "distinguish",
+      "note": "misreading 2: 'an eigenvalue with positive real part' stated with real eigenvalues only, which misses a complex pair a +- bi with a > 0"
+    },
+    {
+      "theorem": "LoopGT.AlgorithmicCollusion.Challenges.MixedEquilibriaUnstable.Calibration.jacobianNonzero",
+      "statement": "LoopGT.AlgorithmicCollusion.Challenges.MixedEquilibriaUnstable.Calibration.Stmt_jacobianNonzero",
+      "kind": "distinguish",
+      "note": "misreading 3: the Jacobian is fderiv of a field that is not differentiable at the rest point (a weight Gamma by Classical.choose or a junk value), so it is 0 and no rest point is unstable"
+    },
+    {
+      "theorem": "LoopGT.AlgorithmicCollusion.Challenges.MixedEquilibriaUnstable.Calibration.perturbationDependence",
+      "statement": "LoopGT.AlgorithmicCollusion.Challenges.MixedEquilibriaUnstable.Calibration.Stmt_perturbationDependence",
+      "kind": "distinguish",
+      "note": "IsLinearlyUnstable depends on tau: the same rest point half of Coord is linearly unstable at tau = 1/4 and not at tau = 1, so a field or Jacobian that ignored tau would fail it. It does not tell misreading 4 apart, since it does not mention UnstableNear; smallPerturbation does"
+    },
+    {
+      "theorem": "LoopGT.AlgorithmicCollusion.Challenges.MixedEquilibriaUnstable.Calibration.smallPerturbation",
+      "statement": "LoopGT.AlgorithmicCollusion.Challenges.MixedEquilibriaUnstable.Calibration.Stmt_smallPerturbation",
+      "kind": "distinguish",
+      "note": "misreading 4: the smallness of tau dropped, 'for every tau > 0': UnstableNear holds at pdRest 0 1, a rest point at tau = 1 that is not linearly unstable. Also misreading 5: every rest point of this game is some pdRest 0 tau, none linearly unstable, so the reading 'some rest point near theta is unstable' fails at pdRest 0 1 for every radius, and so does the reading with 'near' left unbounded (pdRest 0 tau is a rest point for every tau), while UnstableNear holds"
+    },
+    {
+      "theorem": "LoopGT.AlgorithmicCollusion.Challenges.MixedEquilibriaUnstable.Calibration.everyRestPoint",
+      "statement": "LoopGT.AlgorithmicCollusion.Challenges.MixedEquilibriaUnstable.Calibration.Stmt_everyRestPoint",
+      "kind": "distinguish",
+      "note": "IsLinearlyUnstable tells rest points apart at one tau: in coordLn at tau = 1, the rest point half is linearly unstable and the rest point q34 is not, both within distance 1 of the pure profile 00, so a definition of linear instability that is constant on rest points would fail it. It does not mention UnstableNear and tells no misreading of UnstableNear apart"
+    },
+    {
+      "theorem": "LoopGT.AlgorithmicCollusion.Challenges.MixedEquilibriaUnstable.Calibration.partlyPure",
+      "statement": "LoopGT.AlgorithmicCollusion.Challenges.MixedEquilibriaUnstable.Calibration.Stmt_partlyPure",
+      "kind": "distinguish",
+      "note": "misreading 6: 'not pure' narrowed to 'interior' or 'mixed in every state', which leaves out equilibria with recall m >= 1 pure in some states and mixed in others"
+    },
+    {
+      "theorem": "LoopGT.AlgorithmicCollusion.Challenges.MixedEquilibriaUnstable.Calibration.equilibriumNotRestPoint",
+      "statement": "LoopGT.AlgorithmicCollusion.Challenges.MixedEquilibriaUnstable.Calibration.Stmt_equilibriumNotRestPoint",
+      "kind": "distinguish",
+      "note": "misreading 6: the quantified object is a non-pure rest point of (SBRD) or an equilibrium of the perturbed game G_m(tau), instead of a non-pure m-recall subgame perfect equilibrium of G_m(0)"
+    },
+    {
+      "theorem": "LoopGT.AlgorithmicCollusion.Challenges.MixedEquilibriaUnstable.Calibration.positiveRealPart",
+      "statement": "LoopGT.AlgorithmicCollusion.Challenges.MixedEquilibriaUnstable.Calibration.Stmt_positiveRealPart",
+      "kind": "distinguish",
+      "note": "misreading 7: 'linearly unstable' stated as 'not linearly stable', some eigenvalue with real part >= 0 or not all real parts negative"
+    },
+    {
+      "theorem": "LoopGT.AlgorithmicCollusion.Challenges.MixedEquilibriaUnstable.Calibration.fieldWeight",
+      "statement": "LoopGT.AlgorithmicCollusion.Challenges.MixedEquilibriaUnstable.Calibration.Stmt_fieldWeight",
+      "kind": "distinguish",
+      "note": "misreading 8: the Jacobian taken of B(tau; theta) - theta, the map H^tau of (A.18), or with Gamma replaced by the uniform distribution, instead of the (SBRD) field Gamma(s) (B_s - theta_s)"
+    }
+  ]
+}

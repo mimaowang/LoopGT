@@ -1,0 +1,15 @@
+I proved all twelve calibration targets of `algorithmic_collusion@sbrd_convergence_repeated_potential`. None turned out false, so I didn't write a `calibration_report.md`. Nothing is committed, as the task asked.
+
+**Audit.** `python -m loopgt audit algorithmic_collusion` reports every target `proved`, each using only the three standard axioms (`propext`, `Classical.choice`, `Quot.sound`). That covers the 12 new targets (`witness`, `stationaryWeight`, `timeShift`, `restSetNoLimit`, `accumulationNotConvergence`, `boundaryStart`, `nonvacuous`, `positivePerturbation`, `exactPotentialClass`, `notMarkovPotential`, `recallRange`, `noRecallWeight`) and the domain's 13 existing Setup targets. `lake build` of the `Calibration.Proof` module succeeds, the strict Lean lint finds nothing in the three new files, and `freeze check` says frozen files OK.
+
+**Files**, all new and all inside `lean/LoopGT/Domains/AlgorithmicCollusion/Challenges/SbrdConvergenceRepeatedPotential/Calibration/`:
+- **`Proof.lean`**: the twelve theorems, plus a proof that `weightedGame` has no exact potential and the calculus facts about `decay`.
+- **`Basic.lean`**: facts about the instances.
+  - With recall 1, the next state is the profile just played, and the transition matrix entry is that profile's probability.
+  - In the zero-payoff game **Z**, the smoothed best response is uniform for any input, so the right-hand side of (SBRD) is `(1/4)(ū − θ)` and `ū` is the only rest point.
+  - In the own-action game **O** with `τ = 1`, the smoothed best response to `ū` is `(3/4, 1/4)` and the stationary distribution is the product of those probabilities.
+- **`MarkovPotential.lean`**: the Prisoners' dilemma with `g = 1`, `δ = 1/2`, `m = 1` is not a Markov potential game. Four pure profiles give value cross-differences of −1 for player 0 and 1/2 for player 1; a potential would make them equal. These are the numbers the challenge's own docstring gives.
+
+**Decisions** (also recorded in `notes/sbrd_convergence_repeated_potential_calibration.md`):
+- The helper files import the domain's `Proofs` and `Lemmas.Pure`, as other challenge calibrations in the repository do.
+- I left `domains/algorithmic_collusion/calibration.md` alone. The procedure asks for a section there only for `nonempty` or `calibration` targets; these are `witness`, `distinguish` and `known`, and the task says to change nothing outside the calibration folder.

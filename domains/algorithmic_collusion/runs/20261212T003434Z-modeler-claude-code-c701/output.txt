@@ -1,0 +1,32 @@
+The challenge `algorithmic_collusion@mixed_equilibria_unstable` is drafted as a conjecture, with a calibration of 12 targets. Both Lean files build, pass the Lean lint and keep lines within 100 characters; `status`, `selftest` and `freeze check` pass. Nothing is committed, and no frozen or sealed file was touched.
+
+**Unit tests:** the full suite did not finish. Of nine test folders, seven pass. `cli` has one failure, `writeup_test`: `LOOPGT_RUN_DIR` is set in this agent run, so `auto-writeup` refuses before it reaches the check the test expects. `pipelines` was stopped by its 1700 s timeout with one failure (`F`) in its progress output, which I did not identify. Neither failure looks related to these data and Lean files, but that is unconfirmed.
+
+## Files
+- `domains/algorithmic_collusion/challenges/mixed_equilibria_unstable.json`: kind `conjecture`, no baseline.
+- `lean/LoopGT/Domains/AlgorithmicCollusion/Challenges/MixedEquilibriaUnstable.lean`
+- `.../MixedEquilibriaUnstable/Calibration.lean` and `domains/.../mixed_equilibria_unstable/calibration.json`: 1 witness, 1 known, 10 distinguish targets.
+- `domains/.../mixed_equilibria_unstable/sources.json`: [CCPW26], plus Hofbauer–Hopkins 2005, Pemantle 1990 and Brandière 1998.
+- `notes/algorithmic_collusion_mixed_equilibria_unstable_modeler_decisions.md`: the decisions below, in more detail.
+
+## How the statement is built
+`stmt` = some valid instance is in the class, and in every valid instance of the class (exact potential game and regular game, any recall `m`), every non-pure equilibrium of the unperturbed game satisfies `UnstableNear`. That means: there are a radius `r > 0` and a `τ̄ > 0`, fixed before `τ`, such that for every `τ` in `(0, τ̄)` every rest point within `r` is linearly unstable.
+
+- **Jacobian:** taken within the set of strategy profiles, with the eigenvector in the tangent space. Rest points for `τ > 0` give every action a positive probability, so this is exactly the Jacobian on the tangent space. It never evaluates the field outside the strategy profiles, where the Setup's closed form can hit Lean's junk values.
+- **Eigenvalues:** written over the reals as a pair of vectors, `L u = x u − y w`, `L w = y u + x w` with `x > 0`. This counts complex eigenvalues, not only real ones.
+- **Weight `Γ`:** picked by `Classical.choose`. That is harmless because the stationary distribution is unique wherever the statement uses it.
+
+## Misreadings
+All eight have distinguish targets. Two adjustments to the task's examples:
+- **Misreading 5:** I used a coordination game with payoff `2 ln 3` at `τ = 1` instead of the task's game at `τ = 1/4`. Its stable rest point is `3/4` exactly, while the task's was only implicit, so the Prover needs no intermediate value argument.
+- **Misreading 4:** two targets cover "for every `τ > 0`", and the Prisoners' dilemma target `nearFixedRadius` also covers "for some `τ`". The variant "for arbitrarily small `τ`" has no target: it needs stable and unstable rest points near one point at alternating small `τ`, which I could not build.
+
+## Certificate module and sources
+- **No certificate module:** a refutation involves `exp`, fixed points and a limit in `τ`, which is not finite data the kernel can check.
+- **Sources:** a subagent opened all four DOIs and checked them against Crossref. I read [CCPW26] myself, from the owner's copy, in the sections the record lists. The other three papers I did not read; they are recorded as known only through [CCPW26]'s citations of them.
+
+## For a human to decide
+1. Whether `UnstableNear` should also require that a rest point exists near the equilibrium. I kept the literal "every rest point near `θ`", which holds trivially if there are none; Lemma 8 of [CCPW26] supplies one in regular games.
+2. Whether the Jacobian taken within the strategy profiles is acceptable as "the Jacobian on the tangent space".
+3. Whether a one-action game is a good enough witness. It is valid under the Setup but degenerate. The Prisoners' dilemma with `δ = 0, m = 0` would be the two-action alternative, at the cost of a harder proof.
+4. Which targets the Prover will find hardest: the `¬ IsLinearlyUnstable` targets, which need tangent-cone uniqueness plus a definiteness argument, and `fieldWeight`, which needs the stationary distribution of a 4-state chain.

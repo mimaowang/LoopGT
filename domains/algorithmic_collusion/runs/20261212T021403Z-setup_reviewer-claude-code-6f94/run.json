@@ -1,0 +1,40 @@
+{
+  "run_id": "20261212T021403Z-setup_reviewer-claude-code-6f94",
+  "status": "completed",
+  "role": "setup_reviewer",
+  "backend": "claude-code",
+  "backend_version": "2.1.346",
+  "model": "claude-opus-5-5",
+  "reported_model": "claude-opus-5-5",
+  "effort": "high",
+  "protocol": null,
+  "headless": true,
+  "permission": "auto",
+  "identity": null,
+  "base_commit": "1b1afd0c3365e665be14b92c486e92f272a1754b",
+  "started": "2026-12-12T02:14:03+00:00",
+  "finished": "2026-12-12T02:20:19+00:00",
+  "exit_code": 0,
+  "stopped_because": null,
+  "parent_run": null,
+  "reviewed_unit": "algorithmic_collusion@mixed_equilibria_unstable",
+  "review_kind": "content",
+  "reviewed_files": {
+    "domains/algorithmic_collusion/challenges/mixed_equilibria_unstable.json": "2c3b63cc32adc3133652e193020f0528a1546f75d55385b0cf0f38935b134057",
+    "lean/LoopGT/Domains/AlgorithmicCollusion/Challenges/MixedEquilibriaUnstable.lean": "867b97c5935dc414ff1888da4a2e1152275790e6abf9b7357d405dd597bd3a0a",
+    "domains/algorithmic_collusion/challenges/mixed_equilibria_unstable/calibration.json": "8634fc48b2fcc7842111160a5c18da865c9ec24f88394aaa9b2adb3a13d80d0f",
+    "lean/LoopGT/Domains/AlgorithmicCollusion/Challenges/MixedEquilibriaUnstable/Calibration.lean": "e68b5a3f65b418a761f81f28fc35c3b1bb747a42dc706ac375312c4bebf75c57"
+  },
+  "reviewed_imports": {
+    "lean/LoopGT/Domains/AlgorithmicCollusion/Setup.lean": "dbd5b0b04614c654d308e75e12db518bf42a793422352365ddc26dc005c37501"
+  },
+  "review_sha256": "4c31fd09c06a750c741ca34ccd3fe489e6bd33873cae70fd458ab4942573e9e9",
+  "frozen_violations": [],
+  "user_config_loaded": [],
+  "token_usage": {
+    "input_tokens": 54,
+    "output_tokens": 33600,
+    "cache_read_input_tokens": 2520431,
+    "cache_creation_input_tokens": 136898
+  }
+}

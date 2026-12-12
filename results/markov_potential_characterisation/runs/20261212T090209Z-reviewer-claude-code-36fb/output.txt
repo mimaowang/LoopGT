@@ -1,0 +1,22 @@
+I approved the claim and graded it substantive (`SIGNIFICANCE: SUBSTANTIVE`, `VERDICT: APPROVE`), with no required changes. I wrote my literature search to `review_literature.md` before reading the evidence, and the full review to `review.md`.
+
+**Soundness**
+- **Audit:** I re-ran it. `markovPotentialCharacterisation` is `proved` with the standard axioms only, no `sorry` and no literature axiom. The claim unit hasn't changed since round 2, and `freeze check` passes.
+- **Faithful to the source:** I checked the statement against the owner's copy of the source paper. Its Markov potential definition (Definition 2) requires the equality in every state, as the Setup does. Its Prisoners' dilemma (Appendix B) is an exact potential game for every `g`, so the claim refutes the paper's Lemma 1 at the paper's own example.
+- **Refutation report:** the Explorer gave no counterexample. I re-ran its scripts and the output was identical.
+- **My own checks:** I covered what the Explorer left out (recall up to 6, three or four players, `δ` kept as a symbol so the results hold for every `δ`).
+  - The key 4-cycle sum matched the predicted formula in every case.
+  - The Prisoners' dilemma cycle came out exactly `(1+2g)δ/(1−δ)` for recall 1 to 5.
+  - The "if" side gave zero on all 90 random cycles.
+- **Last round's two required changes are done.** The claim now credits Zhang, Ren and Li's noiseless Game 1 for the overlap at `g = 1`, citing the right pages. The records of the source paper and of Chang's thesis no longer list them as containing the result.
+- **Source records:** every DOI and arXiv id resolves to the cited text, and every record I could read is right.
+
+**Significance:** the "if" direction is known (Leonardos et al.; Zhang, Ren and Li), and the failure at `g = 1` follows quickly from Zhang, Ren and Li's Game 1. What I could find nowhere is the "only if" direction for every exact potential stage game, every number of players and actions, and every recall length. Zhang, Ren and Li themselves call such conditions an open problem. The strongest case for a lower grade is that the argument is short once you have their Game 1. I rejected it because the result is a full classification that overturns a published lemma, not a known argument with new constants.
+
+**Unverified source:** González-Sánchez and Hernández-Lerma (2013) is paywalled. It is the only text that could still lower the grade, but by its description it covers continuous states, so I think that unlikely.
+
+**Suggestions (not required):**
+- The source assumes the same action set for all players "without loss of generality". For this question that assumption matters: a player with a single action would face no constraint. `claim.md` could say so.
+- Add the open-copy link to the Monderer and Shapley record.
+
+`review_refutation.md` was already modified in the work tree before my run started; it is this round's Explorer report, and I didn't touch it. I wrote only `review.md` and `review_literature.md` and committed nothing; scratch files are in `runs/20261212T090209Z-reviewer-claude-code-36fb/`.

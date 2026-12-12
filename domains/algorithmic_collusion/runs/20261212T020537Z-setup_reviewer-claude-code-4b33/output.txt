@@ -1,0 +1,22 @@
+The review is written, and the verdict is **REVISE**. The challenge's statement matches the question; the two required changes are both in the calibration.
+
+The review is in `domains/algorithmic_collusion/challenges/mixed_equilibria_unstable_review_agent.md`. Both Lean modules build, and I changed none of the unit's four files.
+
+**Statement: faithful.** I read the source paper (CCPW26) before opening the challenge files and compared each definition with it:
+- The class of games and the meaning of "non-pure equilibrium" match the paper's definitions.
+- "Near θ" uses a radius fixed before τ, in the same order of quantifiers as the paper's Lemmas 8 and 10.
+- The Jacobian is taken of the (SBRD) vector field itself, on the tangent space, and its eigenvalues are taken over ℂ.
+
+The statement isn't trivially true or false. I checked by hand that the coordination game (payoff 1, δ = 0, recall 0) is in the class and that its 50/50 equilibrium is a non-pure one. I also checked that the field can be differentiated at rest points, so the instability condition isn't false for a technical reason.
+
+**All eight misreadings from the earlier run are ruled out**, though two of them by different targets than the ones whose notes claim them.
+
+**Required changes (both of kind `calibration`):**
+1. **`everyRestPoint`** never mentions `UnstableNear`. A wrong definition ("some rest point is unstable" instead of "every", or no radius) would still satisfy it. Misreading 5 is in fact ruled out by `smallPerturbation`. The fix is either to restate the target at a pure equilibrium of the coordination game, with an explicit family of stable rest points so no intermediate value theorem is needed, or to move the misreading-5 claim to `smallPerturbation`'s note.
+2. **`perturbationDependence`** has the same problem for misreading 4 ("for every τ > 0"), which `smallPerturbation` already rules out. Its note needs changing, or the target restating or removing.
+
+**What I accepted rather than required:**
+- **"For arbitrarily small τ".** No target separates this reading from the intended one. I argued it can't be done: the two readings agree on every instance, by an o-minimality argument (the dynamics are built from exp, log and rational functions). The Lean text uses the question's order.
+- **The witness.** It is a game where each player has one action, so it has no non-pure profile at all. That meets what a `witness` target must show, but the calibration therefore never proves that a game in the class with a non-pure equilibrium exists. That rests only on my hand check, so I listed a witness built on the coordination game as Suggestion 1.
+
+I didn't read Hofbauer–Hopkins (2005), Pemantle (1990) or Brandière (1998); they are listed under "Unverified sources". Their DOIs and bibliographic details match Crossref. I recorded the decisions in `notes/algorithmic_collusion_mixed_equilibria_unstable_challenge_review_decisions.md`.

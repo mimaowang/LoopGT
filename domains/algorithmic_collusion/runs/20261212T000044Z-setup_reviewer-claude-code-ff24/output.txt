@@ -1,0 +1,16 @@
+I wrote eight likely misreadings of question Q33 (`sbrd_convergence_repeated_potential`) to `runs/20261212T000044Z-setup_reviewer-claude-code-ff24/misreadings.md`. As the task said, I wrote no review file, changed nothing else in the repository and committed nothing. I didn't build or check the facts in Lean; each is meant to become a `distinguish` target that Lean proves.
+
+The misreadings, most likely first:
+
+1. **Wrong weight in (SBRD).** The ODE uses something other than the stationary distribution of the smoothed best response at the current point: a constant (as in the paper's Fig. B.1), a uniform weight, a free function, the distribution under the belief itself, or one fixed at the start. In a small 2×2 game with recall 1, the right-hand side at the uniform profile is 9/64 in one state and 1/64 in another. The wrong weights give 1/4 or 1/16 in both.
+2. **"Converges to a rest point"** read in place of "converges to the set of rest points", which is stronger.
+3. **A weakened convergence**, such as the distance coming close to zero only now and then, or some sequence tending to a rest point.
+4. **The wrong set of solutions**: curves on all of ℝ that stay among strategy profiles, curves that must start in the interior, or starting points off the simplex. I give an exact solution in the all-zero game, θ(t) = 1/2 ± (1/2)e^(−t/4). It starts on the boundary and must count, but it leaves the simplex for t < 0.
+5. **A vacuous statement.** If the set of rest points can be empty, Lean's convention that the distance to an empty set is 0 makes convergence hold trivially. The same happens if the notion of solution admits no curve. The fact against it: in the zero game, the uniform profile is a rest point and there are actual solutions.
+6. **τ not required to be positive.** At τ = 0 the Setup's formula divides by zero, and Lean then makes the smoothed best response uniform. For τ < 0 it favours the worse action. With a payoff of log 3 for action 0, the right value is 3/4; τ = 0 gives 1/2 and τ = −1 gives 1/4.
+7. **The wrong class of games**: Markov potential games, games with identical payoffs only, or weighted potential games. The tests:
+   - The Prisoners' dilemma with g = 1, δ = 1/2 and recall 1 must satisfy the condition. It is an exact potential game, but by the domain's findings it is not a Markov potential game.
+   - The 2×2 game u¹ = [[2,0],[0,1]], u² = [[1,0],[0,1]] must fail it. It has a weighted potential, but its payoff changes around the deviation cycle sum to −1, so it has no exact one.
+8. **Recall m ≥ 1 changed**, either by admitting m = 0 (a known case) or by narrowing to m = 1.
+
+I didn't open the challenge's own files or earlier runs, as the misreadings prompt requires. Nothing needed a decision to record in `notes/`.

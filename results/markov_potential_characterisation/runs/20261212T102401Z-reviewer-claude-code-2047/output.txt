@@ -1,0 +1,20 @@
+The review is done: **APPROVE**, graded **SUBSTANTIVE**, with no required changes. I wrote `results/markov_potential_characterisation/review_literature.md` and `review.md`. `review_refutation.md` shows as modified, but it already was when the run started; I didn't touch it. My scratch files are in the run directory, and nothing is committed.
+
+**Soundness**
+- **Verification:** the audit, which I ran myself, proves `markovPotentialCharacterisation` using only the three standard axioms. The freeze check passes.
+- **Faithfulness:** the Lean statement uses only the sealed Setup's definitions plus `IdenticalUpToConstants`. I checked the Setup's Markov potential definition, potential games and the Prisoners' dilemma against the source paper's copy in `notes/sources/`, and they match. The review includes my plain-words reading of the statement; the title, `claim.md` and `summary.md` claim no more than it proves.
+- **Hypotheses:** every hypothesis can hold. For example, the Prisoners' dilemma with gain 1, discount 1/2 and recall 1 fails the Markov potential property, and the one with gain −1/2 has it.
+- **Refutation report:** it gives no counterexample. Using exact fractions, I checked its potential and its explicit Prisoners' dilemma cycle at 1,260 states, with no mismatches. I couldn't rerun its 1,819 random games, because its scripts are in its own run directory. I also tried edge cases it missed:
+  - discount 0 with recall, and no recall with discount near 1;
+  - a third player whose action alone moves another player's dummy term;
+  - asymmetric payoffs that differ only by constants.
+
+  All came out as the claim predicts.
+- **Previous review:** the three required wording changes that `response.md` quotes are done and accurate.
+
+**Significance**
+My own search found no source stating the "only if" direction for finite games. The closest results that state a condition both ways, Macua–Zazo–Zazo Theorem 2 and Guo–Zhang Proposition 4.8, are in continuous models that exclude this setting. The claim credits what is already known: the "if" direction, and the Prisoners' dilemma counterexample at gain 1, which is Zhang–Ren–Li's Game 1. It also shows that Lemma 1 of the 2026 Games and Economic Behavior paper holds only for games that are team games up to constants. The source paper's Lyapunov route to its convergence theorems goes through that lemma. The review names the strongest case for a lower grade: once Game 1 is known, the general proof is one short, standard-style cycle. I rejected it because no source states the classification, and the result changes what is known about a published lemma.
+
+**Unverified sources:** I couldn't read the González-Sánchez and Hernández-Lerma book (2013) or their 2014 article. Both appear to treat only continuous, differentiable models.
+
+The suggestions are minor and none is required: a loose footnote reference in one source record, a missing conference venue, and two related results the claim could mention.

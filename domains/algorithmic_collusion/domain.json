@@ -1,0 +1,76 @@
+{
+  "name": "algorithmic_collusion",
+  "title": "Learning m-recall subgame perfect equilibria by state-dependent smooth fictitious play in repeated games (Cartea, Chang, Penalva and Waldon, GEB 2026)",
+  "lean_module": "LoopGT.Domains.AlgorithmicCollusion",
+  "result_classes": [
+    "property",
+    "construction"
+  ],
+  "targets": [
+    {
+      "theorem": "LoopGT.AlgorithmicCollusion.familyNonempty",
+      "statement": "LoopGT.AlgorithmicCollusion.Stmt_nonempty",
+      "kind": "nonempty"
+    },
+    {
+      "theorem": "LoopGT.AlgorithmicCollusion.continuationSeries",
+      "statement": "LoopGT.AlgorithmicCollusion.Stmt_continuationSeries",
+      "kind": "calibration"
+    },
+    {
+      "theorem": "LoopGT.AlgorithmicCollusion.bellman",
+      "statement": "LoopGT.AlgorithmicCollusion.Stmt_bellman",
+      "kind": "calibration"
+    },
+    {
+      "theorem": "LoopGT.AlgorithmicCollusion.noRecallActionValues",
+      "statement": "LoopGT.AlgorithmicCollusion.Stmt_noRecallActionValues",
+      "kind": "calibration"
+    },
+    {
+      "theorem": "LoopGT.AlgorithmicCollusion.smoothedBestResponseMaximizes",
+      "statement": "LoopGT.AlgorithmicCollusion.Stmt_smoothedBestResponse",
+      "kind": "calibration"
+    },
+    {
+      "theorem": "LoopGT.AlgorithmicCollusion.stationaryUnique",
+      "statement": "LoopGT.AlgorithmicCollusion.Stmt_stationaryUnique",
+      "kind": "calibration"
+    },
+    {
+      "theorem": "LoopGT.AlgorithmicCollusion.restPointIff",
+      "statement": "LoopGT.AlgorithmicCollusion.Stmt_restPointIff",
+      "kind": "calibration"
+    },
+    {
+      "theorem": "LoopGT.AlgorithmicCollusion.restPointSPE",
+      "statement": "LoopGT.AlgorithmicCollusion.Stmt_restPointSPE",
+      "kind": "calibration"
+    },
+    {
+      "theorem": "LoopGT.AlgorithmicCollusion.restPointApproxSPE",
+      "statement": "LoopGT.AlgorithmicCollusion.Stmt_restPointApproxSPE",
+      "kind": "calibration"
+    },
+    {
+      "theorem": "LoopGT.AlgorithmicCollusion.equilibriumZero",
+      "statement": "LoopGT.AlgorithmicCollusion.Stmt_equilibriumZero",
+      "kind": "calibration"
+    },
+    {
+      "theorem": "LoopGT.AlgorithmicCollusion.beliefUpdate",
+      "statement": "LoopGT.AlgorithmicCollusion.Stmt_beliefUpdate",
+      "kind": "calibration"
+    },
+    {
+      "theorem": "LoopGT.AlgorithmicCollusion.pdPotential",
+      "statement": "LoopGT.AlgorithmicCollusion.Stmt_pdPotential",
+      "kind": "calibration"
+    },
+    {
+      "theorem": "LoopGT.AlgorithmicCollusion.pdNashReversion",
+      "statement": "LoopGT.AlgorithmicCollusion.Stmt_pdNashReversion",
+      "kind": "calibration"
+    }
+  ]
+}

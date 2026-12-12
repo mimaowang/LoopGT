@@ -1,0 +1,16 @@
+I found no counterexample to the claim. The report is in `results/markov_potential_characterisation/review_refutation.md` and ends with `HYPOTHESES: satisfied` and `REFUTATION: none`. All arithmetic was exact, with Python fractions, no floating point. "None" means my sampling turned nothing up; it doesn't show the claim is true.
+
+1. **The "if" direction held in every test.** In the three cases the claim names (no recall, `δ = 0`, or payoffs equal up to a constant per player), I wrote down the obvious potential for each case. It satisfied Definition 2 in all 4125 checks, across 120 random potential games with mixed strategies allowed.
+
+2. **The "only if" direction held in every test.** I took 458 potential games outside those three cases, with up to 4 players, 4 actions, recall 3 and 64 states. Every one had a cycle of four unilateral moves by two players whose payoff changes don't sum to zero, which rules out any potential. That held even when only pure strategies were tried (199 games), and for dummy terms as small as `10^-6` at `δ = 1/1000`.
+
+3. **The Prisoners' dilemma part held on a 63-point grid of gain, discount and recall.** One fixed cycle gives the sum `-(1+2g)·δ/(1-δ)` exactly at every point:
+   - both players always cooperate;
+   - player 0 switches to always defect;
+   - player 1 switches to copying player 0's last action.
+
+   That sum is zero only at `g = -1/2`, and nonzero even at `g = -1/2 + 10^-6`. At `g = -1/2` it is zero and random cycles were all zero too, as the claim predicts. The formula is an exact observation at those 63 points, not a proof for all values.
+
+The test can't cover every instance: I tried nothing with 5 or more players, recall 4 or more, or more than 64 states. The domain has no checker for this property, so I wrote no certificate.
+
+The scripts and their outputs are in `runs/20261212T025355Z-explorer-claude-code-9ea6/`, mainly `scripts/mpg_refute.py` and `scripts/mpg_more.py`. The report is the only file I changed in the work tree. The deleted files under the claim and its Lean folder were already deleted when the run started.

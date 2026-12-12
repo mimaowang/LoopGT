@@ -771,6 +771,195 @@
       },
       "unit": "affine_congestion@sequential_poa_n_players"
     },
+    "algorithmic_collusion@mixed_equilibria_unstable/calibration/20261212T022019Z": {
+      "audit": {
+        "proofs": {
+          "lean/LoopGT/Domains/AlgorithmicCollusion/Challenges/MixedEquilibriaUnstable/Calibration/Basic.lean": "4d98c764a016ecc19a4875e3bacccb1c98b96bb841c63ff6424fc17424388955",
+          "lean/LoopGT/Domains/AlgorithmicCollusion/Challenges/MixedEquilibriaUnstable/Calibration/Coord.lean": "735e5a1c0988ec65b511dedbf5a49abb1ffef7664fa6b02109f32b8d86e686d7",
+          "lean/LoopGT/Domains/AlgorithmicCollusion/Challenges/MixedEquilibriaUnstable/Calibration/PD.lean": "0b73b7cca1176e9fe41a1b88a4098852f1f78202f58eecdb4165f21bb397b5e5",
+          "lean/LoopGT/Domains/AlgorithmicCollusion/Challenges/MixedEquilibriaUnstable/Calibration/Proof.lean": "bc0d751652af693abf21e093b563dabd2d42354dbd0c0e0eab50e6188da6a4ea"
+        },
+        "proved": {
+          "LoopGT.AlgorithmicCollusion.Challenges.MixedEquilibriaUnstable.Calibration.complexEigenvalue": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "LoopGT.AlgorithmicCollusion.Challenges.MixedEquilibriaUnstable.Calibration.equilibriumNotRestPoint": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "LoopGT.AlgorithmicCollusion.Challenges.MixedEquilibriaUnstable.Calibration.everyRestPoint": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "LoopGT.AlgorithmicCollusion.Challenges.MixedEquilibriaUnstable.Calibration.fieldWeight": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "LoopGT.AlgorithmicCollusion.Challenges.MixedEquilibriaUnstable.Calibration.jacobianNonzero": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "LoopGT.AlgorithmicCollusion.Challenges.MixedEquilibriaUnstable.Calibration.nearFixedRadius": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "LoopGT.AlgorithmicCollusion.Challenges.MixedEquilibriaUnstable.Calibration.noRecallField": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "LoopGT.AlgorithmicCollusion.Challenges.MixedEquilibriaUnstable.Calibration.partlyPure": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "LoopGT.AlgorithmicCollusion.Challenges.MixedEquilibriaUnstable.Calibration.perturbationDependence": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "LoopGT.AlgorithmicCollusion.Challenges.MixedEquilibriaUnstable.Calibration.positiveRealPart": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "LoopGT.AlgorithmicCollusion.Challenges.MixedEquilibriaUnstable.Calibration.smallPerturbation": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "LoopGT.AlgorithmicCollusion.Challenges.MixedEquilibriaUnstable.Calibration.witness": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        }
+      },
+      "content": {
+        "domains/algorithmic_collusion/challenges/mixed_equilibria_unstable.json": "2c3b63cc32adc3133652e193020f0528a1546f75d55385b0cf0f38935b134057",
+        "lean/LoopGT/Domains/AlgorithmicCollusion/Challenges/MixedEquilibriaUnstable.lean": "867b97c5935dc414ff1888da4a2e1152275790e6abf9b7357d405dd597bd3a0a"
+      },
+      "files": {
+        "domains/algorithmic_collusion/challenges/mixed_equilibria_unstable/calibration.json": "8634fc48b2fcc7842111160a5c18da865c9ec24f88394aaa9b2adb3a13d80d0f",
+        "lean/LoopGT/Domains/AlgorithmicCollusion/Challenges/MixedEquilibriaUnstable/Calibration.lean": "e68b5a3f65b418a761f81f28fc35c3b1bb747a42dc706ac375312c4bebf75c57"
+      },
+      "imports": {
+        "lean/LoopGT/Domains/AlgorithmicCollusion/Setup.lean": "dbd5b0b04614c654d308e75e12db518bf42a793422352365ddc26dc005c37501"
+      },
+      "kind": "calibration",
+      "origin": "seal",
+      "recorded_at": "2026-12-12T02:20:19+00:00",
+      "review": {
+        "backend": "claude-code",
+        "endpoint": null,
+        "file": "domains/algorithmic_collusion/challenges/mixed_equilibria_unstable_review_agent.md",
+        "model": "claude-opus-5-5",
+        "run_id": "20261212T021403Z-setup_reviewer-claude-code-6f94",
+        "sha256": "4c31fd09c06a750c741ca34ccd3fe489e6bd33873cae70fd458ab4942573e9e9"
+      },
+      "unit": "algorithmic_collusion@mixed_equilibria_unstable"
+    },
+    "algorithmic_collusion@sbrd_convergence_repeated_potential/calibration/20261212T002924Z": {
+      "audit": {
+        "proofs": {
+          "lean/LoopGT/Domains/AlgorithmicCollusion/Challenges/SbrdConvergenceRepeatedPotential/Calibration/Basic.lean": "2f2e13faad1d74ab68b0a796d64d490fb7304a67770fca56de0c4141b23a5edf",
+          "lean/LoopGT/Domains/AlgorithmicCollusion/Challenges/SbrdConvergenceRepeatedPotential/Calibration/MarkovPotential.lean": "cda3c2ef9c4a47f7ace0c9217514b05ef98fa23e28079ad5bffcdbead78bdc18",
+          "lean/LoopGT/Domains/AlgorithmicCollusion/Challenges/SbrdConvergenceRepeatedPotential/Calibration/Proof.lean": "9474c7a8cb3712ea149129a30956aad9de33e249fdd3a3058f54f666ffa14677"
+        },
+        "proved": {
+          "LoopGT.AlgorithmicCollusion.Challenges.SbrdConvergenceRepeatedPotential.Calibration.accumulationNotConvergence": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "LoopGT.AlgorithmicCollusion.Challenges.SbrdConvergenceRepeatedPotential.Calibration.boundaryStart": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "LoopGT.AlgorithmicCollusion.Challenges.SbrdConvergenceRepeatedPotential.Calibration.exactPotentialClass": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "LoopGT.AlgorithmicCollusion.Challenges.SbrdConvergenceRepeatedPotential.Calibration.noRecallWeight": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "LoopGT.AlgorithmicCollusion.Challenges.SbrdConvergenceRepeatedPotential.Calibration.nonvacuous": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "LoopGT.AlgorithmicCollusion.Challenges.SbrdConvergenceRepeatedPotential.Calibration.notMarkovPotential": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "LoopGT.AlgorithmicCollusion.Challenges.SbrdConvergenceRepeatedPotential.Calibration.positivePerturbation": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "LoopGT.AlgorithmicCollusion.Challenges.SbrdConvergenceRepeatedPotential.Calibration.recallRange": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "LoopGT.AlgorithmicCollusion.Challenges.SbrdConvergenceRepeatedPotential.Calibration.restSetNoLimit": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "LoopGT.AlgorithmicCollusion.Challenges.SbrdConvergenceRepeatedPotential.Calibration.stationaryWeight": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "LoopGT.AlgorithmicCollusion.Challenges.SbrdConvergenceRepeatedPotential.Calibration.timeShift": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "LoopGT.AlgorithmicCollusion.Challenges.SbrdConvergenceRepeatedPotential.Calibration.witness": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        }
+      },
+      "content": {
+        "domains/algorithmic_collusion/challenges/sbrd_convergence_repeated_potential.json": "bcedae320c738f160fdfee2472436029f71f54880a8bbffb8f57bfe363149c3f",
+        "lean/LoopGT/Domains/AlgorithmicCollusion/Challenges/SbrdConvergenceRepeatedPotential.lean": "28a8ca6bbef1b87340057186ddbb1839fa450c8422b37e1c2a8c11d1ed842635"
+      },
+      "files": {
+        "domains/algorithmic_collusion/challenges/sbrd_convergence_repeated_potential/calibration.json": "6a356c48bc357874bab371c68f663d746a7a885d30e43240f39be8160b6acf46",
+        "lean/LoopGT/Domains/AlgorithmicCollusion/Challenges/SbrdConvergenceRepeatedPotential/Calibration.lean": "95d98447bef54ba2b04471b74479425da2026fdb6c6ec39f09fd707a513e7fdd"
+      },
+      "imports": {
+        "lean/LoopGT/Domains/AlgorithmicCollusion/Setup.lean": "dbd5b0b04614c654d308e75e12db518bf42a793422352365ddc26dc005c37501"
+      },
+      "kind": "calibration",
+      "origin": "seal",
+      "recorded_at": "2026-12-12T00:29:24+00:00",
+      "review": {
+        "backend": "claude-code",
+        "endpoint": null,
+        "file": "domains/algorithmic_collusion/challenges/sbrd_convergence_repeated_potential_review_agent.md",
+        "model": "claude-opus-5-5",
+        "run_id": "20261212T002415Z-setup_reviewer-claude-code-0a07",
+        "sha256": "1f19e32055685260d68fd77d1f5e3f63aa6380c03b64edf22fe6a1d1ea73eadf"
+      },
+      "unit": "algorithmic_collusion@sbrd_convergence_repeated_potential"
+    },
     "budget_aggregation@efficient_strategyproof_dictatorship/calibration/20261211T090026Z": {
       "audit": {
         "proofs": {
@@ -2194,6 +2383,85 @@
         "sha256": "f5b3c553f782c566228e7f71c459ecc5f1d848602b2a0129632ec831cd298f08"
       },
       "sealed_at": "2026-12-06T17:00:02+00:00"
+    },
+    "algorithmic_collusion": {
+      "domain": "algorithmic_collusion",
+      "files": {
+        "domains/algorithmic_collusion/domain.json": "d7631b1876ed3edaf1f26a19de7bab31643903e895a260a76ba412125b0d374a",
+        "lean/LoopGT/Domains/AlgorithmicCollusion/Setup.lean": "dbd5b0b04614c654d308e75e12db518bf42a793422352365ddc26dc005c37501",
+        "lean/LoopGT/Domains/AlgorithmicCollusion/Statements.lean": "f1ae6621c3016aaaa8273f6c851219c48889e1dd62e337f474b8d57646a37672"
+      },
+      "imports": {},
+      "kind": "setup",
+      "review": {
+        "backend": "claude-code",
+        "endpoint": null,
+        "file": "domains/algorithmic_collusion/setup_review_agent.md",
+        "model": "claude-opus-5-5",
+        "run_id": "20261211T225325Z-setup_reviewer-claude-code-34e1",
+        "sha256": "7b565e1e0af84a829755bb811aceaa55ca84aea7277d17dc9cb750f324f6a7c2"
+      },
+      "sealed_at": "2026-12-11T22:59:42+00:00"
+    },
+    "algorithmic_collusion:markov_potential_characterisation": {
+      "domain": "algorithmic_collusion",
+      "files": {
+        "domains/algorithmic_collusion/claims/markov_potential_characterisation.json": "795988e8f6322b64e0767d79717303d1197c603315741993dcc2db7822579e1f",
+        "lean/LoopGT/Domains/AlgorithmicCollusion/Claims/MarkovPotentialCharacterisation.lean": "d504bd9b08a1c78e8d853d30dcf4a7ff8870625e443ac38267e895f0d6a503e3"
+      },
+      "imports": {
+        "lean/LoopGT/Domains/AlgorithmicCollusion/Setup.lean": "dbd5b0b04614c654d308e75e12db518bf42a793422352365ddc26dc005c37501"
+      },
+      "kind": "claim",
+      "review": {
+        "backend": "claude-code",
+        "endpoint": null,
+        "file": "results/markov_potential_characterisation/review.md",
+        "model": "claude-opus-5-5",
+        "run_id": "20261212T102401Z-reviewer-claude-code-2047",
+        "sha256": "6a75f35f2f5fc5e4e974dee1056c316fec7e4cffa654d1c1b676a97b070e3d77"
+      },
+      "sealed_at": "2026-12-12T12:37:55+00:00"
+    },
+    "algorithmic_collusion@mixed_equilibria_unstable": {
+      "domain": "algorithmic_collusion",
+      "files": {
+        "domains/algorithmic_collusion/challenges/mixed_equilibria_unstable.json": "2c3b63cc32adc3133652e193020f0528a1546f75d55385b0cf0f38935b134057",
+        "lean/LoopGT/Domains/AlgorithmicCollusion/Challenges/MixedEquilibriaUnstable.lean": "867b97c5935dc414ff1888da4a2e1152275790e6abf9b7357d405dd597bd3a0a"
+      },
+      "imports": {
+        "lean/LoopGT/Domains/AlgorithmicCollusion/Setup.lean": "dbd5b0b04614c654d308e75e12db518bf42a793422352365ddc26dc005c37501"
+      },
+      "kind": "challenge",
+      "review": {
+        "backend": "claude-code",
+        "endpoint": null,
+        "file": "domains/algorithmic_collusion/challenges/mixed_equilibria_unstable_review_agent.md",
+        "model": "claude-opus-5-5",
+        "run_id": "20261212T021403Z-setup_reviewer-claude-code-6f94",
+        "sha256": "4c31fd09c06a750c741ca34ccd3fe489e6bd33873cae70fd458ab4942573e9e9"
+      },
+      "sealed_at": "2026-12-12T02:20:19+00:00"
+    },
+    "algorithmic_collusion@sbrd_convergence_repeated_potential": {
+      "domain": "algorithmic_collusion",
+      "files": {
+        "domains/algorithmic_collusion/challenges/sbrd_convergence_repeated_potential.json": "bcedae320c738f160fdfee2472436029f71f54880a8bbffb8f57bfe363149c3f",
+        "lean/LoopGT/Domains/AlgorithmicCollusion/Challenges/SbrdConvergenceRepeatedPotential.lean": "28a8ca6bbef1b87340057186ddbb1839fa450c8422b37e1c2a8c11d1ed842635"
+      },
+      "imports": {
+        "lean/LoopGT/Domains/AlgorithmicCollusion/Setup.lean": "dbd5b0b04614c654d308e75e12db518bf42a793422352365ddc26dc005c37501"
+      },
+      "kind": "challenge",
+      "review": {
+        "backend": "claude-code",
+        "endpoint": null,
+        "file": "domains/algorithmic_collusion/challenges/sbrd_convergence_repeated_potential_review_agent.md",
+        "model": "claude-opus-5-5",
+        "run_id": "20261212T002415Z-setup_reviewer-claude-code-0a07",
+        "sha256": "1f19e32055685260d68fd77d1f5e3f63aa6380c03b64edf22fe6a1d1ea73eadf"
+      },
+      "sealed_at": "2026-12-12T00:29:24+00:00"
     },
     "budget_aggregation": {
       "domain": "budget_aggregation",

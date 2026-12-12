@@ -1,0 +1,19 @@
+I made both changes the review asked for to `markov_potential_characterisation` and committed them as `a8d03f9`. The working tree is clean, and as the task said, I started no Reviewer and wrote no review file. The Lean statement, the proofs, `evidence.md` and the title did not change. The audit still proves `markovPotentialCharacterisation`, using only `propext`, `Classical.choice` and `Quot.sound`. This is trust level L1 at review level `draft`, and the Setup is at level `agent`.
+
+**1. Zhang, Ren and Li's Game 1 is now credited as the closest earlier result.** I re-read the v5 PDF of arXiv:2106.00198 (Section 5.1 and Appendix A, parts B.1 and B.2). It confirms what the review said:
+- Their counterexample sets the noise to zero, so the state just records whether the last round was mutual cooperation.
+- Its payoffs are the source's `g = 1` payoffs minus 2 for each player, which makes no difference to any deviation.
+- Their policies look only at that last round, so they carry over to any recall `m ≥ 1`. Their cycle then sums to `3δ/(1-δ) > 0`, and on the general table to `(1+2g)δ/(1-δ)`.
+
+I checked these sums with exact fractions for several recalls, discounts and gains. `claim.md`, `summary.md` and `sources.json` now give Game 1 credit for this overlap at `g = 1`, and say that what is new is the general classification. The single source entry that mixed Game 1 and Lemma 7 is now two entries, one per location (B.1 and B.2), and the wrong mention of "noisy transitions" is gone.
+
+**2. The refuted Lemma 1 is now recorded as context, not as part of the result.**
+- The journal article's record keeps its `model` entry, loses its `contains_result` entry, and names Lemma 1 in its note.
+- Chang's thesis record now has no entries and names Chapter 4, Lemma 1 in its note.
+
+**What I added beyond the review.** While checking Game 1 I found another error in their text. They say each of the four steps of their cycle gains; the review already noted that one step gains nothing. The first step gains `(2δ-1)/(1-δ)`, which is negative when `δ < 1/2`. Only the total matters for their test, so I mention this in passing in `claim.md` and in the source note.
+
+**Things to know:**
+- `python -m loopgt status` reports one problem: `runs.json` has no entry for this run. That is expected, because the pipeline writes that file and an agent does not. The source records themselves pass their check.
+- I left `unverified_sources` as it was, as the round rules say to. The new review will replace it with its own list.
+- `response.md` quotes both required changes and names the review run `20261212T075921Z-reviewer-codex-e412`. My decisions are in `notes/checkpoint_markov_potential_characterisation.md`.

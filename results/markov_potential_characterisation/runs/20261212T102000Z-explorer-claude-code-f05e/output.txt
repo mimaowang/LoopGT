@@ -1,0 +1,11 @@
+I found no counterexample: every exact test agrees with the claim. That is evidence, not proof, since sampling can refute but cannot prove. The report is `results/markov_potential_characterisation/review_refutation.md`, ending `HYPOTHESES: satisfied` / `REFUTATION: none`.
+
+The three findings that matter most:
+
+1. **No counterexample to the "only if" direction of part 1.** For recall `m >= 1` and `δ > 0`, I tested 1,819 random potential games whose players' payoffs do not differ only by constants. Every one has a closed cycle of single-player deviations whose value changes don't sum to zero, which rules out a Markov potential. I also tested the 44 games closest to identical interests, with a single nonzero entry in one player's extra payoff term; all 44 have such a cycle too. The search covered 2 to 4 players, 2 or 3 actions, recall 1 or 2, and `δ` from 1/100 to 99/100.
+
+2. **Part 2 holds on every Prisoners' dilemma case I tried.** A simple cycle shows it: one player switches between always cooperating and always defecting, the other between always cooperating and tit-for-tat on the last profile. The values around that cycle sum to `(1+2g)δ/(1-δ)`, and this matched the exact computation at all 756 states checked (`m` from 1 to 3). The sum is zero only when `g = -1/2`. At `g = -1/2` itself, the potential `Φ = V^0` works exactly. `prisonersDilemma 1 (1/2) 1` is a valid instance that meets every hypothesis.
+
+3. **The "if" direction checks out on samples.** I tested explicit potentials for the three cases (no weight on the future, no recall, identical interests up to constants). On 40 random games, each case with 8 random mixed deviations, every one held exactly. The edge case of one action per player also checks. I found no reading of the claim that is ambiguous or vague.
+
+Since the run was unattended, I made one decision myself: in line with the refutation prompt, I didn't read the claim's own record in `domains/algorithmic_collusion/claims/`. The only file I changed in the work tree is the report. The scripts and their saved outputs are in `runs/20261212T102000Z-explorer-claude-code-f05e/`.

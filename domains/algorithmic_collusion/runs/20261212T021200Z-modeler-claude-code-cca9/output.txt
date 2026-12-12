@@ -1,0 +1,22 @@
+I fixed both required changes from the Setup Reviewer by rewriting notes and docstrings only. No Lean statement changed, so the 12 calibration proofs the Prover already wrote still hold.
+
+**Files changed:**
+- `domains/algorithmic_collusion/challenges/mixed_equilibria_unstable/calibration.json`: the `note` of three targets.
+- `lean/LoopGT/Domains/AlgorithmicCollusion/Challenges/MixedEquilibriaUnstable/Calibration.lean`: the docstrings of the same three targets.
+- `notes/algorithmic_collusion_mixed_equilibria_unstable_modeler_decisions.md`: a new "Revision round 1" section recording the decisions.
+
+**How each objection was resolved:**
+1. **`everyRestPoint` claimed misreading 5** ("some rest point near θ is unstable", or "near" with no radius), but its statement never mentions `UnstableNear`. I took the reviewer's option (b):
+   - The note and docstring of `smallPerturbation` now name misreading 5 and say why it is ruled out. In the Prisoners' dilemma with recall 0, every rest point is some `pdRest 0 τ`, and none is linearly unstable. So both readings of misreading 5 fail at `pdRest 0 1`, while the target proves that `UnstableNear` holds there.
+   - `everyRestPoint` now claims only what its statement shows: at one τ, one rest point can be linearly unstable and another not. Its note says it tells no misreading of `UnstableNear` apart.
+2. **`perturbationDependence` claimed misreading 4** ("for every τ > 0"). Its note and docstring now say what it actually shows: whether a rest point is linearly unstable depends on τ, so a field that ignored τ would fail it. They point to `smallPerturbation` as the target that rules out misreading 4.
+
+I chose (b) over (a) because option (a) would have needed a new statement and new proofs for a misreading that `smallPerturbation` already rules out.
+
+**Checks:**
+- Both `lake build` targets the procedure asks for succeed, and so does `Calibration.Proof`.
+- `python -m loopgt freeze check` reports the frozen files OK, and `python -m loopgt status` exits cleanly.
+- I didn't run the Lean lint, because it only works on commits. The only change to Lean files is docstring text, with no tabs and no new `import`.
+- Nothing is committed.
+
+**For a human to decide:** I left the three optional suggestions alone, because the task says to change only what the objections require. Suggestion 1 is worth a decision. The calibration's `witness` is a game where each player has one action, so it has no non-pure profile. The reviewer checked by hand that `coordGame 1 0` at `half` is a regular non-pure equilibrium, but no target proves it. Without such a target, nothing rules out `stmt` being true for a trivial reason. Adding it needs a Prover to establish the three equilibria of that game and the derivative of `regularityMap` at each.

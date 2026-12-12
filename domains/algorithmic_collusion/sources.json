@@ -1,0 +1,28 @@
+{
+  "sources": [
+    {
+      "authors": ["Á. Cartea", "P. Chang", "J. Penalva", "H. Waldon"],
+      "title": "Algorithmic collusion and a folk theorem from learning with bounded rationality",
+      "venue": "Games and Economic Behavior 157, pages 1-21",
+      "year": 2026,
+      "doi": "10.1016/j.geb.2025.11.012",
+      "arxiv": null,
+      "links": ["https://doi.org/10.1016/j.geb.2025.11.012"],
+      "read": "full",
+      "note": "The published version (open access, CC BY; available online 4 December 2025) was read in full from a copy the owner supplied, the proofs of Theorem 1 in Appendix A only in outline. The DOI resolves to the Elsevier page of the paper (PII S0899825625001745), and its Crossref record agrees on title, authors, volume and pages. Model: Sections 3.1 to 3.4, Definitions 2 to 6, Section 5.1 and Appendix B; calibration targets: (3), (A.2), (A.4), (7), (8), the remark on m = 0 in Section 3.3, (6) with (9) and (10), Section 4.1, Proposition 2, footnote 11, Section 5.1 and Appendix B.",
+      "full_names": ["Álvaro Cartea", "Patrick Chang", "José Penalva", "Harrison Waldon"]
+    },
+    {
+      "authors": ["D. Monderer", "L. S. Shapley"],
+      "title": "Potential Games",
+      "venue": "Games and Economic Behavior 14(1), pages 124-143",
+      "year": 1996,
+      "doi": "10.1006/game.1996.0044",
+      "arxiv": null,
+      "links": ["https://doi.org/10.1006/game.1996.0044"],
+      "read": "none",
+      "note": "Cited by the source for its potential games; the source does not define the term itself, and the Setup's IsPotentialGame is the exact potential of this paper. The DOI resolves to the Elsevier page and its Crossref record agrees on title, authors, volume and pages; the text was not read.",
+      "full_names": ["Dov Monderer", "Lloyd S. Shapley"]
+    }
+  ]
+}

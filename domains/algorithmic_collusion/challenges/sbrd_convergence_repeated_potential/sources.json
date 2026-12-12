@@ -1,0 +1,28 @@
+{
+  "sources": [
+    {
+      "authors": [
+        "Á. Cartea",
+        "P. Chang",
+        "J. Penalva",
+        "H. Waldon"
+      ],
+      "title": "Algorithmic collusion and a folk theorem from learning with bounded rationality",
+      "venue": "Games and Economic Behavior 157, pages 1-21",
+      "year": 2026,
+      "doi": "10.1016/j.geb.2025.11.012",
+      "arxiv": null,
+      "links": [
+        "https://doi.org/10.1016/j.geb.2025.11.012"
+      ],
+      "read": "full",
+      "note": "The published version, from the copy the owner supplied, read for this challenge in Sections 3.3 to 4.2 ((12), (13), (SBRD), Definitions 1 to 3, Lemmas 1 and 2, Propositions 1 and 2, Theorems 1 and 2), the proofs of Proposition 1, Theorem 2 and Theorem 3 in Appendix A with footnote 23, and Appendix B; the rest of the paper as read for the sealed Setup. The DOI resolves to the Elsevier page (PII S0899825625001745), and its Crossref record agrees on title, authors, volume and pages. Cited for (SBRD) and its weight, the class of Theorem 2, Proposition 1 and Lemmas 1 and 2, the remark on |S| = 1 in Section 3.4 (calibration target noRecallWeight) and the Prisoners' dilemma of Appendix B. It does not pose the question; it asserts the answer yes through Lemmas 1 and 2 and Proposition 1.",
+      "full_names": [
+        "Álvaro Cartea",
+        "Patrick Chang",
+        "José Penalva",
+        "Harrison Waldon"
+      ]
+    }
+  ]
+}

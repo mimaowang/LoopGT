@@ -1,0 +1,40 @@
+{
+  "run_id": "20261212T002415Z-setup_reviewer-claude-code-0a07",
+  "status": "completed",
+  "role": "setup_reviewer",
+  "backend": "claude-code",
+  "backend_version": "2.1.346",
+  "model": "claude-opus-5-5",
+  "reported_model": "claude-opus-5-5",
+  "effort": "high",
+  "protocol": null,
+  "headless": true,
+  "permission": "auto",
+  "identity": null,
+  "base_commit": "815afeff115ad369c9a25f63d670fcbe204dd40b",
+  "started": "2026-12-12T00:24:15+00:00",
+  "finished": "2026-12-12T00:29:24+00:00",
+  "exit_code": 0,
+  "stopped_because": null,
+  "parent_run": null,
+  "reviewed_unit": "algorithmic_collusion@sbrd_convergence_repeated_potential",
+  "review_kind": "content",
+  "reviewed_files": {
+    "domains/algorithmic_collusion/challenges/sbrd_convergence_repeated_potential.json": "bcedae320c738f160fdfee2472436029f71f54880a8bbffb8f57bfe363149c3f",
+    "lean/LoopGT/Domains/AlgorithmicCollusion/Challenges/SbrdConvergenceRepeatedPotential.lean": "28a8ca6bbef1b87340057186ddbb1839fa450c8422b37e1c2a8c11d1ed842635",
+    "domains/algorithmic_collusion/challenges/sbrd_convergence_repeated_potential/calibration.json": "6a356c48bc357874bab371c68f663d746a7a885d30e43240f39be8160b6acf46",
+    "lean/LoopGT/Domains/AlgorithmicCollusion/Challenges/SbrdConvergenceRepeatedPotential/Calibration.lean": "95d98447bef54ba2b04471b74479425da2026fdb6c6ec39f09fd707a513e7fdd"
+  },
+  "reviewed_imports": {
+    "lean/LoopGT/Domains/AlgorithmicCollusion/Setup.lean": "dbd5b0b04614c654d308e75e12db518bf42a793422352365ddc26dc005c37501"
+  },
+  "review_sha256": "1f19e32055685260d68fd77d1f5e3f63aa6380c03b64edf22fe6a1d1ea73eadf",
+  "frozen_violations": [],
+  "user_config_loaded": [],
+  "token_usage": {
+    "input_tokens": 58,
+    "output_tokens": 25748,
+    "cache_read_input_tokens": 2440150,
+    "cache_creation_input_tokens": 116969
+  }
+}

@@ -1,0 +1,15 @@
+I've written eight likely misreadings of `mixed_equilibria_unstable` to `runs/20261212T003019Z-setup_reviewer-claude-code-a675/misreadings.md`. Each one comes with a small instance or property that tells it apart from the question.
+
+Most of the instances use two `m = 0`, `δ = 0` exact potential games. One is the Setup's own Prisoners' dilemma, `prisonersDilemma 1 0 0`. Its only rest point at each `τ` is not pure, and the (SBRD) field's Jacobian there is `-Id`, so it is linearly stable. The other is a 2×2 coordination game. Its 1/2–1/2 equilibrium is a rest point for every `τ`, with Jacobian eigenvalues `-1 ± 1/(2τ)`: unstable at `τ = 1/4`, neither stable nor unstable at `τ = 1/2`, stable at `τ = 1`.
+
+The misreadings, most likely first:
+1. **"Near θ" chosen after τ.** If the neighbourhood can depend on `τ`, the conclusion holds trivially wherever `θ` is not itself a rest point.
+2. **Real eigenvalues only.** Using `HasEigenvalue` over ℝ misses a complex pair `1 ± i`.
+3. **`fderiv` of a non-differentiable field.** If the field isn't differentiable at the rest point, Lean returns `0`, so no rest point is ever unstable and the conjecture fails for a trivial reason.
+4. **Smallness of τ dropped.** "For every `τ > 0`" in place of "every `τ` below some `τ̄`".
+5. **"Some rest point near θ" in place of "every".** Or "near" left unbounded, so a far-off unstable rest point satisfies it.
+6. **"Not pure" changed.** Either narrowed to "interior", which loses the `m ≥ 1` equilibria that are pure in some states, or the quantifier ranges over rest points or equilibria of the perturbed game instead of the unperturbed one.
+7. **"Linearly unstable" read as "not linearly stable".** An eigenvalue with real part 0 would then count as unstable.
+8. **Jacobian taken of `B̃ − θ` (the source's Lemma 10) instead of the (SBRD) field with its `Γ` factor.** The two agree for `m = 0` but not for `m ≥ 1`. In the Prisoners' dilemma with `m = 1` the field has an eigenvalue `−1/(1+e)²` where `B̃ − θ` has only `−1`.
+
+I worked out the instances by hand and checked only the coordination game's non-symmetric fixed point at `τ = 1/4` numerically; Lean has not proved any of these facts yet. I read the source paper from `notes/sources/alvaro2026.pdf` and opened nothing else under `notes/` or the challenge's files. I did not read Pemantle (1990), Brandière (1998) or Hofbauer and Hopkins (2005). That decision and the numerical check are in `decisions.md` in the same run folder. Nothing in the repository was changed or committed.

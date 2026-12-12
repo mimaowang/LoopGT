@@ -1,0 +1,28 @@
+I proved all twelve calibration targets of `algorithmic_collusion@mixed_equilibria_unstable`. None turned out to be false, so there is no `calibration_report.md`. Nothing is committed.
+
+**Audit** (`python -m loopgt audit algorithmic_collusion`, filtered to this challenge): every target is `proved`, using only the three standard axioms `propext`, `Classical.choice` and `Quot.sound`. That covers `witness`, `noRecallField`, `nearFixedRadius`, `complexEigenvalue`, `jacobianNonzero`, `perturbationDependence`, `smallPerturbation`, `everyRestPoint`, `partlyPure`, `equilibriumNotRestPoint`, `positiveRealPart` and `fieldWeight`.
+
+**Other checks:**
+- `lake build …MixedEquilibriaUnstable.Calibration.Proof` succeeds with no warnings.
+- The gate's Lean lint finds nothing in any of the four new files.
+- `python -m loopgt freeze check` reports frozen files OK.
+- No file outside the new `Calibration/` folder was changed.
+
+**Files**, all in `lean/LoopGT/Domains/AlgorithmicCollusion/Challenges/MixedEquilibriaUnstable/Calibration/`:
+- `Proof.lean`: the twelve theorems.
+- `Basic.lean`: general facts used across the instances:
+  - The (SBRD) weight is the unique stationary distribution, and it is `1` when there is no recall.
+  - A derivative taken within the strategy profiles is fixed on a direction by the derivative along a short segment in that direction that stays among strategy profiles.
+  - With two players, two actions and no recall, a map acting by the matrix `[[-1, k], [k, -1]]` has an eigenvalue with positive real part exactly when `k > 1`. If `k² ≤ 1` it has none, which settles every "not linearly unstable" claim for any derivative, not just one.
+- `Coord.lean`: for the coordination game, a closed form for the smoothed best response, that the vector field is differentiable, and its derivative at `binaryProfile p`, with `k = h'(p)`.
+- `PD.lean`: for the Prisoners' dilemma:
+  - On strategy profiles the smoothed best response is constant, and its only rest point is `pdRest`.
+  - The derivative is `-Id` with recall 0, and `v ↦ -Γ(s) v` with recall 1, where `Γ` is the explicit stationary distribution and `Γ(CC) = (1/(e+1))²`.
+  - Every subgame perfect equilibrium plays D for sure.
+
+**Decisions** (recorded in `notes/mixed_equilibria_unstable_calibration.md`):
+- I did not touch `domains/algorithmic_collusion/calibration.md`, because the task says to change no other file.
+- The Prisoners' dilemma facts are stated for `pdG m`, an abbreviation that is definitionally equal to `prisonersDilemma 1 0 m` with its fields spelled out. This lets case splits and numeral actions work. Two theorems restate their goal in terms of `pdG`.
+- I copied two short recall-1 lemmas from the sibling challenge's calibration rather than importing that challenge's proof module.
+
+Four lines are 102 characters long, slightly over the 100-character style limit. They are all `public import` lines that can't be wrapped, the same as in the sibling challenge's proof file.

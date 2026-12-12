@@ -1,0 +1,19 @@
+{
+  "id": "markov_potential_characterisation",
+  "title": "Repeated potential games with recall, δ>0: Markov potential iff identical up to constants",
+  "domain": "algorithmic_collusion",
+  "result_class": "property",
+  "claim": "Among valid instances whose stage game is an exact potential game, G^inf_m(0) is a Markov potential game (Definition 2 of Cartea, Chang, Penalva and Waldon 2026) if and only if m = 0, or delta = 0, or the stage game has identical interests up to a constant for each player; so the Prisoners' dilemma of their Appendix B with delta in (0, 1) and m >= 1 is one only for g = -1/2, which refutes their Lemma 1 for every g > 0.",
+  "trust_level": "L1",
+  "status": "verified",
+  "lean_theorem": "LoopGT.AlgorithmicCollusion.MarkovPotentialCharacterisation.markovPotentialCharacterisation",
+  "certificates": [],
+  "review_verdict": "APPROVE",
+  "review_significance": "SUBSTANTIVE",
+  "human_signoff": null,
+  "research_run": "20261212T101512Z-researcher-claude-code-c474",
+  "review_run": "20261212T102401Z-reviewer-claude-code-2047",
+  "unverified_sources": [
+    "D. González-Sánchez and O. Hernández-Lerma, Discrete-Time Stochastic Control and Dynamic Potential Games: The Euler-Equation Approach, SpringerBriefs in Mathematics, Springer, 2013, https://doi.org/10.1007/978-3-319-01059-5"
+  ]
+}
