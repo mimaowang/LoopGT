@@ -20,6 +20,8 @@ from tests.pipelines import solve_test
 
 QUESTION = solve_test.QUESTION
 CHECKPOINT = solve_interrupted.CHECKPOINT
+# The test case's own ``solve`` hides the module in its body.
+SolveOutcome = solve.SolveOutcome
 
 
 def _quiet(_):
@@ -42,7 +44,7 @@ class InterruptedAttemptTest(fake_repo.TestCase):
         self.lean = solve_test.ProvedTheorems()
         self.solver = None
 
-    def solve(self, plans, **options) -> solve.SolveOutcome:
+    def solve(self, plans, **options) -> SolveOutcome:
         """Runs the scheduler with a scripted Solver that follows plans."""
         self.solver = solve_test.ScriptedSolver(self.lean, plans)
         options.setdefault('rounds', 1)
@@ -62,7 +64,7 @@ class InterruptedAttemptTest(fake_repo.TestCase):
         return solve_state.load(self.root, f'toy@{QUESTION}',
                                 fake_repo.git(self.root, 'rev-parse', 'HEAD'))
 
-    def side(self, outcome: solve.SolveOutcome, side: str) -> list[dict]:
+    def side(self, outcome: SolveOutcome, side: str) -> list[dict]:
         """The entries of one direction."""
         return [a for a in outcome.attempts if a['side'] == side]
 
