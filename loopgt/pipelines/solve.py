@@ -67,6 +67,9 @@ its proof, for the Solver to prove its lemmas in Lean, and the planner
 reads the same line. With notes of an Advisor in force, the brief has them
 (below, "Advice").
 
+It also says how many processes or threads that compute a Solver may have
+at a time, which the run's environment holds too (``solve_briefs.limit``).
+
 Planning
 ========
 
@@ -128,6 +131,7 @@ from collections.abc import Mapping, Sequence
 import concurrent.futures
 import dataclasses
 import fractions
+import os
 import pathlib
 
 from loopgt.core import certificates
@@ -136,6 +140,7 @@ from loopgt.core import domains
 from loopgt.core import seal
 from loopgt.core import settled
 from loopgt.core import solutions
+from loopgt.launcher import agent_env
 from loopgt.launcher import run_record
 from loopgt.launcher import runner
 from loopgt.pipelines import delivery
@@ -552,19 +557,31 @@ class _Scheduler:
                 _Job(number,
                      side,
                      branch,
-                     solve_briefs.brief(self.challenge, side, best, earlier,
-                                        route, others, proofs, noted,
-                                        found_in_print),
+                     solve_briefs.brief(self.challenge,
+                                        side,
+                                        best,
+                                        earlier,
+                                        route,
+                                        others,
+                                        proofs,
+                                        noted,
+                                        found_in_print,
+                                        workers=solve_briefs.limit(
+                                            self.environ,
+                                            self.options.solvers)),
                      route.family if route else '',
                      round=self.state['rounds'] + 1))
         return found
 
     def run(self, job: _Job, tree: pathlib.Path) -> run_record.RunRecord:
         """Runs one Solver in its work tree."""
+        environ = dict(os.environ if self.environ is None else self.environ)
+        environ[agent_env.WORKERS] = str(
+            solve_briefs.limit(self.environ, self.options.solvers))
         context = pipeline.make_context(tree,
                                         self.options.permission,
                                         self.options.allow_unlocked,
-                                        environ=self.environ,
+                                        environ=environ,
                                         executor=self.executor,
                                         log=self.log,
                                         bot=self.options.bot)

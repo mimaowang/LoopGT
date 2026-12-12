@@ -144,6 +144,7 @@ from loopgt.launcher import agent_guard
 from loopgt.launcher import agent_reports
 from loopgt.launcher import backends
 from loopgt.launcher import command_line
+from loopgt.launcher import processes
 from loopgt.launcher import run_record
 
 # An executor runs argv in cwd with env and optional stdin text, and returns
@@ -314,11 +315,33 @@ def run_subprocess(argv: Sequence[str], cwd: pathlib.Path,
     Returns:
         The agent's exit code.
 
+    When the run is in a work tree that a pipeline made for it, what it
+    leaves running there is ended once it ends, however it ends
+    (``processes``), unless an agent's run started this one.
+
     Raises:
         AgentNotFoundError: If the executable is not installed, or cannot be
             executed.
         AgentStoppedError: If a check of the run stopped the agent.
     """
+    try:
+        return _run_agent(argv, cwd, env, stdin)
+    finally:
+        # A run that an agent started leaves the tree to the run around it,
+        # whose agent and tools work there.
+        ended = ([] if run_record.RUN_DIR_ENV in os.environ else
+                 processes.end_left(cwd))
+        if ended:
+            print(
+                f'ended what the run left running in its work tree: '
+                f'{", ".join(ended)}',
+                file=sys.stderr,
+                flush=True)
+
+
+def _run_agent(argv: Sequence[str], cwd: pathlib.Path, env: Mapping[str, str],
+               stdin: str | None) -> int:
+    """Runs the agent for ``run_subprocess``."""
     env = dict(env)
     report_format = env.pop(run_record.REPORT_ENV, None)
     guard = agent_guard.Guard.take(env, cwd)

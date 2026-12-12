@@ -108,6 +108,17 @@ class AllowedTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'not a variable name: A=B'):
             agent_env.extra_names({'LOOPGT_PASS_ENV': 'A=B'})
 
+    def test_workers_set_the_thread_variables(self):
+        env, _ = agent_env.allowed({'PATH': '/bin', 'LOOPGT_WORKERS': '3'})
+        self.assertEqual(env['LOOPGT_WORKERS'], '3')
+        for name in agent_env.THREAD_VARIABLES:
+            self.assertEqual(env[name], '3')
+        for bad in ('0', 'many', '', '\u00b2', '-2'):
+            env, _ = agent_env.allowed({'PATH': '/bin', 'LOOPGT_WORKERS': bad})
+            self.assertNotIn('OMP_NUM_THREADS', env)
+        env, _ = agent_env.allowed({'PATH': '/bin', 'OMP_NUM_THREADS': '64'})
+        self.assertNotIn('OMP_NUM_THREADS', env)
+
     def test_the_maintainer_switch_never_reaches_an_agent(self):
         environ = {'PATH': '/bin', 'LOOPGT_MAINTAINER': '1'}
         env, _ = agent_env.allowed(environ)

@@ -88,6 +88,10 @@ Rules:
     background command is still running; wait for it in the foreground.
     The run can end with your turn, and what is still running may be
     stopped with it.
+*   Several runs share the machine. When your task says how many processes
+    or threads that compute you may have at a time, keep to it in all, and
+    size every pool of workers to it. What you leave running in your work
+    tree is ended when your run ends.
 
 When a pipeline started you (`auto-paper --auto-solve` or `auto-solve`):
 

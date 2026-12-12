@@ -13,13 +13,18 @@ and Lean did not. A solution at that value, or at a better one, is what
 makes the informal result count as proved, so the Solver is asked to
 follow its lemmas. The planner of a round reads the same lines, for every
 direction.
+
+Last, it says how many processes or threads that compute the Solver may have
+at a time (``limit``), since several Solvers share the machine.
 """
 
 from collections.abc import Mapping, Sequence
+import os
 import pathlib
 
 from loopgt.core import challenges
 from loopgt.core import paths
+from loopgt.launcher import agent_env
 from loopgt.pipelines import solve_advice
 from loopgt.pipelines import solve_planning
 from loopgt.records import informal
@@ -112,17 +117,16 @@ def _finding_lines(found: Sequence[str]) -> list[str]:
     ]
 
 
-def brief(
-    challenge: challenges.Challenge,
-    side: str,
-    best: Mapping[str, dict],
-    earlier: Sequence[dict],
-    route: solve_planning.Route | None = None,
-    others: Sequence[solve_planning.Route] = (),
-    proofs: Mapping[str, dict] | None = None,
-    noted: Sequence[str] = (),
-    found: Sequence[str] = ()
-) -> str:
+def brief(challenge: challenges.Challenge,
+          side: str,
+          best: Mapping[str, dict],
+          earlier: Sequence[dict],
+          route: solve_planning.Route | None = None,
+          others: Sequence[solve_planning.Route] = (),
+          proofs: Mapping[str, dict] | None = None,
+          noted: Sequence[str] = (),
+          found: Sequence[str] = (),
+          workers: int | None = None) -> str:
     """Returns a Solver's task (``solve``, "The brief").
 
     Args:
@@ -140,6 +144,8 @@ def brief(
             (``solve_advice.notes``).
         found: What a literature search found for the challenge, as lines
             (``solve_literature.finding_lines``).
+        workers: How many processes or threads that compute the Solver may
+            have at a time (``limit``), if the brief says it.
     """
     lines = [
         f'Solve the challenge `{challenge.unit}` in the direction `{side}`, '
@@ -162,6 +168,8 @@ def brief(
         lines += _note_lines(noted)
     if found:
         lines += _finding_lines(found)
+    if workers is not None:
+        lines += ['', workers_line(workers)]
     lines += [
         '', 'In this run: one solution, in this direction, with no '
         'hypothesis (no `--assuming`). Commit it on the branch you are on; '
@@ -170,6 +178,25 @@ def brief(
         '`agents/prompts/solver.md`, "When a pipeline started you".'
     ]
     return '\n'.join(lines) + '\n'
+
+
+def limit(environ: Mapping[str, str] | None, solvers: int) -> int:
+    """How many processes or threads that compute each Solver may have at a
+    time: ``LOOPGT_WORKERS`` if it is a whole number from 1, else the cores
+    of the machine shared among the Solvers that run at once, at least
+    one."""
+    given = agent_env.worker_count(os.environ if environ is None else environ)
+    return given or max(1, (os.cpu_count() or 1) // max(1, solvers))
+
+
+def workers_line(count: int) -> str:
+    """The line of a brief that says how much a Solver may run at once."""
+    return ('Other runs share this machine: keep the processes and threads '
+            f'that compute to at most {count} at a time, in all, and size '
+            f'every pool of workers to it (`{agent_env.WORKERS}` holds the '
+            'number, and the usual thread variables of numerical libraries '
+            'are set to it). What you leave running in your work tree is '
+            'ended when your run ends.')
 
 
 def earlier_line(attempt: Mapping[str, str | None],

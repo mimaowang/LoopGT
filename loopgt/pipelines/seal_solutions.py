@@ -58,6 +58,7 @@ from loopgt.core import seal
 from loopgt.core import settled
 from loopgt.core import solutions
 from loopgt.pipelines import delivery
+from loopgt.pipelines import lean_cache
 from loopgt.pipelines import pipeline
 from loopgt.records import frontier
 from loopgt.records import ledger
@@ -68,7 +69,6 @@ from loopgt.records import run_files
 # toolchain, and nothing that could hold a credential.
 SANDBOX_KEEP = ('PATH', 'LANG', 'LC_ALL', 'LC_CTYPE', 'TZ')
 _TIMEOUT_SECONDS = 3600
-_LAKE_PACKAGES = '.lake/packages'
 
 # A factory of runners: given the environment, returns a runner for Lean.
 RunnerFactory = Callable[[Mapping[str, str]], lean_audit.Runner]
@@ -205,7 +205,9 @@ def fresh_tree(root: pathlib.Path,
                revision: str = 'HEAD',
                branch: str | None = None) -> Iterator[pathlib.Path]:
     """Checks a revision out into a fresh work tree that shares the Lean
-    packages of the repository, and nothing else of its work tree.
+    packages of the repository, and nothing else of its work tree, and that
+    starts from the pipeline's own build of the Lean modules
+    (``lean_cache``).
 
     Args:
         root: Repository root.
@@ -224,11 +226,7 @@ def fresh_tree(root: pathlib.Path,
             repository.git('worktree', 'add', '--detach', str(tree), revision)
         else:
             repository.git('worktree', 'add', '-b', branch, str(tree), revision)
-        packages = root / _LAKE_PACKAGES
-        if packages.is_dir():
-            (tree / '.lake').mkdir(parents=True, exist_ok=True)
-            (tree / _LAKE_PACKAGES).symlink_to(packages,
-                                               target_is_directory=True)
+        lean_cache.prepare(root, repository, tree)
         yield tree
     finally:
         if tree.exists():

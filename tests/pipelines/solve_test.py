@@ -12,6 +12,7 @@ import shutil
 import tempfile
 import threading
 import unittest
+from unittest import mock
 
 from loopgt.core import solutions
 from loopgt.launcher import run_record
@@ -76,8 +77,9 @@ class ScriptedSolver:
 
     Attributes:
         tasks: The task of each run, by direction.
-        calls: The command line, the work tree and the files of ``notes/``
-            and ``Claims/`` that it found, of each run, by direction.
+        calls: The command line, the work tree, the files of ``notes/`` and
+            ``Claims/`` that it found, and how many workers its environment
+            allows, of each run, by direction.
     """
 
     def __init__(self, lean: ProvedTheorems, plans: dict[str, list[dict]]):
@@ -99,9 +101,14 @@ class ScriptedSolver:
         with self.lock:
             self.tasks.setdefault(side, []).append(task)
             self.calls.setdefault(side, []).append({
-                'argv': list(argv),
-                'cwd': cwd,
-                'found': found
+                'argv':
+                    list(argv),
+                'cwd':
+                    cwd,
+                'found':
+                    found,
+                'workers':
+                    (env.get('LOOPGT_WORKERS'), env.get('OMP_NUM_THREADS'))
             })
             plan = self.plans[side].pop(0)
         if plan.get('raises'):
@@ -229,8 +236,8 @@ def route(side: str, family: str, text: str = 'Start with it.', **more) -> dict:
     return {'direction': side, 'family': family, 'route': text, **more}
 
 
-class SolveTest(fake_repo.TestCase):
-    """The scheduler on the toy challenge, a bound with two sides."""
+class SchedulerCase(fake_repo.TestCase):
+    """The toy challenge, a bound with two sides, and a scripted Solver."""
 
     kind = 'bound'
 
@@ -262,6 +269,10 @@ class SolveTest(fake_repo.TestCase):
         """The Solvers' branches that are left."""
         return fake_repo.git(self.root, 'branch', '--format=%(refname:short)',
                              '--list', 'agent/*').split()
+
+
+class SolveTest(SchedulerCase):
+    """The scheduler on the toy challenge."""
 
     def test_each_direction_gets_a_solver_and_the_best_is_kept(self):
         outcome = self.solve({
@@ -596,6 +607,28 @@ class SolveTest(fake_repo.TestCase):
         (self.root / 'README.md').write_text('changed\n')
         with self.assertRaises(Exception):
             self.solve({})
+
+
+class WorkersTest(SchedulerCase):
+    """How much each Solver may run at once."""
+
+    def test_a_solver_is_told_how_much_it_may_run_at_once(self):
+        plans = {'lower': [{'value': '17/12'}], 'upper': [{'value': '2'}]}
+        with mock.patch.object(os, 'cpu_count', return_value=10):
+            self.solve(plans, solvers=2)
+        for side in plans:
+            self.assertIn('compute to at most 5 at a time',
+                          self.solver.tasks[side][0])
+            self.assertEqual(self.solver.calls[side][0]['workers'], ('5', '5'))
+
+    def test_the_operator_sets_how_much_a_solver_may_run_at_once(self):
+        plans = {'lower': [{'value': '17/12'}], 'upper': [{'value': '2'}]}
+        with mock.patch.dict(fake_repo.ENVIRON, {'LOOPGT_WORKERS': '1'}):
+            self.solve(plans, solvers=2)
+        for side in plans:
+            self.assertIn('compute to at most 1 at a time',
+                          self.solver.tasks[side][0])
+            self.assertEqual(self.solver.calls[side][0]['workers'], ('1', '1'))
 
 
 class ConjectureTest(SolveTest):
