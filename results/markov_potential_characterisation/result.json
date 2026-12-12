@@ -8,11 +8,11 @@
   "status": "candidate",
   "lean_theorem": "LoopGT.AlgorithmicCollusion.MarkovPotentialCharacterisation.markovPotentialCharacterisation",
   "certificates": [],
-  "review_verdict": null,
-  "review_significance": null,
+  "review_verdict": "APPROVE",
+  "review_significance": "SUBSTANTIVE",
   "human_signoff": null,
   "research_run": "20261212T101512Z-researcher-claude-code-c474",
-  "review_run": null,
+  "review_run": "20261212T102401Z-reviewer-claude-code-2047",
   "unverified_sources": [
     "D. González-Sánchez and O. Hernández-Lerma, Discrete-Time Stochastic Control and Dynamic Potential Games: The Euler-Equation Approach, SpringerBriefs in Mathematics, Springer, 2013, https://doi.org/10.1007/978-3-319-01059-5"
   ]

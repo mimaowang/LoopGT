@@ -67,7 +67,7 @@ conclusions of the source's theorems hold, nor about the perturbed games
 Written by `auto-research` from the review and the record of its run. The reasons are in [review.md](review.md).
 
 *   Round 1: `SIGNIFICANCE: SUBSTANTIVE`, `VERDICT: APPROVE`.
-*   Review run: `20261212T090209Z-reviewer-claude-code-36fb` (backend `claude-code`, model `claude-opus-5-5`).
-*   Refutation run: `20261212T085453Z-explorer-claude-code-03e0` (backend `claude-code`, model `claude-opus-5-5`): `HYPOTHESES: satisfied`, `REFUTATION: none`, in [review_refutation.md](review_refutation.md).
+*   Review run: `20261212T102401Z-reviewer-claude-code-2047` (backend `claude-code`, model `claude-opus-5-5`).
+*   Refutation run: `20261212T102000Z-explorer-claude-code-f05e` (backend `claude-code`, model `claude-opus-5-5`): `HYPOTHESES: satisfied`, `REFUTATION: none`, in [review_refutation.md](review_refutation.md).
 *   Unverified sources:
     *   D. González-Sánchez and O. Hernández-Lerma, Discrete-Time Stochastic Control and Dynamic Potential Games: The Euler-Equation Approach, SpringerBriefs in Mathematics, Springer, 2013, https://doi.org/10.1007/978-3-319-01059-5
