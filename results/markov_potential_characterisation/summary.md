@@ -50,8 +50,15 @@ players and actions and every recall length, including asymmetric games and
 games with more than two players. It is proved by one 4-cycle of pure
 strategies in which a player reacts to another's last action, and that cycle
 detects a change of one player's dummy term in any other player's action. The closest
-necessity result is in another model: Guo and Zhang (Proposition 4.8) for
-continuous-time linear-quadratic games. The claim says nothing about whether the
+necessity result found is Theorem 2 of Macua, Zazo and Zazo (ICLR 2018,
+arXiv:1802.00899): under convex state and parameter sets and differentiable
+rewards and transitions, a stochastic game with closed-loop parametric policies
+is a Markov potential game if and only if each reward is a common term plus a
+term free of the agent's own state components and parameter, whose expected
+state gradient is zero. Its assumptions exclude the finite histories and the
+mixed actions over finite action sets of the Setup, so it does not give the
+claim; Guo and Zhang (Proposition 4.8) give one for continuous-time
+linear-quadratic games. The claim says nothing about whether the
 conclusions of the source's theorems hold, nor about the perturbed games
 `τ > 0`.
 

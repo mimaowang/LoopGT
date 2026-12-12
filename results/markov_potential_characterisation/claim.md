@@ -132,13 +132,45 @@ unperturbed game `G^∞_m(0)`, the game of Definition 2; it says nothing about
     (`domains/algorithmic_collusion/frontier.md`,
     `markov_potential_characterisation`: "An answer is a condition on the
     stage payoffs, δ and m, proved equivalent. No source proposes one.").
-*   The closest necessity result found is in another model: X. Guo and Y.
-    Zhang, arXiv:2310.02259, Proposition 4.8, prove that a continuous-time
-    linear-quadratic game whose control coefficients have full row rank is a
-    Markov potential game if and only if all players have identical cost
-    coefficients, and remark (Remark 2.1) that "there are few known examples
-    of MPGs beyond the team Markov game". It does not cover finite repeated
-    games with recall.
+*   **The closest necessity result: Macua, Zazo and Zazo, Theorem 2.**
+    S. Valcarcel Macua, J. Zazo and S. Zazo, "Learning Parametric
+    Closed-Loop Policies for Markov Potential Games", ICLR 2018,
+    arXiv:1802.00899 v2, Section 4, Theorem 2, give a necessary and
+    sufficient condition in discrete-time stochastic games with closed-loop
+    parametric policies `π_k(x, w_k)`, deterministic maps from a real state
+    vector `x` to actions, with parameters `w_k`. Their Definition 2 (15)
+    asks, like Definition 2 of [CCPW26], an equality of discounted value
+    differences in every state. Under their Assumptions 1 to 4 (Section 2:
+    the state set `X` and the parameter set `W` are nonempty and convex; the
+    rewards are twice continuously differentiable in `X × W`; the transition
+    function and constraints are continuously differentiable in `X × W` with
+    a regularity condition; the rewards are proper, with bounded level
+    sets), the game is a Markov potential game if and only if (25) every
+    agent's reward is a term `J` common to all agents plus a term `Θ_k` that
+    depends neither on the state components of that agent nor on its policy
+    parameter, and (26) the expected gradient of `Θ_k` with respect to those
+    state components is zero. Zhang, Ren and Li cite it as [35] among the
+    "efforts attempting to identify conditions such that a SG is a MPG"
+    (v5, p. 8). It does not cover the instances of the Setup. For `m >= 1`
+    and at least two actions the state, the list of the last `m` action
+    profiles, ranges over a finite set with more than one element, which is
+    not convex (Assumption 1); the transition that slides the window is not
+    a differentiable function on a convex set (Assumption 3); and condition
+    (26) is a gradient in the state, which a finite state set does not have.
+    The strategies of the Setup are mixed actions over a finite action set,
+    not deterministic maps into a real action space whose rewards are
+    differentiable in the parameter. (For `m = 0` there is one state, and
+    that case is in the "if" direction, which is known anyway.) So Theorem 2
+    does not give part 1, and its condition is a different one: it splits
+    the reward at a given state into a common and a dummy term in a
+    continuous model, while part 1 says, for the sliding-window state, that
+    the dummy terms of the stage game must be constant. Another necessity
+    result, further away, is X. Guo and Y. Zhang, arXiv:2310.02259,
+    Proposition 4.8: a continuous-time linear-quadratic game whose control
+    coefficients have full row rank is a Markov potential game if and only
+    if all players have identical cost coefficients. They remark (Remark
+    2.1) that "there are few known examples of MPGs beyond the team Markov
+    game". Neither covers finite repeated games with recall.
 
 ## Why a standard argument does not already give it
 
