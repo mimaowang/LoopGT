@@ -8,8 +8,8 @@ public import LoopGT.Domains.AlgorithmicCollusion.Setup
 Which repeated potential games with recall are Markov potential games. Among the valid instances
 of the Setup whose stage game is an exact potential game (`IsPotentialGame`), the unperturbed game
 `G^∞_m(0)` is a Markov potential game in the sense of [CCPW26], Definition 2
-(`IsMarkovPotential`), if and only if there is no recall (`m = 0`), or there is no discounting of
-the future (`δ = 0`), or the stage game has identical interests up to a constant for each player:
+(`IsMarkovPotential`), if and only if there is no recall (`m = 0`), or the future has no weight
+(`δ = 0`, so only the current stage counts), or the stage game has identical interests up to a constant for each player:
 `u^i(a) - u^j(a)` does not depend on the profile `a`, for all players `i` and `j`
 (`IdenticalUpToConstants`). In particular, for the Prisoners' dilemma of [CCPW26], Appendix B,
 with gain `g`, `δ ∈ (0, 1)` and recall `m ≥ 1`, the game is a Markov potential game if and only

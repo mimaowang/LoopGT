@@ -72,7 +72,10 @@ The survey review of the domain
 `markov_potential_characterisation`) had conjectured this answer from 3000
 random 4-cycles in two-player, two-action games with `m = 1` and `δ = 1/2`, and
 `setup_review.md` had found the failure of Lemma 1 at the Prisoners' dilemma
-with `g = 1`, `δ = 1/2`, `m = 1`.
+with `g = 1`, `δ = 1/2`, `m = 1`, which the sealed calibration theorem
+`LoopGT.AlgorithmicCollusion.Challenges.SbrdConvergenceRepeatedPotential.Calibration.notMarkovPotential`
+already proves in Lean. The claim extends that one-instance refutation to every
+`g ≠ -1/2`, `δ ∈ (0, 1)`, `m ≥ 1`, and to the characterisation.
 
 ## Lean
 

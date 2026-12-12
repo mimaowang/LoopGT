@@ -54,10 +54,22 @@ unperturbed game `G^∞_m(0)`, the game of Definition 2; it says nothing about
 
 *   [CCPW26], Lemma 1: "A repeated potential game with bounded recall
     strategies is a Markov potential game." Its proof (Appendix A) refers to
-    Proposition 4 of Mguni et al. (2021), which this result did not read. Part 2
-    refutes the lemma at every instance of the Prisoners' dilemma of its own
-    Appendix B with `g > 0`, `δ > 0` and `m >= 1`, and part 1 says exactly where
-    the lemma holds. The same lemma is Lemma 1 of P. Chang's DPhil thesis
+    Proposition 4 of D. Mguni et al., arXiv:2103.09284 (ICML 2021), Appendix
+    H.2. That proposition states an equality of expected value differences
+    under `s ~ P`, not one in every state as Definition 2 asks; the claim does
+    not decide whether it holds as its authors intend it. (F. Fardno and S. M.
+    Zahedi, arXiv:2405.08206, give a counterexample to Theorem 1 of Mguni et
+    al., which rests on that proposition, in a game with continuous states and
+    actions.) Part 2 refutes the lemma at every instance of the Prisoners'
+    dilemma of its own Appendix B with `g > 0`, `δ > 0` and `m >= 1`, and part
+    1 says exactly where the lemma holds.
+*   Earlier in this project: the failure of Lemma 1 at one instance,
+    `prisonersDilemma 1 (1/2) 1`, was found in the domain's
+    `setup_review.md` and `findings.md`, and is proved in Lean as the sealed
+    calibration theorem
+    `Challenges.SbrdConvergenceRepeatedPotential.Calibration.notMarkovPotential`.
+    The claim extends it to every `g ≠ -1/2`, `δ ∈ (0, 1)` and `m >= 1`, and to
+    every repeated potential game: the characterisation of part 1. The same lemma is Lemma 1 of P. Chang's DPhil thesis
     (Oxford 2025), Chapter 4, with "bounded memory" for "bounded recall".
     Proposition 1 of [CCPW26] (the perturbed potential is a strict Lyapunov
     function of (SBRD)) and through it Theorems 2 and 3 assume Lemma 1 for
@@ -82,7 +94,8 @@ unperturbed game `G^∞_m(0)`, the game of Definition 2; it says nothing about
     stochastic Prisoners' dilemma, with noisy transitions driven by whether the
     last profile was mutual cooperation, whose stage game is a potential game
     and which is no Markov potential game; Leonardos et al., Examples 1 and 2,
-    give others. Zhang, Ren and Li (Appendix A) write that "identifying
+    give others. Zhang, Ren and Li (v5, Section 4, the paragraph after
+    Definition 3) write that "identifying
     sufficient and necessary conditions and broadening the applications of MPG
     are important furture directions" [sic]. No source
     found characterises the Markov potential games with the state of the Setup;
@@ -90,6 +103,13 @@ unperturbed game `G^∞_m(0)`, the game of Definition 2; it says nothing about
     (`domains/algorithmic_collusion/frontier.md`,
     `markov_potential_characterisation`: "An answer is a condition on the
     stage payoffs, δ and m, proved equivalent. No source proposes one.").
+*   The closest necessity result found is in another model: X. Guo and Y.
+    Zhang, arXiv:2310.02259, Proposition 4.8, prove that a continuous-time
+    linear-quadratic game whose control coefficients have full row rank is a
+    Markov potential game if and only if all players have identical cost
+    coefficients, and remark (Remark 2.1) that "there are few known examples
+    of MPGs beyond the team Markov game". It does not cover finite repeated
+    games with recall.
 
 ## Why a standard argument does not already give it
 
@@ -101,3 +121,11 @@ along which the two players' value changes differ. The argument (in
 `j`'s action moves, enters `i`'s value but not the potential. The general
 cycle test (Zhang, Ren and Li, Lemma 6, which they call a generalisation of
 Theorem 2.8 of Monderer and Shapley) is the tool; the cycle that works for every instance is the content.
+
+## What it leaves for the source's convergence theorems
+
+With `m >= 1` and `δ > 0` the only repeated potential games that are Markov
+potential games are team games up to constants. So the route of [CCPW26]
+through Lemma 1 and Proposition 1 covers only those. Whether (SBRD) converges
+in other repeated potential games stays open by any other route (the sealed
+challenge `sbrd_convergence_repeated_potential`); the claim does not decide it.

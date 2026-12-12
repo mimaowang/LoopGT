@@ -1,75 +1,214 @@
 {
   "sources": [
     {
-      "authors": ["Á. Cartea", "P. Chang", "J. Penalva", "H. Waldon"],
+      "authors": [
+        "Á. Cartea",
+        "P. Chang",
+        "J. Penalva",
+        "H. Waldon"
+      ],
       "title": "Algorithmic collusion and a folk theorem from learning with bounded rationality",
       "venue": "Games and Economic Behavior 157, pages 1-21",
       "year": 2026,
       "doi": "10.1016/j.geb.2025.11.012",
       "arxiv": null,
-      "links": ["https://doi.org/10.1016/j.geb.2025.11.012"],
+      "links": [
+        "https://doi.org/10.1016/j.geb.2025.11.012"
+      ],
       "read": "full",
       "note": "Read from the text of the owner's copy of the published version (notes/sources, extracted to text): Section 4.2 with Definition 2, Lemma 1, Lemma 2 and Proposition 1, Appendix B, and the proof of Lemma 1 in Appendix A, which refers to Proposition 4 of Mguni et al. (2021). The DOI's Crossref record agrees on title, authors, volume and pages.",
-      "full_names": ["Álvaro Cartea", "Patrick Chang", "José Penalva", "Harrison Waldon"],
+      "full_names": [
+        "Álvaro Cartea",
+        "Patrick Chang",
+        "José Penalva",
+        "Harrison Waldon"
+      ],
       "uses": [
-        {"role": "model", "place": "Section 3.1, Definition 2, Appendix B", "value": null},
-        {"role": "contains_result", "place": "Lemma 1", "value": "states that every repeated potential game with bounded recall is a Markov potential game; the claim shows this holds only if m = 0, delta = 0 or interests are identical up to constants, and refutes it for the Prisoners' dilemma of Appendix B with g > 0"}
+        {
+          "role": "model",
+          "place": "Section 3.1, Definition 2, Appendix B",
+          "value": null
+        },
+        {
+          "role": "contains_result",
+          "place": "Lemma 1",
+          "value": "states that every repeated potential game with bounded recall is a Markov potential game; the claim shows this holds only if m = 0, delta = 0 or interests are identical up to constants, and refutes it for the Prisoners' dilemma of Appendix B with g > 0"
+        }
       ]
     },
     {
-      "authors": ["P. Chang"],
+      "authors": [
+        "P. Chang"
+      ],
       "title": "Algorithmic collusion: theory & practice",
       "venue": "DPhil thesis, University of Oxford",
       "year": 2025,
       "doi": "10.5287/ora-2zzb1a9gw",
       "arxiv": null,
-      "links": ["https://ora.ox.ac.uk/objects/uuid:c8a7e461-02ac-41f0-940e-c6830632c58f"],
+      "links": [
+        "https://ora.ox.ac.uk/objects/uuid:c8a7e461-02ac-41f0-940e-c6830632c58f"
+      ],
       "read": "full",
       "note": "Read in Chapter 4 only, the statement of Definition 2 and Lemma 1 ('A repeated potential game with bounded memory strategies is a Markov potential game'), from the open-access PDF on ORA; the DOI resolves to that ORA page.",
       "uses": [
-        {"role": "contains_result", "place": "Chapter 4, Lemma 1", "value": "the same statement as Lemma 1 of the GEB article, with bounded memory for bounded recall; refuted likewise"}
+        {
+          "role": "contains_result",
+          "place": "Chapter 4, Lemma 1",
+          "value": "the same statement as Lemma 1 of the GEB article, with bounded memory for bounded recall; refuted likewise"
+        }
       ]
     },
     {
-      "authors": ["S. Leonardos", "W. Overman", "I. Panageas", "G. Piliouras"],
+      "authors": [
+        "S. Leonardos",
+        "W. Overman",
+        "I. Panageas",
+        "G. Piliouras"
+      ],
       "title": "Global Convergence of Multi-Agent Policy Gradient in Markov Potential Games",
       "venue": "arXiv preprint",
       "year": 2021,
       "doi": null,
       "arxiv": "2106.01969v4",
-      "links": ["https://arxiv.org/abs/2106.01969v4"],
+      "links": [
+        "https://arxiv.org/abs/2106.01969v4"
+      ],
       "read": "full",
       "note": "Read in the HTML of v4 (revised 2025): Definition 2, Proposition 3.2 with C1 and C2, Remark 3, Examples 1 and 2, and the note after Proposition B.1. Does not treat states that record past action profiles.",
       "uses": [
-        {"role": "contains_result", "place": "Proposition 3.2 (C1, C2) and Remark 3, item 2", "value": "the 'if' direction for m = 0 (action-independent transitions) and for identical interests up to constants (constant dummy terms), in general stochastic games"}
+        {
+          "role": "contains_result",
+          "place": "Proposition 3.2 (C1, C2) and Remark 3, item 2",
+          "value": "the 'if' direction for m = 0 (action-independent transitions) and for identical interests up to constants (constant dummy terms), in general stochastic games"
+        }
       ]
     },
     {
-      "authors": ["R. Zhang", "Z. Ren", "N. Li"],
+      "authors": [
+        "R. Zhang",
+        "Z. Ren",
+        "N. Li"
+      ],
       "title": "Gradient play in stochastic games: stationary points, convergence, and sample complexity",
       "venue": "arXiv preprint",
       "year": 2021,
       "doi": null,
       "arxiv": "2106.00198v5",
-      "links": ["https://arxiv.org/abs/2106.00198v5"],
+      "links": [
+        "https://arxiv.org/abs/2106.00198v5"
+      ],
       "read": "full",
-      "note": "Read in the HTML of v5 (revised 2023): Definition 3, Appendix A with Lemma 6 (cycle test), Proposition 2 and its proof with Game 1, Lemma 7, and Section 5.1 (Game 1). Their Definition 3 of a Markov potential game is stronger than Definition 2 of the GEB article (footnote 1).",
+      "note": "Read in the HTML of v5 (revised 2023): Definition 3, Appendix A with Lemma 6 (cycle test), Proposition 2 and its proof with Game 1, Lemma 7, and Section 5.1 (Game 1); in round 2 the v5 PDF text, to place the sentence on necessary and sufficient conditions, which occurs once, in Section 4. Their Definition 3 of a Markov potential game is stronger than Definition 2 of the GEB article (footnote 1).",
       "uses": [
-        {"role": "contains_result", "place": "Proposition 2 and Game 1, Appendix A and Section 5.1", "value": "one stochastic Prisoners' dilemma with two states and noisy transitions, a potential game in every state, that is no Markov potential game; the 'if' direction for action-independent transitions (Lemma 7)"},
-        {"role": "poses_question", "place": "Appendix A", "value": "identifying sufficient and necessary conditions for a stochastic game to be a Markov potential game", "answered": "part"}
+        {
+          "role": "contains_result",
+          "place": "Proposition 2 and Game 1, Appendix A and Section 5.1",
+          "value": "one stochastic Prisoners' dilemma with two states and noisy transitions, a potential game in every state, that is no Markov potential game; the 'if' direction for action-independent transitions (Lemma 7)"
+        },
+        {
+          "role": "poses_question",
+          "place": "Section 4 (Gradient play for Markov potential games), the paragraph after Definition 3",
+          "value": "identifying sufficient and necessary conditions for a stochastic game to be a Markov potential game",
+          "answered": "part"
+        }
       ]
     },
     {
-      "authors": ["D. Monderer", "L. S. Shapley"],
+      "authors": [
+        "D. Monderer",
+        "L. S. Shapley"
+      ],
       "title": "Potential Games",
       "venue": "Games and Economic Behavior 14(1), pages 124-143",
       "year": 1996,
       "doi": "10.1006/game.1996.0044",
       "arxiv": null,
-      "links": ["https://doi.org/10.1006/game.1996.0044"],
+      "links": [
+        "https://doi.org/10.1006/game.1996.0044"
+      ],
       "read": "none",
       "note": "Cited for the exact potential of the stage game (IsPotentialGame) and, through Zhang, Ren and Li, for the cycle test (their Theorem 2.8). The DOI's Crossref record agrees on title, authors, volume and pages; the text was not read.",
-      "full_names": ["Dov Monderer", "Lloyd S. Shapley"],
+      "full_names": [
+        "Dov Monderer",
+        "Lloyd S. Shapley"
+      ],
+      "uses": []
+    },
+    {
+      "authors": [
+        "D. Mguni",
+        "Y. Wu",
+        "Y. Du",
+        "Y. Yang",
+        "Z. Wang",
+        "M. Li",
+        "Y. Wen",
+        "J. Jennings",
+        "J. Wang"
+      ],
+      "title": "Learning in Nonzero-Sum Stochastic Games with Potentials",
+      "venue": "arXiv preprint (ICML 2021, per the arXiv comments)",
+      "year": 2021,
+      "doi": null,
+      "arxiv": "2103.09284v4",
+      "links": [
+        "https://arxiv.org/abs/2103.09284v4"
+      ],
+      "read": "full",
+      "note": "Read in the v4 PDF text, as far as the claim uses it: Definitions 1 and 2 (c-SPG, state transitivity), Theorem 1, and the statement of Proposition 4 in Appendix H.2 (Proof of Theorem 1), which [CCPW26] cites in its proof of Lemma 1; the proof of Proposition 4 was not checked. Proposition 4 states an equality of expected value differences under s ~ P, not one per state as Definition 2 of [CCPW26] asks; the claim does not decide whether Proposition 4 holds as its authors intend it.",
+      "full_names": [
+        "David Mguni",
+        "Yutong Wu",
+        "Yali Du",
+        "Yaodong Yang",
+        "Ziyi Wang",
+        "Minne Li",
+        "Ying Wen",
+        "Joel Jennings",
+        "Jun Wang"
+      ],
+      "uses": []
+    },
+    {
+      "authors": [
+        "F. Fardno",
+        "S. M. Zahedi"
+      ],
+      "title": "Beyond Theorems: A Counterexample to Potential Markov Game Criteria",
+      "venue": "arXiv preprint",
+      "year": 2024,
+      "doi": null,
+      "arxiv": "2405.08206v1",
+      "links": [
+        "https://arxiv.org/abs/2405.08206v1"
+      ],
+      "read": "full",
+      "note": "Read in the v1 PDF text: the abstract, the introduction and Claim 1 of Section 2.3, which restates Theorem 1 of Mguni et al. (2021). Gives a counterexample to that theorem, with continuous states and actions; cited as an earlier refutation in the same line of work, not of Lemma 1 of [CCPW26].",
+      "full_names": [
+        "Fatemeh Fardno",
+        "Seyed Majid Zahedi"
+      ],
+      "uses": []
+    },
+    {
+      "authors": [
+        "X. Guo",
+        "Y. Zhang"
+      ],
+      "title": "Towards An Analytical Framework for Dynamic Potential Games",
+      "venue": "arXiv preprint",
+      "year": 2024,
+      "doi": null,
+      "arxiv": "2310.02259v3",
+      "links": [
+        "https://arxiv.org/abs/2310.02259v3"
+      ],
+      "read": "full",
+      "note": "Read in the v3 PDF text (6 Sep 2024): the abstract, the introduction, Remark 2.1 ('few known examples of MPGs beyond the team Markov game') and Proposition 4.8 with Remark 4.5. Proposition 4.8: under a full row rank condition on the control coefficients, a continuous-time linear-quadratic game is a Markov potential game iff all players have identical cost coefficients; the closest analogue of the necessity direction, in another model.",
+      "full_names": [
+        "Xin Guo",
+        "Yufei Zhang"
+      ],
       "uses": []
     }
   ]

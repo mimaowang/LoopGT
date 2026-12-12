@@ -1,6 +1,6 @@
 {
   "id": "markov_potential_characterisation",
-  "title": "Repeated potential games with recall: Markov potential games only with identical interests",
+  "title": "Repeated potential games with recall, δ>0: Markov potential iff identical up to constants",
   "domain": "algorithmic_collusion",
   "result_class": "property",
   "claim": "Among valid instances whose stage game is an exact potential game, G^inf_m(0) is a Markov potential game (Definition 2 of Cartea, Chang, Penalva and Waldon 2026) if and only if m = 0, or delta = 0, or the stage game has identical interests up to a constant for each player; so the Prisoners' dilemma of their Appendix B with delta in (0, 1) and m >= 1 is one only for g = -1/2, which refutes their Lemma 1 for every g > 0.",
@@ -8,11 +8,11 @@
   "status": "candidate",
   "lean_theorem": "LoopGT.AlgorithmicCollusion.MarkovPotentialCharacterisation.markovPotentialCharacterisation",
   "certificates": [],
-  "review_verdict": "REVISE",
-  "review_significance": "SUBSTANTIVE",
+  "review_verdict": null,
+  "review_significance": null,
   "human_signoff": null,
-  "research_run": "20261212T023241Z-researcher-claude-code-6b1b",
-  "review_run": "20261212T025746Z-reviewer-claude-code-141d",
+  "research_run": "20261212T031148Z-researcher-claude-code-05ff",
+  "review_run": null,
   "unverified_sources": [
     "D. Monderer and L. S. Shapley, Potential Games, Games and Economic Behavior 14(1) (1996) 124-143, https://doi.org/10.1006/game.1996.0044"
   ]
