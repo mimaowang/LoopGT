@@ -309,9 +309,10 @@ def session_id(report_format: str | None, events: pathlib.Path) -> str | None:
     """Returns the agent's own id of a run's session, from its events.
 
     Claude Code names it in every event, ``session_id``, from the first,
-    ``system``/``init``; Codex in ``thread.started``, ``thread_id``. A
-    backend can resume a session by this id (``backends``, ``resume``).
-    The events of a run that was killed hold it too, since it comes first.
+    ``system``/``init``; Codex in ``thread.started``, ``thread_id``;
+    Antigravity in its ``init`` event, ``conversation_id``. A backend can
+    resume a session by this id (``backends``, ``resume``). The events of a
+    run that was killed hold it too, since it comes first.
 
     Args:
         report_format: A key of ``READERS``, or None.
@@ -320,15 +321,17 @@ def session_id(report_format: str | None, events: pathlib.Path) -> str | None:
     Returns:
         The id, or None if the format names none or the events do not.
     """
+    # The field that names an event's kind, the kind, the field of the id.
     keys = {
-        'claude-stream-json': ('system', 'session_id'),
-        'codex-json': ('thread.started', 'thread_id'),
+        'claude-stream-json': ('type', 'system', 'session_id'),
+        'codex-json': ('type', 'thread.started', 'thread_id'),
+        'antigravity-stream-json': ('event', 'init', 'conversation_id'),
     }.get(report_format or '')
     if keys is None:
         return None
     for event in _lines(events):
-        if event.get('type') == keys[0]:
-            found = _text(event.get(keys[1]))
+        if event.get(keys[0]) == keys[1]:
+            found = _text(event.get(keys[2]))
             if found and re.fullmatch(r'[0-9A-Za-z-]+', found):
                 return found
     return None

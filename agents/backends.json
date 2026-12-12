@@ -107,6 +107,7 @@
         "skills", "hooks", "rules", "environment"
       ],
       "sign_in_environment": ["CODEX_HOME"],
+      "resume": ["resume", "{session}"],
       "rules": [
         {
           "when": "always",

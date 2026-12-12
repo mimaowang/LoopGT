@@ -630,8 +630,10 @@ condition and contributes settings, arguments or environment variables.
     exactly once, and never `{api_key}`. The id is read from the earlier
     run's report (`report` above). A pipeline that resumes an interrupted
     run adds them with the arguments after `--`; a row without them
-    resumes no session (below, "Resuming a run"). The `claude-code` row
-    has them; the `codex` and `antigravity` rows do not, so far.
+    resumes no session (below, "Resuming a run"). The `claude-code` and
+    `codex` rows have them, each checked with a real run (`codex` takes
+    them after `exec` and its options: `codex exec ... resume <id>
+    <prompt>`); the `antigravity` row does not, so far.
 *   **`when`** is one condition or a list that must all hold:
 
     | Condition | Holds when |

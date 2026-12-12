@@ -381,6 +381,13 @@ class SessionIdTest(unittest.TestCase):
                          '19f4b17e-6b1b')
         codex = self._events({'type': 'thread.started', 'thread_id': 't-7'})
         self.assertEqual(agent_reports.session_id('codex-json', codex), 't-7')
+        agy = self._events({
+            'event': 'init',
+            'conversation_id': '70edd30b-8821'
+        }, {'event': 'step_update'})
+        self.assertEqual(
+            agent_reports.session_id('antigravity-stream-json', agy),
+            '70edd30b-8821')
         self.assertIsNone(
             agent_reports.session_id('antigravity-stream-json', claude))
         self.assertIsNone(agent_reports.session_id(None, claude))
