@@ -1,0 +1,13 @@
+I read both texts in full, and neither contradicts anything the challenge `mixed_equilibria_unstable` says about it. The result is `READ: 1, 2`, `FINDING: NONE`, `RECHECK: CONSISTENT`.
+
+The review is in `domains/algorithmic_collusion/challenges/mixed_equilibria_unstable/recheck_review_agent.md`, the only file I wrote. I committed nothing.
+
+The two sources appear in only three places in the challenge: the Lean file's top comment, which quotes the original paper's Section 4.3, `sources.json` and `unverified.json`. No definition, test target or value depends on either one.
+
+- **Hofbauer and Hopkins (2005), pp. 133–152.** The bibliographic record matches what the article prints. Theorem 4.6, and Theorem 4.9 for the logit rule, prove that mixed equilibria of two-player potential games are unstable under smooth fictitious play for all small noise. That is what the original paper cites it for. One point of precision: it covers only the two-player case of "m = 0", not three or more players. The record's note does not claim more, so this is not a contradiction.
+- **Pemantle (1990), pp. 698–712.** The record matches the printed header. Theorem 1 proves that a stochastic process meeting its conditions almost surely does not converge to a linearly unstable point. Pemantle's definition (p. 699) is the one the challenge's Lean definition uses: an eigenvalue with strictly positive real part on the tangent space, complex eigenvalues included. The challenge's test targets for complex eigenvalues and for real part zero separate the same cases. Whether the original paper's fictitious-play process meets Theorem 1's conditions is that paper's claim; the challenge only quotes it.
+
+The review also lists three optional updates for whoever records the recheck:
+1. Mark both records as read in full and drop them from `unverified.json`.
+2. Note that Hofbauer–Hopkins covers only two players.
+3. Update the Lean comment that says the texts were not read; Brandière (1998) is still unread.
