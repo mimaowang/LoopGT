@@ -1,0 +1,20 @@
+{
+  "sbrd_convergence_repeated_potential": {
+    "number": 33,
+    "title": "Does (SBRD) converge in repeated potential games with recall?",
+    "listed": "2026-12-12",
+    "status": "open"
+  },
+  "mixed_equilibria_unstable": {
+    "number": 34,
+    "title": "Can mixed equilibria be learned in regular repeated potential games?",
+    "listed": "2026-12-12",
+    "status": "open"
+  },
+  "markov_potential_characterisation": {
+    "number": 35,
+    "title": "Which repeated potential games with recall are Markov potential games?",
+    "listed": "2026-12-12",
+    "status": "open"
+  }
+}
