@@ -1,0 +1,39 @@
+I've drafted the challenge `algorithmic_collusion@sbrd_convergence_repeated_potential` as a **conjecture**. Both Lean modules build, and nothing is committed. No baseline is needed, because the question asks yes or no for every instance at once rather than for a bound. The Lean lint finds nothing in either file. `status` (including the new `sources.json`), `selftest`, `freeze check` and the calibration's required kinds all pass.
+
+**Files written** (all new):
+- `domains/algorithmic_collusion/challenges/sbrd_convergence_repeated_potential.json`
+- `lean/LoopGT/Domains/AlgorithmicCollusion/Challenges/SbrdConvergenceRepeatedPotential.lean`
+- `domains/algorithmic_collusion/challenges/sbrd_convergence_repeated_potential/calibration.json`
+- `lean/LoopGT/Domains/AlgorithmicCollusion/Challenges/SbrdConvergenceRepeatedPotential/Calibration.lean`
+- `domains/algorithmic_collusion/challenges/sbrd_convergence_repeated_potential/sources.json`: one record, for the source paper [CCPW26]. I opened its DOI and checked the Crossref record. I read Sections 3.3 to 4.2, the proofs of Proposition 1 and Theorems 2 and 3 with footnote 23, and Appendix B.
+- `notes/algorithmic_collusion_sbrd_convergence_repeated_potential_modeler_decisions.md`: the decisions below, in more detail.
+
+**The statement.** `stmt` says two things:
+- some valid instance is a repeated exact potential game with recall `m ≥ 1`;
+- in every such instance, for every `τ > 0`, every forward solution of (SBRD) in `G` gets within any `ε` of some rest point from some time on.
+
+It is built from named parts (`instanceClass`, `perturbations`, `IsSbrdVelocity`, `IsSbrdSolution`, `ConvergesToRestPoints`) so the calibration can test each one:
+- **Weight:** a stationary distribution of `P_{B̃(τ; θ(t))}` at the current point. It is unique for `τ > 0` (`Stmt_stationaryUnique`).
+- **Solutions:** the curve lies in `G` for every `t ≥ 0`, with a right derivative at `0`. This loses none of the source's solutions, because `G` is forward invariant, and it keeps out arrays off the simplex.
+- **Convergence:** written out with `ε` and `T` rather than `Metric.infDist`, so it fails when there are no rest points and asks for no limit.
+
+**No certificate module.** A refutation would be a curve solving an ODE, plus a proof that it does not converge. That is not finite data a kernel `check` could evaluate, so a refutation has to be a proof of `¬ stmt`.
+
+**Calibration (12 targets).** There is a `witness` target, and each of the eight misreadings has at least one `distinguish` target:
+- 1: `stationaryWeight` (rates 9/64 and 1/64 in game O) and `timeShift`
+- 2: `restSetNoLimit`
+- 3: `accumulationNotConvergence`
+- 4: `boundaryStart`
+- 5: `nonvacuous`
+- 6: `positivePerturbation`
+- 7: `exactPotentialClass` and `notMarkovPotential`
+- 8: `recallRange`
+
+There is also one `known` target, `noRecallWeight`: the source's remark (Section 3.4) that with a single state (recall 0) the weight is identically 1. All instances use `δ = 0` to keep proofs small; none of the misreadings depends on `δ`. Three gaps:
+- **Misreading 2** has no concrete instance. It is stated as a general fact about the definitions: a curve that is a rest point at every time counts as converging, limit or not.
+- **`notMarkovPotential` is the hardest target.** I found the strategies that witness it in exact arithmetic and put them in its docstring. The cross-differences, `-1` and `1/2`, match `findings.md`.
+- **`noRecallWeight`** needed the standing assumptions added: without any action the chain has no stationary distribution, and the target would be false.
+
+**For a human to decide:**
+- whether choosing the weight as "some stationary distribution" (existential) and counting only forward solutions inside `G` are acceptable readings. Both agree with the source on `G` for `τ > 0`.
+- The source asserts the answer is yes, through Lemmas 1 and 2 and Proposition 1. `findings.md` records that Lemma 1 fails, so the question remains open for `m ≥ 1`.

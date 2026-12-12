@@ -1,0 +1,23 @@
+I reviewed the challenge `algorithmic_collusion@sbrd_convergence_repeated_potential` and approved it, with no required changes.
+
+The review is in `domains/algorithmic_collusion/challenges/sbrd_convergence_repeated_potential_review_agent.md`. My notes are in the run directory: `notes_question.md` and `decisions.md`. I did not change any file of the unit, and I sealed or recorded nothing.
+
+**Order of work.** I wrote down what a faithful statement of Q33 must say before opening the challenge. I then read the source paper [CCPW26] from the owner's full copy, then the challenge, its calibration and the sealed Setup definitions they use.
+
+**Statement.** `stmt` says what the question asks:
+- **Instances:** every valid instance whose stage game is an exact potential game (not weighted, ordinal or Markov potential), with recall `m ≥ 1` and every `τ > 0`.
+- **Solutions:** every solution of (SBRD) from time 0 onward that stays in the set of strategy profiles, starting points on its boundary included. The weight in (SBRD) is the stationary distribution of the smoothed best response to the current point, as in the paper's (12), (13) and (SBRD).
+- **Convergence:** the distance to the set of rest points goes to 0. It does not require a limit point, and it fails if there are no rest points.
+- **Form:** it is a conjecture with no baseline. The `Witness` part beside `Holds` is proved true, so a refutation needs only one instance, one `τ` and one solution that does not converge.
+
+**Calibration.** Each of the 8 misreadings in the task is ruled out by at least one `distinguish` target. I recomputed the key numbers by hand: 9/64 and 1/64 for the weighted rates, the curve `decay` as a solution, the cycle sum of −1 for the weighted game, and the logit values 3/4, 1/2 and 1/4. Every hypothesis of a universal target can hold, and no target assumes the answer.
+
+**Builds.** Both required `lake build` targets succeed, and so does `Calibration.Proof`, which has no `sorry`, `axiom` or `native_decide`. `python -m loopgt status` reports "ledger OK". The source record is correct, and its DOI resolves to the Elsevier page.
+
+**Two suggestions, not required:**
+1. **Frozen weight (misreading 1):** the target `timeShift` rules out a weight fixed at the starting point only in instances where the weight changes along a solution. Every instance in the calibration has `δ = 0`, where the weight is constant, so naming one where it varies would make this explicit.
+2. **Limit instead of set (misreading 2):** the target `restSetNoLimit` separates this misreading only in instances with at least two rest points, and none of the calibration's instances has two.
+
+Both kinds of instance exist by standard facts, but the calibration names neither.
+
+The task said to record decisions in `notes/`, but the role allows output only in the review file and the run directory. I put `decisions.md` in the run directory.

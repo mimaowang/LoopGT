@@ -1,0 +1,76 @@
+{
+  "challenge": "algorithmic_collusion@sbrd_convergence_repeated_potential",
+  "targets": [
+    {
+      "theorem": "LoopGT.AlgorithmicCollusion.Challenges.SbrdConvergenceRepeatedPotential.Calibration.witness",
+      "statement": "LoopGT.AlgorithmicCollusion.Challenges.SbrdConvergenceRepeatedPotential.Calibration.Stmt_witness",
+      "kind": "witness"
+    },
+    {
+      "theorem": "LoopGT.AlgorithmicCollusion.Challenges.SbrdConvergenceRepeatedPotential.Calibration.stationaryWeight",
+      "statement": "LoopGT.AlgorithmicCollusion.Challenges.SbrdConvergenceRepeatedPotential.Calibration.Stmt_stationaryWeight",
+      "kind": "distinguish",
+      "note": "misreading 1: the weight in (SBRD) is not the stationary distribution of P_{B(tau; theta(t))} at the current point but Gamma = 1, the uniform 1/|S|, the stationary distribution of P_{theta(t)}, or an arbitrary function of t"
+    },
+    {
+      "theorem": "LoopGT.AlgorithmicCollusion.Challenges.SbrdConvergenceRepeatedPotential.Calibration.timeShift",
+      "statement": "LoopGT.AlgorithmicCollusion.Challenges.SbrdConvergenceRepeatedPotential.Calibration.Stmt_timeShift",
+      "kind": "distinguish",
+      "note": "misreading 1: the weight in (SBRD) is the stationary distribution at theta(0), kept fixed along the curve, which breaks the invariance of solutions under a forward time shift"
+    },
+    {
+      "theorem": "LoopGT.AlgorithmicCollusion.Challenges.SbrdConvergenceRepeatedPotential.Calibration.restSetNoLimit",
+      "statement": "LoopGT.AlgorithmicCollusion.Challenges.SbrdConvergenceRepeatedPotential.Calibration.Stmt_restSetNoLimit",
+      "kind": "distinguish",
+      "note": "misreading 2: converging to the set of rest points read as converging to a rest point, which needs a limit of theta(t)"
+    },
+    {
+      "theorem": "LoopGT.AlgorithmicCollusion.Challenges.SbrdConvergenceRepeatedPotential.Calibration.accumulationNotConvergence",
+      "statement": "LoopGT.AlgorithmicCollusion.Challenges.SbrdConvergenceRepeatedPotential.Calibration.Stmt_accumulationNotConvergence",
+      "kind": "distinguish",
+      "note": "misreading 3: convergence weakened to accumulation: liminf of the distance 0, a sequence of times along which theta tends to a rest point, or an omega-limit set that meets the rest points"
+    },
+    {
+      "theorem": "LoopGT.AlgorithmicCollusion.Challenges.SbrdConvergenceRepeatedPotential.Calibration.boundaryStart",
+      "statement": "LoopGT.AlgorithmicCollusion.Challenges.SbrdConvergenceRepeatedPotential.Calibration.Stmt_boundaryStart",
+      "kind": "distinguish",
+      "note": "misreading 4: the wrong solutions: curves that stay in G for every real t, curves that start in the interior of G, or curves from arrays outside G"
+    },
+    {
+      "theorem": "LoopGT.AlgorithmicCollusion.Challenges.SbrdConvergenceRepeatedPotential.Calibration.nonvacuous",
+      "statement": "LoopGT.AlgorithmicCollusion.Challenges.SbrdConvergenceRepeatedPotential.Calibration.Stmt_nonvacuous",
+      "kind": "distinguish",
+      "note": "misreading 5: a vacuous statement, through an empty set of rest points (infDist to the empty set is 0) or a notion of solution that no curve satisfies"
+    },
+    {
+      "theorem": "LoopGT.AlgorithmicCollusion.Challenges.SbrdConvergenceRepeatedPotential.Calibration.positivePerturbation",
+      "statement": "LoopGT.AlgorithmicCollusion.Challenges.SbrdConvergenceRepeatedPotential.Calibration.Stmt_positivePerturbation",
+      "kind": "distinguish",
+      "note": "misreading 6: the perturbation tau ranges over all reals or over tau >= 0, where the Setup's smoothed best response is not the logit (8)"
+    },
+    {
+      "theorem": "LoopGT.AlgorithmicCollusion.Challenges.SbrdConvergenceRepeatedPotential.Calibration.exactPotentialClass",
+      "statement": "LoopGT.AlgorithmicCollusion.Challenges.SbrdConvergenceRepeatedPotential.Calibration.Stmt_exactPotentialClass",
+      "kind": "distinguish",
+      "note": "misreading 7: the wrong class of stage games: identical payoffs only, or weighted or ordinal potential games instead of exact ones"
+    },
+    {
+      "theorem": "LoopGT.AlgorithmicCollusion.Challenges.SbrdConvergenceRepeatedPotential.Calibration.notMarkovPotential",
+      "statement": "LoopGT.AlgorithmicCollusion.Challenges.SbrdConvergenceRepeatedPotential.Calibration.Stmt_notMarkovPotential",
+      "kind": "distinguish",
+      "note": "misreading 7: Markov potential games (Definition 2, IsMarkovPotential) instead of repeated exact potential games (IsPotentialGame)"
+    },
+    {
+      "theorem": "LoopGT.AlgorithmicCollusion.Challenges.SbrdConvergenceRepeatedPotential.Calibration.recallRange",
+      "statement": "LoopGT.AlgorithmicCollusion.Challenges.SbrdConvergenceRepeatedPotential.Calibration.Stmt_recallRange",
+      "kind": "distinguish",
+      "note": "misreading 8: the recall is not m >= 1: m = 0 is admitted, which adds the dynamics without states, or the scope is cut to m = 1"
+    },
+    {
+      "theorem": "LoopGT.AlgorithmicCollusion.Challenges.SbrdConvergenceRepeatedPotential.Calibration.noRecallWeight",
+      "statement": "LoopGT.AlgorithmicCollusion.Challenges.SbrdConvergenceRepeatedPotential.Calibration.Stmt_noRecallWeight",
+      "kind": "known",
+      "source": "Á. Cartea, P. Chang, J. Penalva and H. Waldon, Algorithmic collusion and a folk theorem from learning with bounded rationality, Games and Economic Behavior 157 (2026) 1-21, Section 3.4 (if |S| = 1 then the weight is identically 1 and (SBRD) reduces to the standard smoothed best response dynamics), https://doi.org/10.1016/j.geb.2025.11.012"
+    }
+  ]
+}
