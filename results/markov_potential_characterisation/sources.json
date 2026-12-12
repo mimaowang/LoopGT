@@ -210,6 +210,23 @@
         "Yufei Zhang"
       ],
       "uses": []
+    },
+    {
+      "authors": [
+        "D. González-Sánchez",
+        "O. Hernández-Lerma"
+      ],
+      "title": "Discrete-Time Stochastic Control and Dynamic Potential Games: The Euler-Equation Approach",
+      "venue": "SpringerBriefs in Mathematics, Springer",
+      "year": 2013,
+      "doi": "10.1007/978-3-319-01059-5",
+      "arxiv": null,
+      "links": [
+        "https://link.springer.com/doi/10.1007/978-3-319-01059-5"
+      ],
+      "read": "none",
+      "note": "Cited by Zhang, Ren and Li (arXiv:2106.00198v5) as [34] among works that identify conditions for Markov potential games; Euler-equation and inverse-optimal-control characterisation of dynamic potential games with differentiable rewards and continuous states. Might contain a necessity result in that setting; not read.",
+      "uses": []
     }
   ]
 }

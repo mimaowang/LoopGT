@@ -1,0 +1,22 @@
+I've reviewed `markov_potential_characterisation`, round 2, and the verdict is **APPROVE** with grade **SUBSTANTIVE**. The review is in `results/markov_potential_characterisation/review.md`.
+
+**Soundness**
+- **Lean audit:** I ran the full audit of `algorithmic_collusion` myself. `markovPotentialCharacterisation` is `proved`, using only the standard axioms (`propext`, `Classical.choice`, `Quot.sound`). The proof files contain no `sorry`, `axiom` or `native_decide`, and `freeze check` passes.
+- **Faithful to the source:** I compared the Setup's Markov potential definition and the Prisoners' dilemma with the owner's copy of Cartea et al. (Definition 2, Lemma 1 and its proof, Appendix B). They match.
+- **Statement in plain words:** The review spells out what the Lean statement says. I found no place where the title, `claim.md` or `summary.md` claims more than the theorem proves.
+- **Round 1 changes:** all four required changes are done, and I checked each against the files. Between rounds the claim unit changed in two docstring lines only; the formal statement did not change.
+- **Refutation check:**
+  - I re-ran the Explorer's script; its output is byte-identical to the one it reported, with no counterexample.
+  - I also wrote my own exact check at the boundaries: up to 6 players, recall up to 5, `δ` within 10⁻⁹ of 0 and of 1, `g` within 10⁻⁹ of −1/2 and `g = 10⁶`, and a three-player game with a joint dummy term. Every result matched the claim's closed form, with no failures.
+- **Hypotheses:** each can hold, and each branch of the equivalence has a Prisoners' dilemma instance.
+- **Source records:** all eight are right. I read Leonardos et al., Zhang–Ren–Li and Chang's thesis myself, from PDFs I converted to text. Fetches by helper agents covered Mguni et al., Fardno–Zahedi and Guo–Zhang.
+
+**Significance**
+- The claim refutes Lemma 1 of a 2026 *Games and Economic Behavior* paper at that paper's own example, and says exactly where the lemma holds. It also gives a first answer, for this kind of game, to the open question Zhang–Ren–Li pose.
+- The closest result my search found is Valcarcel Macua, Zazo and Zazo (arXiv:1802.00899), Theorem 2. It gives an "if and only if" condition, but for smooth policies on continuous states and actions, which do not cover this setting. `claim.md` does not cite it. I made that a suggestion rather than a required change, because the claim does not follow from it.
+
+**Required changes:** none.
+
+**Unverified sources:** Monderer–Shapley (1996), and the González-Sánchez–Hernández-Lerma book (2013). I added a source record for the book in the review.
+
+I changed only `review.md` and `review_literature.md`. `review_refutation.md` was already modified before this run, and I did not touch it. My scratch files are in the run directory, and I committed nothing.

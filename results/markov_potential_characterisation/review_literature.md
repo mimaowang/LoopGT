@@ -1,118 +1,87 @@
-# Reviewer's literature search: markov_potential_characterisation
+# Literature search of the Reviewer (round after `response.md`)
 
-Written before reading `evidence.md`, `summary.md`, `sources.json`,
-`result.json`, the proof, or `domains/algorithmic_collusion/frontier.md`. Only
-`claim.md`, the claim unit (its JSON and `Claims/MarkovPotentialCharacterisation.lean`)
-and the sealed Setup were read before this search.
+I wrote this before reading anything in `results/markov_potential_characterisation/`
+except `claim.md`, the claim unit (its JSON file and `Claims/MarkovPotentialCharacterisation.lean`)
+and the sealed Setup. I did not read `domains/algorithmic_collusion/frontier.md`.
 
-## Question searched
+## The question, in my words
 
-When is a stochastic game whose state is the last `m` action profiles (a
-repeated game with bounded recall, deterministic sliding-window transitions)
-and whose stage game is an exact potential game a Markov potential game (MPG)
-in the policy-space sense of Leonardos et al. (Definition 2)? Is there a known
-necessary condition, a characterisation in terms of stage payoffs, or a known
-counterexample to "repeated potential game with bounded recall is an MPG"
-([CCPW26], Lemma 1)?
+The stage game of a repeated game has an exact potential. The state is the window of the last `m`
+action profiles, and strategies are stationary `m`-recall strategies. When is the unperturbed
+repeated game a Markov potential game (MPG) in the sense of [CCPW26], Definition 2? That is the
+same sense as Leonardos et al. and Zhang, Ren and Li: a state-wise potential whose unilateral
+differences equal the value differences, at every state. The claim says this holds iff `m = 0`, or
+`δ = 0`, or identical interests up to constants hold.
 
-Searches (web, December 2026): "necessary and sufficient conditions Markov
-potential game", "Markov potential game identical interest necessary
-condition action-dependent transitions", "repeated game bounded memory
-potential game Markov potential game counterexample", "Markov potential game
-repeated game memory strategies prisoner's dilemma", and the title of [CCPW26]
-with "erratum / corrigendum / comment". Texts read (through arXiv HTML, by
-fetch): the five below in part; the others only through search snippets.
+## Searches
+
+Web searches (all 2026-12-12) on: "Markov potential game" with necessary and sufficient
+conditions; MPG characterisation; stage potential game but not an MPG; repeated potential
+game with bounded recall and MPG; Cartea Chang Penalva Waldon Lemma 1 corrigendum; "Stochastic
+Potential Games"; MPG with memory/recall/last action profile and identical interests.
 
 ## What I found
 
-1.  **Leonardos, Overman, Panageas, Piliouras, arXiv:2106.01969**, "Global
-    Convergence of Multi-Agent Policy Gradient in Markov Potential Games".
-    Read in part (HTML v4). Definition 2 is the MPG definition the Setup uses
-    (state-wise `Φ_s` on policies, unilateral deviations). Proposition 3.2:
-    sufficient conditions C1 (agent-independent transitions) and C2 (dummy
-    terms whose discounted sum has policy gradient constant), and Remark 3,
-    item 2: C2 holds trivially when the dummy terms are constants (team Markov
-    games). Examples 1 and 2: games potential in every state that are not
-    (exact) MPGs; Example 1 has deterministic XOR transitions on two states.
-    Only sufficient conditions on stage payoffs; no necessity.
-2.  **Zhang, Ren, Li, arXiv:2106.00198**, "Gradient play in stochastic games:
-    stationary points, convergence, and sample complexity". Read in part
-    (HTML v5). Lemma 6: in an MPG every finite closed path of unilateral
-    deviations has zero total value change, "a direct generalization of
-    Theorem 2.8 in [Monderer–Shapley]". Lemma 7: per-state potential plus
-    action-independent transitions gives an MPG. Proposition 2 with Game 1: a
-    two-state stochastic Prisoners' dilemma whose state is a noisy indicator
-    of mutual cooperation in the last period, state-independent potential
-    rewards, not an MPG (closed 4-path with positive integral, at `ε = 0`).
-    This is the closest single counterexample: with `ε = 0` its state is a
-    coarsening of the 1-recall state, and it shows the phenomenon of the claim
-    for one PD. The sentence "identifying sufficient and necessary conditions
-    and broadening the applications of MPG are important furture directions"
-    is in the opening paragraph of Section 4 of v5 (not in Appendix A).
-3.  **Mguni et al., arXiv:2103.09284** (ICML 2021), "Learning in Nonzero-Sum
-    Stochastic Games with Potentials". Read in part (HTML of the supplement).
-    Proposition 4 (Appendix H.2) asserts a function `B` with
-    `E_{s~P}[v_i^π(s) - v_i^{π'}(s)] = E_{s~P}[B^π(s) - B^{π'}(s)]`, under the
-    paper's standing "state transitivity" assumption. This is the proposition
-    that [CCPW26]'s proof of Lemma 1 relies on, per `claim.md`. Its
-    conclusion is an equality in expectation over states, under an assumption
-    (state transitivity) that a sliding-window repeated PD does not obviously
-    satisfy; it is not the state-wise MPG property.
-4.  **Fardno, Zahedi, arXiv:2405.08206** (2024), "Beyond Theorems: A
-    Counterexample to Potential Markov Game Criteria". Read (HTML v1). A
-    counterexample to Theorem 1 of Mguni et al. (2021): a continuous-state game,
-    potential at each state with a dummy term, state-transitive, in which the
-    dual-MDP policy is not a Nash equilibrium. It shows that the Mguni et al.
-    route is unreliable in general, but says nothing about repeated games,
-    bounded recall, or a characterisation.
-5.  **Guo, Zhang, arXiv:2310.02259** (2023/24), "Towards An Analytical
-    Framework for Dynamic Potential Games". Read in part (HTML v3). Theorem 2.2:
-    a game is an MPG iff each value function splits as a common potential plus
-    a term depending only on the others' policies (a value-level
-    characterisation, continuous time). Abstract: under a rank condition on
-    control coefficients, a linear-quadratic game is an MPG iff all players
-    have identical cost functions. Remark 2.1: "few known examples of MPGs
-    beyond the team Markov game". This is the closest *analogue* of the claim's
-    necessity direction ("MPG only for identical interests"), but in a
-    different model (continuous-time LQ diffusions), not for finite repeated
-    games with recall. Its LQ theorem (Proposition 4.8) I read only through a
-    summary.
-6.  **Guo, Li, Maheshwari, Sastry, Wu, arXiv:2305.12553**, "Markov α-Potential
-    Games". Read in part (main text). Every finite Markov game is an
-    α-potential game; MPG is `α = 0`. No characterisation of `α = 0` in terms
-    of stage payoffs; it names state-independent transitions and identical
-    payoffs as the known special cases.
-7.  Others seen through snippets only: Macua, Zazo, Zazo, arXiv:1802.00899
-    (closed-loop MPGs with parametric policies; states conditions on rewards
-    it calls necessary and sufficient, in a continuous, state-dependent-
-    potential framework different from the Setup's); arXiv:2611.15482 (Markov
-    population potential games: "a Markov game is not necessarily a potential
-    game even if each stage is"); Ueda arXiv:2109.03447 and Duersch et al. (TFT
-    unbeatable iff the stage game is a potential game; unrelated notion).
-8.  [CCPW26] itself (GEB 157, 2026, doi:10.1016/j.geb.2025.11.012): paywalled,
-    not read. No erratum, corrigendum or comment found. P. Chang's DPhil
-    thesis (Oxford 2025, ORA) holds the same material; its text was not read.
+*   **[CCPW26]**: Á. Cartea, P. Chang, J. Penalva, H. Waldon, *Algorithmic collusion and a
+    folk theorem from learning with bounded rationality*, GEB 157 (2026) 1–21,
+    doi:10.1016/j.geb.2025.11.012 (IDEAS and OpenAlex listings seen; full text not opened in
+    this round). I found no corrigendum or erratum. The SSRN working paper 4293831 (2022) is an
+    earlier version. P. Chang's Oxford DPhil thesis (ORA, uuid c8a7e461-…) has the same
+    bounded-memory folk theorem. I did not open it in this round.
+*   **Mguni et al., arXiv:2103.09284 (ICML 2021)**, *Learning in nonzero-sum stochastic games with
+    potentials*: the source of the "stage potential implies MPG" route in its Proposition 4. It
+    supersedes D. Mguni, arXiv:2005.13527, *Stochastic Potential Games*, which was **withdrawn**
+    (abstract page: "superseded by arXiv:2103.09284"). That paper gives no
+    necessary-and-sufficient condition in its abstract.
+*   **Fardno and Zahedi, arXiv:2405.08206 (2024)**, *Beyond theorems: a counterexample to
+    potential Markov game criteria*: a counterexample to Theorem 1 of Mguni et al., which rests on
+    the stage-potential criterion.
+*   **Leonardos, Overman, Panageas, Piliouras, arXiv:2106.01969 (ICLR 2022)**: they define MPGs and
+    give sufficient conditions (Prop. 3.2: C1 action-independent transitions, C2 conditions on dummy
+    terms). They also give examples in which every state game is potential but the game is no MPG.
+    They have no necessity result for a given state structure.
+*   **Zhang, Ren, Li, arXiv:2106.00198**, *Gradient play in stochastic games*: Lemma 6, a
+    cycle/path-integral necessary condition; Proposition 2 and Game 1, a two-state stochastic
+    Prisoners' dilemma that is a stage potential game but no MPG. They name necessary and
+    sufficient conditions as an open direction.
+*   **Guo, Li, Maheshwari, Sastry, Wu, arXiv:2305.12553 (v7, 2025)**, *Markov α-potential games*:
+    "the difficulty of certifying games as MPGs ... except in special cases (e.g., state-independent
+    transitions or identical payoffs)". It has no necessity theorem.
+*   **Guo and Zhang, arXiv:2310.02259**: in continuous-time LQ games with full-row-rank control
+    coefficients, the game is an MPG iff the cost coefficients are identical. This is a necessity
+    result in another model.
+*   **Hosseinirad et al. / LQ potential games, arXiv:2305.13476**: in LQ dynamic games a potential
+    stage cost is neither necessary nor sufficient for the dynamic game to be potential. This is
+    another model.
+*   **Valcarcel Macua, Zazo, Zazo, arXiv:1802.00899 (presented at ICLR 2018)**, *Learning
+    parametric closed-loop policies for Markov potential games*. **This is the closest
+    necessary-and-sufficient result I found, and `claim.md` does not cite it.** Its Theorem 2 reads:
+    "game (8) is an MPG if and only if: i) the reward function of every agent can be expressed as
+    the sum of a term common to all agents plus another term" `Θ_k` that depends neither on agent
+    k's own state components nor on its own policy parameter, and ii) the expected gradient of
+    `Θ_k` with respect to agent k's state components vanishes (their (26)). Its setting differs:
+    continuous states and actions, `C^2` rewards, smooth parametric Markov policies `π(x, w_k)`,
+    and agent-specific state components. Bounded-recall repeated games, finite actions and mixed
+    strategies over a finite window state are not instances of it. Its message is the same in
+    spirit: a dummy term that a player can move through the state breaks the MPG property. Its
+    own introduction says, more strongly than its theorem, that the CL game is an MPG "if and only
+    if all agents' policies depend on disjoint subsets of components of the state vector". I read
+    this paper through a fetch of its HTML version (statements verbatim, proofs not checked).
+*   Memory-`n` repeated games as Markov games with the action window as state are standard
+    (e.g. IJCAI 2023, multi-memory learning). None of them treats the MPG property.
 
-## Baseline, by this search
+## Conclusion of the search
 
-*   Sufficiency of `m = 0` (one state, i.e. action-independent transitions):
-    Leonardos et al. Proposition 3.2 C1; Zhang–Ren–Li Lemma 7.
-*   Sufficiency of identical interests up to constants: Leonardos et al.
-    Remark 3 item 2 (team games and constant dummy terms).
-*   Sufficiency of `δ = 0`: immediate (the value is the expected stage payoff).
-*   Necessity: no characterisation in terms of stage payoffs for finite
-    stochastic games found. Known: single counterexamples (Zhang–Ren–Li Game 1,
-    a noisy-state stochastic PD; Leonardos et al. Examples 1, 2), the general
-    closed-path test (Zhang–Ren–Li Lemma 6), and an "MPG iff identical costs"
-    theorem in the LQ continuous-time setting (Guo–Zhang). The stated "open"
-    status in Zhang–Ren–Li Section 4 supports that the general question is
-    open.
-*   Lemma 1 of [CCPW26]: I found no published refutation. Its cited support,
-    Mguni et al. Proposition 4, is an in-expectation statement under state
-    transitivity; Fardno–Zahedi refute a theorem of the same paper.
+I found no source that characterises the MPGs among repeated potential games with the sliding
+window state, and no source that states the necessity direction for finite repeated games with
+recall. Sufficiency (one state, `δ = 0`, identical interests up to constants) is standard or in
+Leonardos et al. The nearest result in kind is Valcarcel Macua et al. (2018), Theorem 2: an iff
+for smooth parametric policies with continuous states, whose condition i)–ii) plays the role of
+"no dummy term that the state lets a player move". It does not cover this setting, and the claim
+should discuss it. Without it a referee could say the necessity direction is the finite analogue
+of a known differential characterisation.
 
-So the search finds nothing that gives the necessity direction of part 1 for
-the sliding-window state, nor the refutation of [CCPW26] Lemma 1 at the PD of
-its Appendix B. The closest results are Zhang–Ren–Li Game 1 (one PD instance in
-a related but different state structure) and Guo–Zhang's LQ "iff identical
-costs".
+My baseline, taken from my own search and not from `frontier.md`: [CCPW26], Lemma 1 asserts MPG
+for every repeated potential game with bounded recall. The known sufficient conditions are
+Leonardos et al. Prop. 3.2 / Remark 3 and Zhang–Ren–Li Lemma 7. The known necessity results are
+in other models: Valcarcel Macua et al. Theorem 2 and Guo–Zhang Prop. 4.8.

@@ -1,0 +1,22 @@
+I've committed round 2 of `markov_potential_characterisation` as `0f318cf` on `agent/algorithmic-collusion-research-1212-0232`, and the work tree is clean. Round 1 had ended with REVISE, graded SUBSTANTIVE, so this run continued that claim instead of starting a new one. As the task says, I started no Reviewer and wrote no review file; `auto-research` runs the review next.
+
+**The four required changes:**
+1. **Where Zhang, Ren and Li raise the open question:** I checked the v5 PDF myself. The sentence on "sufficient and necessary conditions" appears once, in Section 4, in the paragraph after Definition 3, not in Appendix A. `sources.json` and `claim.md` now give that place.
+2. **Mguni et al. (2021), arXiv:2103.09284v4:** this source now has a record. I read its definitions, Theorem 1 and the statement of Proposition 4 (Appendix H.2), but not the proof of Proposition 4, and the record says so. The claim notes that Proposition 4 states an equality of expected value differences, where Definition 2 of the source paper asks for one in every state. It does not judge whether Proposition 4 is true.
+3. **Title:** it is now "Repeated potential games with recall, δ>0: Markov potential iff identical up to constants", in `result.json` and as the heading of `summary.md`. It fits the 90-character limit only because "δ>0" is written without spaces.
+4. **Docstring of the Lean statement file:** it now describes δ = 0 as "the future has no weight". The statement itself did not change.
+
+**Suggestions also taken up:**
+- The claim now credits the project's earlier finding at one instance: the setup review and the sealed calibration theorem `notMarkovPotential`.
+- After reading both papers, I added records for Fardno–Zahedi (arXiv:2405.08206) and Guo–Zhang (arXiv:2310.02259). Guo–Zhang's Proposition 4.8 has the same "only identical costs" form for linear-quadratic games, a different model. I recorded it without a "contains result" role and with a note saying why it is cited.
+- `claim.md` has a new closing section on what the result leaves open for the source's convergence theorems.
+
+`response.md` answers each change.
+
+**Checks:**
+- The claim's Lean build succeeds.
+- The audit gives `proved`, using only the standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
+- `freeze check` passes, both locally and against `origin/main`.
+- `python -m loopgt status` reports one problem: `runs.json` has no entry for this run. Agents may not write that file; `auto-research` adds the entry when it records the round.
+
+**Status of the result:** trust level L1. Review level `draft`, since the claim unit is not sealed; the domain's Setup is at level `agent`. Monderer and Shapley (1996) is still the only unverified source.

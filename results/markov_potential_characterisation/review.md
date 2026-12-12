@@ -1,310 +1,418 @@
 # Review: markov_potential_characterisation
 
-Reviewer run `20261212T025746Z-reviewer-claude-code-141d`, round 1. The
-literature search was written first, in `review_literature.md`, before I read
-`evidence.md`, `summary.md`, `sources.json`, `result.json`, the proof or the
-domain's `frontier.md`.
+Reviewer run `20261212T032123Z-reviewer-claude-code-1e65`, round 2. I wrote my
+literature search first, in `review_literature.md`. Before that I had read only
+`claim.md`, the claim unit
+(`domains/algorithmic_collusion/claims/markov_potential_characterisation.json`,
+`Claims/MarkovPotentialCharacterisation.lean`) and the sealed Setup. I read
+`domains/algorithmic_collusion/frontier.md` only afterwards, and took no
+baseline from it.
 
 ## Summary of the judgement
 
-The theorem is proved in Lean against the sealed Setup with the standard axioms
-only. It says what the Setup's Definition 2 means, and I found no counterexample
-to it, in the Explorer's report or in my own checks. Four labelling and
-source-record defects need fixing before approval: a wrong place in a source
-record, a cited source with no record, a title that claims more than the
-theorem, and a docstring in the statement file that calls `δ = 0` "no
-discounting". On significance, it is the first characterisation in the
-literature for this state structure. It also refutes, at the source's own
-Prisoners' dilemma, a published lemma that the source's convergence theorems
-rest on. Graded `SUBSTANTIVE`.
+The theorem is proved in Lean against the sealed Setup, using the standard
+axioms only, and I re-ran the audit myself. The statement says what Definition
+2 of the source says. Every hypothesis is satisfiable, and each branch of the
+equivalence has an instance. I found no counterexample: not in the Explorer's
+report, whose scripts I re-ran, and not in my own exact computations at the
+boundaries. The four required changes of round 1 are done, and I checked each
+against the files. Every source record I could check against its text is
+right. Graded `SUBSTANTIVE`. The claim refutes, at the source's own Prisoners'
+dilemma, a lemma published in GEB 2026 on which that paper's convergence route
+rests. It also characterises exactly where the lemma holds, which no source I
+found does for any finite state structure with action-dependent transitions.
 
 ## Soundness
 
 ### Verification
 
-`python -m loopgt audit algorithmic_collusion` (full domain, run in this
-review): `LoopGT.AlgorithmicCollusion.MarkovPotentialCharacterisation.markovPotentialCharacterisation`
-is `proved`, axioms `propext`, `Classical.choice`, `Quot.sound`, no literature
-axiom. The audit's output is in my run directory (`audit.json`). There are no
-certificates, so `verify` has nothing to check. The proof files in
-`Claims/MarkovPotentialCharacterisation/` contain no `sorry`, `axiom` or
-`native_decide`. They import only the claim's statement, its own files and the
-domain's `Proofs`.
+I ran `python -m loopgt audit algorithmic_collusion` on the whole domain in
+this run. Its output is in my run directory as `audit.txt`, with exit 0.
+`LoopGT.AlgorithmicCollusion.MarkovPotentialCharacterisation.markovPotentialCharacterisation`
+is `proved`, with axioms `propext`, `Classical.choice` and `Quot.sound`, and no
+literature axiom. All 38 theorems of the domain are `proved`. The audit
+reports the unit as a draft, as expected before sealing. There are no
+certificates, so `verify` has nothing to check. `python -m loopgt freeze
+check` reports "frozen files OK".
+
+I grepped the proof files `Claims/MarkovPotentialCharacterisation/{Sufficiency,
+Necessity,Proof}.lean`. They contain no `sorry`, `axiom`, `native_decide`,
+`set_option`, `attribute` or `#` command. They import only the claim's
+statement file, each other and the domain's `Proofs`.
+
+Between rounds, the only change to the claim unit is two lines of the module
+docstring (`git diff 7c58195 0f318cf`). `Stmt_markovPotentialCharacterisation`
+and `IdenticalUpToConstants` are unchanged.
 
 ### Faithfulness
 
-The statement is about the sealed `algorithmic_collusion` Setup (review level
-`agent`) and its `family`. It uses `Holds` with the `Witness` of the same
-condition beside it. I compared the Setup's `IsMarkovPotential` with Definition
-2, (22), of [CCPW26] in the owner's copy (`notes/sources/alvaro2026.pdf`). It
-is the same condition: a state-dependent `Φ_s(θ)`, and equality of differences
-for every player, state, strategy profile and alternative stationary strategy
-`θ^{i'} ∈ Δ^{|S|}`. I compared `prisonersDilemma` with Appendix B, matrix
-`1, -g, 1+g, 0` with `g > 0`, and found it the same. The source never defines
-"repeated potential game". Its proof of Lemma 1 uses the exact form
-`u^i = u^i_s`, the same stage game in every state. The Setup reads it as an
-exact Monderer–Shapley potential (`IsPotentialGame`). Exact is the narrowest
-reading, so a refutation under it is a refutation under weighted or ordinal
-readings too.
+The statement is about the sealed `algorithmic_collusion` Setup and its
+`family`. It uses `Holds` with the `Witness` of the same condition,
+`IsPotentialGame`, as a conjunct. I compared the Setup's `IsMarkovPotential`
+with Definition 2, equation (22), in the owner's copy of [CCPW26]
+(`notes/sources/alvaro2026.pdf`, extracted to text). They agree: the potential
+is state-dependent, `Φ_s : θ → ℝ`, and the equality of differences holds "for
+all `0 < i ≤ I`, `s ∈ S`, and `θ^i, θ^{i'} ∈ Δ(A^i)^{|S|}`,
+`θ^{-i} ∈ Δ(A^i)^{(I-1)×|S|}`". `continuationValue 0` is the closed form
+(A.15). `prisonersDilemma` is Appendix B: payoff matrix `1, -g, 1+g, 0`, "with
+`g > 0`", and `δ ∈ [0, 1)`. The source's proof of Lemma 1 uses the same stage
+payoff in every state, "`u^i = u^i_s = u^i_{s'}`", and refers to "Proposition 4
+in Mguni et al. (2021)". "Repeated potential game" is read as an exact
+Monderer–Shapley potential, the narrowest reading, so a refutation under it
+also refutes under weaker readings.
 
 ### My reading of the Lean statement
 
-`Stmt_markovPotentialCharacterisation` is a conjunction of three parts:
+I read this from the Lean files alone, before comparing it with the text.
+`Stmt_markovPotentialCharacterisation` is the conjunction of three parts.
 
-1.  `Witness family IsPotentialGame`: there is an instance with `I ≥ 2`
-    players, at least one action, `0 ≤ δ < 1` and any `m`, whose stage game has
-    an exact potential `φ`. That is, `u^i(a[i→b]) - u^i(a) = φ(a[i→b]) - φ(a)`
-    for every `i`, `a`, `b`.
+1.  `Witness family (fun G => G.IsPotentialGame)`. Some instance has `I ≥ 2`
+    players, `n ≥ 1` actions (the same for every player), `0 ≤ δ < 1` and any
+    recall `m`. Its stage game has some `φ : Profile → ℝ` such that
+    `u^i(a[i ↦ b]) - u^i(a) = φ(a[i ↦ b]) - φ(a)` for every player `i`,
+    profile `a` and action `b`.
 2.  `Holds family IsPotentialGame (IsMarkovPotential ↔ (m = 0 ∨ δ = 0 ∨
-    IdenticalUpToConstants))`: for every such valid instance with an exact
-    potential, the next two statements are equivalent.
-    *   (a) Some `Φ : State → StrategyProfile → ℝ` satisfies the following.
-        For every player `i`, every array `θ` that is a strategy profile (a
-        probability vector for each player and state), every strategy `σ` of
-        `i` (a probability vector in each state) and every state `s`,
-        `Φ s θ - Φ s (θ with i's part replaced by σ)` equals the same
-        difference of `continuationValue 0 · i s`, the closed form
-        `(Id - δP_θ)^{-1} u^i(θ)`.
-    *   (b) The recall length is `0`, or `δ = 0`, or for all players `i, j`
-        and profiles `a, b`, `u^i(a) - u^j(a) = u^i(b) - u^j(b)`.
-3.  For all reals `g`, `δ` and naturals `m` with `0 < δ < 1` and `m ≥ 1`, the
-    two-player, two-action game `prisonersDilemma g δ m` satisfies (a) if and
-    only if `g = -1/2`.
+    IdenticalUpToConstants))`. Take every valid instance whose stage game has
+    such a `φ`. For it, the following two conditions are equivalent.
+    *   (a) There is a function `Φ : State → StrategyProfile → ℝ` with the
+        following property. Take every player `i`, every array `θ` that is a
+        strategy profile (a probability vector over actions for each player
+        and state), every array `σ` that is a strategy of `i` (a probability
+        vector in each state) and every state `s`. Then
+        `Φ s θ - Φ s (θ with i's part replaced by σ)` equals
+        `V^i_s(θ) - V^i_s(θ with i's part replaced by σ)`. Here
+        `V^i(θ) = (Id - δ P_θ)^{-1} u^i(θ)` is the unperturbed continuation
+        value on the sliding-window states `A^m`.
+    *   (b) `m = 0`, or `δ = 0`, or for all players `i, j` and profiles `a, b`,
+        `u^i(a) - u^j(a) = u^i(b) - u^j(b)`.
+3.  Take all reals `g` and `δ` and every natural number `m` with `0 < δ`,
+    `δ < 1` and `1 ≤ m`. Then the two-player, two-action game
+    `prisonersDilemma g δ m` satisfies (a) if and only if `g = -1/2`. There is
+    no validity hypothesis here, but `0 < δ < 1` makes the instance valid.
 
-There are no other hypotheses: any number of players `≥ 2`, any number of
-actions `≥ 1`, any `m`. Part 3 is for every real `g`, including `g ≤ 0`, which
-the source excludes. It is stated for all `g`, so it covers the source's
-`g > 0`. Part 3 states no validity hypothesis, but `0 < δ < 1` makes the
-instance valid.
+There are no other hypotheses: no bound on the number of players or actions,
+and no regularity assumption. Part 3 holds for every real `g`, so it covers the
+source's range `g > 0`.
 
-**Comparison with the text.** `claim.md` matches this reading: it lists all
-three parts and names `δ = 0` as "no weight on the future". The `title` in
-`result.json`, and the heading of `summary.md` that repeats it, claim more:
-"Markov potential games only with identical interests". That is false at
-`δ = 0`, where every repeated potential game with recall is a Markov potential
-game (part 2, `δ = 0` branch, e.g. `prisonersDilemma 1 0 1`). It is also
-stronger than "identical interests up to constants": `u^2 = u^1 + 5` is an MPG
-without identical interests. See required change 3. The docstring of the
-statement file calls `δ = 0` "no discounting of the future". Under the usual
-convention that wording means `δ → 1`; `δ = 0` puts no weight on the future.
-See required change 4.
+**Comparison with the text.** `claim.md`, the `claim` and `title` fields of
+`result.json`, and the heading and statement of `summary.md` all match this
+reading. The title, "Repeated potential games with recall, δ>0: Markov
+potential iff identical up to constants", is now exact. "With recall" means
+`m ≥ 1`. It names `δ > 0` and "up to constants", and its scope, potential stage
+games, is the subject of its first words. `claim.md` names `δ = 0` "no weight
+on the future". The docstring of the statement file now says "the future has no
+weight (`δ = 0`, so only the current stage counts)". I found no place where the
+text claims more than the theorem.
+
+### Required changes of round 1
+
+1.  Place of the open question of Zhang, Ren and Li. **Done.** I read the v5
+    PDF text myself. The sentence "Nevertheless, identifying sufficient and
+    necessary conditions and broadening the applications of MPG are important
+    furture directions." comes right after Definition 3, in the Section 4
+    paragraph that begins "As shown in the definition, the condition of a MPG
+    is admittedly rather strong". The `place` in `sources.json` and the
+    citation in `claim.md` both now say Section 4, the paragraph after
+    Definition 3.
+2.  Record for Mguni et al. (2021). **Done.** The record has the right title,
+    arXiv `2103.09284v4` and nine authors in the right order, and its arXiv
+    comments say "ICML 2021". Its note names Proposition 4. I had the text
+    checked: Proposition 4 is in Appendix H.2, under "Proof of Theorem 1". It
+    states `E_{s∼P(·|)}[v_i^π(s) − v_i^{π′}(s)] = E_{s∼P(·|)}[B^π(s) −
+    B^{π′}(s)]`, an equality in expectation, as the record and `claim.md` say.
+3.  Title. **Done**, as above.
+4.  Docstring of the statement file. **Done**, and nothing else in the unit
+    changed.
+
+The suggestions of round 1 were also taken up. `claim.md`, `evidence.md` and
+`summary.md` now credit the setup review and the sealed calibration theorem
+`notMarkovPotential`. Fardno–Zahedi and Guo–Zhang have records, and `claim.md`
+has a closing section on what the result leaves for Theorems 2–3.
 
 ### Refutation
 
-The Explorer's report (`review_refutation.md`) gives no counterexample, and I
-checked what it does give.
+The Explorer's report of this round (run `20261212T031728Z-explorer-claude-code-2a29`)
+found no counterexample. I checked what it gives.
 
-*   **Its instance** `prisonersDilemma 1 (1/2) 1` is valid and potential. The
-    Lean proof uses the same instance as its `Witness` (via `pdPotential`).
-    It is not identical up to constants: `u^0 - u^1` is `0` at `CC` and `-3` at
-    `CD`.
-*   **Its closed form** for the canonical PD cycle (both play `C`; player 0
-    switches to always `D`; player 1 switches to copying player 0's newest
-    action), `C^0 - C^1 = -(1+2g)δ/(1-δ)` at the all-`CC` state: I
-    re-implemented the Setup's closed form exactly (my run directory,
-    `scratch/cycle.py`, `fractions`). It matches exactly at 63 instances:
-    `g ∈ {-1/2, -1/2 + 10^{-6}, -3, 0, 1/1000, 1, 100}`,
-    `δ ∈ {1/1000, 1/2, 999/1000}` and `m ∈ {1, 2, 3}`. This includes the
-    boundary `g = -1/2`, where it is `0`, `g` just off `-1/2`, `δ` near both
-    ends of `(0, 1)`, and `g ≤ 0`, which the Explorer sampled only at `0` and
-    `-1`.
-*   **The general cycle of `evidence.md`.** `C^i - C^j = δ(d^i(a[j→b]) -
-    d^i(a))/(1-δ)`, where `d^i = u^i - φ` is player `i`'s dummy term. I
-    checked it exactly in 40 random potential games with `I ∈ {2, 3}`,
-    `n ∈ {2, 3}`, `m ∈ {1, 2}`, `δ ∈ {1/10, ..., 9/10}`. All agree.
-*   **Boundary cases the report reached:** `n = 1` (trivially identical up to
-    constants), `m = 0`, `δ = 0`, a "tiny" dummy term, and `I` up to 4. It did
-    not try `δ` close to `1` for the general necessity, `I ≥ 5` or `m ≥ 4`. The
-    Lean proof covers every case, so these gaps do not matter for soundness.
-    My `δ = 999/1000` PD checks cover the near-1 end.
+*   **I re-ran its script.** `python3 -I scripts/mpg_exact.py`, run from its
+    run directory, gives output byte-identical to its `mpg_exact.out`. That
+    output shows the following.
+    *   100 PD instances, with none against the claim.
+    *   198 necessity cycles and 600 sufficiency checks, with 0 failures.
+    *   For `n = 1`, the game is potential and identical up to constants.
+*   **Its instance `prisonersDilemma 1 (1/2) 1`.** It is valid, and its exact
+    potential is `φ = (0, 1, 1, 2)` on `CC, CD, DC, DD`. In general,
+    `φ = (0, g, g, 2g)` is a potential, which I checked in my script. It is
+    not identical up to constants: `u^0 - u^1` is `0` at `CC` and `-3` at
+    `CD`. The Lean proof uses the same instance for its `Witness`.
+*   **Its numbers agree with the closed form.** On the canonical PD cycle the
+    cross-difference is `-(1+2g)δ/(1-δ)`.
+    *   At `g = 1`, `δ = 1/2` this gives `∓3`, against its "3".
+    *   At `g = -499/1000`, `δ = 1/1000` it gives `(1/500)(1/999) = 1/499500`,
+        as the report says.
+*   **Its general cycle.** The cycle in which `i` switches between constants
+    and `j` copies `i`'s last action is the cycle of `evidence.md` and of the
+    Lean proof. I checked the cross-difference by hand.
+    *   The four paths from `(a, …, a)` are: `a` forever; `a[i→x']` forever;
+        `a` forever; and `a[i→x']` once, then `a[i→x', j→b]` forever.
+    *   The `d^i` part gives `δ(d^i(a[j→b]) - d^i(a))/(1-δ)`.
+    *   The `d^j` part gives `0`, because `d^j` ignores `a^j`.
+    *   The `φ` parts cancel between the two players.
+*   **Boundary cases it did not reach, and that I tried** (my run directory,
+    `scratch/check.py`, output `scratch/check.out`). This is exact rational
+    arithmetic: the values of pure stationary profiles are computed from the
+    path to its cycle, which equals the closed form on strategy profiles.
+    *   54 random potential games with non-constant dummy terms at
+        `(I, n, m) ∈ {(5,2,1), (6,2,1), (2,2,4), (4,2,3), (3,3,2), (2,5,1)}`.
+        This covers up to six players, recall up to four and five actions.
+        `δ` was `10^{-6}`, `1/2` or `1 - 10^{-6}`. In every game
+        `C^i - C^j` equals `δ(d^i(a[j→b]) - d^i(a))/(1-δ) ≠ 0`, with 0
+        failures.
+    *   A dummy term that depends on another player's action only jointly
+        with a third's: `I = 3`, `d^0 = a^1 a^2`, `φ = 0`, at `m ∈ {1, 2}`
+        and `δ ∈ {1/3, 10^{-9}}`. The cycle is nonzero and equals the formula.
+    *   The PD at `g ∈ {-1/2, -1/2 ± 10^{-9}, 10^6}`,
+        `δ ∈ {10^{-9}, 1/2, 1 - 10^{-9}}` and `m ∈ {1, 5}`.
+        *   At `g = -1/2` the dummy terms are constant.
+        *   Otherwise the cycle is exactly `-(1+2g)δ/(1-δ) ≠ 0`, for example
+            `-1/499999999500000000` at `g = -1/2 + 10^{-9}`, `δ = 10^{-9}`.
+*   The "if" side has explicit potentials (`V^0` in the identical case, and
+    the multilinear extension of `φ`, divided by `1-δ`, for `δ = 0` or
+    `m = 0`). The Explorer checked them on 600 games and the Lean proof proves
+    them, so I did not repeat that.
+
+None of this contradicts the claim.
 
 ### Hypotheses
 
-Every hypothesis can hold, and every branch of the equivalence is inhabited:
+Every hypothesis can hold, and every branch is inhabited.
 
-*   `prisonersDilemma 1 (1/2) 1`: potential, `m = 1`, `δ = 1/2`, not
-    identical. Not an MPG.
-*   `prisonersDilemma 1 (1/2) 0`: the `m = 0` branch.
-*   `prisonersDilemma 1 0 1`: the `δ = 0` branch.
-*   `prisonersDilemma (-1/2) (1/2) 1`: the identical branch.
+*   `prisonersDilemma 1 (1/2) 1` is valid and potential, with `m = 1`,
+    `δ = 1/2`, not identical up to constants, and not an MPG.
+*   `prisonersDilemma 1 (1/2) 0` is the `m = 0` branch.
+*   `prisonersDilemma 1 0 1` is the `δ = 0` branch.
+*   `prisonersDilemma (-1/2) (1/2) 1` is the identical branch with `m ≥ 1` and
+    `δ > 0`.
 
-Part 3's binders `0 < δ < 1`, `m ≥ 1` are satisfied by `δ = 1/2, m = 1`. The
-statement is not true for vacuous reasons.
+The binders of part 3 (`0 < δ < 1`, `m ≥ 1`) hold at `δ = 1/2`, `m = 1`. No
+part is true only because a hypothesis cannot hold.
 
 ### Honest labelling
 
-*   Trust level L1 is right: the whole statement is proved in Lean.
-*   The perturbation is excluded explicitly. The claim is about `G^∞_m(0)`
-    only, and `claim.md` says so.
-*   `claim.md` cites where the "if" direction is known: Leonardos et al.
-    Proposition 3.2 C1, C2 and Remark 3 item 2, and Zhang–Ren–Li Lemma 7. I
-    checked these in the texts (below).
-*   The cycle test is credited to Zhang–Ren–Li, Lemma 6. I checked the
-    attribution: they call it "a direct generalization of Theorem 2.8 in [68]".
-*   `evidence.md` credits the domain's `setup_review.md` for first finding
-    Lemma 1's failure at `g = 1, δ = 1/2, m = 1`. `claim.md` and `summary.md`
-    do not (see Suggestions).
-*   The title overclaims (required change 3).
+*   Trust level L1 is right: the whole statement is proved in Lean, with no
+    numerical component.
+*   The claim is about the unperturbed game `G^∞_m(0)`. `claim.md` and
+    `summary.md` say so, and say nothing about `τ > 0`.
+*   The known "if" direction is cited, and I checked each citation in the
+    texts.
+    *   Leonardos et al., Proposition 3.2: C1 is action-independent
+        transitions. C2 is a condition on dummy terms. Remark 3, item 2:
+        "Condition C2 is (trivially) satisfied when `u^i_s` does not depend on
+        the state s nor on the actions of other agents, i.e.,
+        `u^i_s(a_{-i}) ≡ c_i`".
+    *   Zhang–Ren–Li, Lemma 7: "A stochastic game is a MPG if condition (1) in
+        Proposition 2 is satisfied and that `P(s′|s, a) = P(s′|s)`".
+*   The cycle test is credited to Zhang–Ren–Li, Lemma 6. They write: "The
+    following theorem is a direct generalization of Theorem 2.8 in [68]".
+*   The earlier in-project finding at one instance is credited in `claim.md`,
+    `evidence.md` and `summary.md`, together with the sealed calibration
+    theorem.
+*   The claim states plainly that it does not decide whether Mguni et al.'s
+    Proposition 4 holds as intended. It also does not decide whether the
+    conclusions of the source's Theorems 2–3 hold, only that their route
+    through Lemma 1 and Proposition 1 is closed outside the team case up to
+    constants. That is accurate. Proposition 1 assumes "a Markov potential
+    game" in the sense of Definition 2, which these games are not.
 
 ### What the result does with its sources
 
-*   `contains_result` of [CCPW26] Lemma 1: the theorem does show that Lemma 1
-    holds exactly in the three cases. Part 3 refutes it at every `g > 0`,
-    `δ ∈ (0, 1)`, `m ≥ 1` of Appendix B. Right.
-*   Chang (2025), Chapter 4, Lemma 1: I read the text (ORA PDF):
-    "Lemma 1. A repeated potential game with bounded memory strategies is a
-    Markov potential game." The same statement is refuted likewise. Right.
-*   Zhang–Ren–Li `poses_question`, `answered: "part"`: the claim gives
-    necessary and sufficient conditions for one class, stage-potential games
-    whose state is the last `m` profiles. "part" is right. The `place` is wrong
-    (required change 1).
+*   **[CCPW26], `contains_result`, Lemma 1.** Lemma 1 reads "A repeated
+    potential game with bounded recall strategies is a Markov potential game."
+    Part 2 makes it false at every PD of Appendix B with `g > 0`, `δ > 0` and
+    `m ≥ 1`. Part 1 gives exactly where it holds among valid instances. The
+    `value` says this. Right.
+*   **Chang (2025), `contains_result`, Chapter 4, Lemma 1.** In the ORA PDF
+    text, in Chapter 4: "Lemma 1. A repeated potential game with bounded
+    memory strategies is a Markov potential game." Its Definition 2 is the
+    same as in the article. Right.
+*   **Leonardos et al., `contains_result`.** The "if" direction for `m = 0`
+    and for identical interests up to constants. This is right, as checked
+    above.
+*   **Zhang–Ren–Li, `contains_result`.** Proposition 2 and Game 1: two states,
+    with "`P(s_{t+1} = 1|(a_{1,t}, a_{2,t}) = (1, 1)) = 1 − ϵ`", "a noisy
+    indicator ... of whether both agents cooperated". The proof sets
+    `ϵ = 0`. Lemma 7 is as quoted. Right.
+*   **Zhang–Ren–Li, `poses_question`, `answered: "part"`.** They ask for
+    necessary and sufficient conditions for general stochastic games. The
+    claim answers this for one class, stage-potential games whose state is
+    the window of the last `m` profiles. "part" is right.
+*   No `improved_to` is claimed, and none is needed: the result is a
+    characterisation, not a bound.
 
 ## Required changes
 
-1.  [wording] Correct the place of the open question of Zhang, Ren and Li
-    in `sources.json` and in `claim.md`. The record's
-    `poses_question` use gives `"place": "Appendix A"`, and `claim.md` says
-    "Zhang, Ren and Li (Appendix A) write that ...". In arXiv:2106.00198v5 the
-    sentence "Nevertheless, identifying sufficient and necessary conditions and
-    broadening the applications of MPG are important furture directions" is in
-    Section 4, "Gradient play for Markov potential games", in the paragraph
-    after Definition 3. The paragraph only refers to Appendix A, and Appendix A
-    ("More about Markov potential games") does not contain the sentence. I
-    searched the v5 PDF text: it occurs exactly once.
-    Done when: the `place` of that use in `results/markov_potential_characterisation/sources.json`
-    and the citation in `claim.md` both name Section 4 (the paragraph after
-    Definition 3) of v5, and neither attributes the sentence to Appendix A.
-2.  [wording] Add a source record for Mguni et al. (2021), which
-    `claim.md` cites. `claim.md` cites "Proposition 4 of Mguni et al. (2021)"
-    as the basis of the proof of [CCPW26] Lemma 1. `sources.json` has no
-    record of it. The text is D. Mguni, Y. Wu, Y. Du, Y. Yang, Z. Wang, M. Li,
-    Y. Wen, J. Jennings, J. Wang, "Learning in Nonzero-Sum Stochastic Games
-    with Potentials", ICML 2021, arXiv:2103.09284. The proposition is in its
-    supplement, Appendix H.2 of the arXiv version. If the Researcher still has
-    not read it, the record says `"read": "none"` and the entry goes into
-    `unverified_sources`.
-    Done when: `sources.json` holds a record with that title, arXiv id
-    `2103.09284` and a `read` field that says how far it was read, with a use
-    or note that names Proposition 4.
-3.  [wording] Make the title claim no more than the theorem. The `title` in
-    `result.json` and the first heading of `summary.md` read "Repeated
-    potential games with recall: Markov potential games only with identical
-    interests". This leaves out the case `δ = 0`, where every repeated
-    potential game with recall is an MPG. It also says "identical interests"
-    where the theorem gives "identical interests up to constants". A game with
-    `u^2 = u^1 + c`, `c ≠ 0`, is an MPG without identical interests.
-    Done when: the title in `result.json` and the heading of `summary.md` both
-    state the discounting condition (`δ > 0`, or "with discounting" in the
-    sense that the future has positive weight) and say "up to constants" (or
-    an equivalent that admits a constant in each payoff).
-4.  [statement] Correct the docstring of the statement file, which calls
-    `δ = 0` "no discounting of the future". The module docstring of
-    `lean/LoopGT/Domains/AlgorithmicCollusion/Claims/MarkovPotentialCharacterisation.lean`
-    says "or there is no discounting of the future (`δ = 0`)". `δ = 0` is the
-    opposite: the future has no weight. The formal statement
-    `Stmt_markovPotentialCharacterisation` is right and need not change.
-    Done when: that docstring describes `δ = 0` as no weight on the future (or
-    words of the same meaning, as in `claim.md`), and the definition of
-    `Stmt_markovPotentialCharacterisation` is unchanged.
+none
 
 ## Source checks
 
 | Source | Text read | Check |
 |---|---|---|
-| Cartea, Chang, Penalva, Waldon, GEB 157 (2026) 1–21, doi:10.1016/j.geb.2025.11.012 | yes, owner's copy in `notes/sources/` (Definition 2, Lemma 1, proof of Lemma 1, Appendix B, header) | right. Authors, title, venue, volume, pages and year agree with the article's header. Lemma 1 is quoted correctly, and its proof does rest on "Proposition 4 in Mguni et al. (2021)". |
-| Chang, DPhil thesis, Oxford 2025, doi:10.5287/ora-2zzb1a9gw | yes, Chapter 4 (ORA open PDF); DOI resolves to the ORA record | right. Lemma 1 in Chapter 4 reads "bounded memory strategies". |
-| Leonardos, Overman, Panageas, Piliouras, arXiv:2106.01969v4 | yes, the parts used (v4 PDF text) | right. Proposition 3.2, C1/C2 and Remark 3 item 2 say what the record says. (The arXiv v4 page gives no venue. [CCPW26] cites it as ICLR 2022; "arXiv preprint" for the version read is acceptable.) |
-| Zhang, Ren, Li, arXiv:2106.00198v5 | yes, the parts used (v5 PDF text) | wrong `place` of the `poses_question` use: Section 4, not Appendix A (required change 1). The rest is right: Proposition 2 with Game 1 (two states, noisy indicator of mutual cooperation, `ε = 0` in the proof), Lemma 6, Lemma 7, and footnote 1 (their definition is "slightly stronger" than Leonardos et al.'s). |
-| Monderer, Shapley, GEB 14 (1996) 124–143, doi:10.1006/game.1996.0044 | no | the record honestly says `read: none` and is in `unverified_sources`. I did not read it either. |
-| (missing) Mguni et al., arXiv:2103.09284, ICML 2021 | in part, through a fetch of the supplement's HTML | cited in `claim.md` with no record (required change 2). |
+| Cartea, Chang, Penalva, Waldon, GEB 157 (2026) 1–21, doi:10.1016/j.geb.2025.11.012 | yes: owner's copy, `notes/sources/alvaro2026.pdf` (header, Definition 2, Lemma 1, Proposition 1, proof of Lemma 1, Appendix B) | right: authors, title, venue, pages and year match the article header. The uses and their places say what the text says. |
+| Chang, DPhil thesis, Oxford 2025, doi:10.5287/ora-2zzb1a9gw | yes: ORA record, and Chapter 4 of the open PDF, as text | right: the title page says "Algorithmic Collusion: Theory & Practice, Patrick Chang, ... Doctor of Philosophy, Trinity 2025". The DOI redirects to this ORA record. Lemma 1 of Chapter 4 is as quoted. |
+| Leonardos, Overman, Panageas, Piliouras, arXiv:2106.01969v4 | yes: v4 PDF text, the parts used (Proposition 3.2, C1/C2, Remark 3, Examples 1–2) | right: the arXiv page says v4 was revised 23 Sep 2025. The uses are right. |
+| Zhang, Ren, Li, arXiv:2106.00198v5 | yes: v5 PDF text, the parts used (Definition 3 and the paragraph after it, Proposition 2 with its proof, Lemmas 6–7, Section 5.1, footnote 1) | right: the round-1 `place` defect is fixed. Footnote 1 reads "our definition of MPG is slightly stronger than the definition in [36]", as the note says. |
+| Monderer, Shapley, GEB 14 (1996) 124–143, doi:10.1006/game.1996.0044 | no | the record says `read: none`, which is honest, and the source is in `unverified_sources`. It has no `uses`, and nothing rests on it. |
+| Mguni et al., arXiv:2103.09284v4 (ICML 2021) | in part: the supplement's HTML (Definitions 1–2, Theorem 1, statement of Proposition 4 in Appendix H.2), through a fetch | right: authors, title, version and comments are right. The note's account of Proposition 4, an expectation over `s ∼ P`, is right. |
+| Fardno, Zahedi, arXiv:2405.08206v1 | yes: HTML v1 in full, through a fetch | right: Fatemeh Fardno and Seyed Majid Zahedi, 13 May 2024. Section 2.3 has "Claim 1 ((Mguni et al., 2021, Theorem 1))". The counterexample has "continuous action and state spaces". |
+| Guo, Zhang, arXiv:2310.02259v3 | yes: HTML v3, the parts used, through a fetch | right: Xin Guo and Yufei Zhang, v3 dated 6 Sep 2024. Remark 2.1 says "there are few known examples of MPGs beyond the team Markov game". Proposition 4.8: if every `B_i(t)` has full row rank, "𝒢LQ is an MPG if and only if ... `Q_i=Q_j`, `R_i=R_j` and `G_i=G_j`". |
 
 ## Suggestions
 
-*   Credit the project's earlier finding in `claim.md` ("Baseline and what is
-    new") and in `summary.md`. The failure of Lemma 1 at
-    `prisonersDilemma 1 (1/2) 1` was found in `domains/algorithmic_collusion/setup_review.md`
-    and `findings.md`, and is already proved in Lean as the sealed calibration
-    theorem `Challenges.SbrdConvergenceRepeatedPotential.Calibration.notMarkovPotential`.
-    `evidence.md` mentions the setup review but not the Lean theorem. Saying
-    that the claim extends this one-instance refutation to every `g ≠ -1/2`,
-    `δ ∈ (0, 1)`, `m ≥ 1`, and to the characterisation, states the gain more
-    honestly.
-*   Cite two texts from my search. Fardno and Zahedi, arXiv:2405.08206 (2024),
-    give a counterexample to Theorem 1 of Mguni et al. (2021), the paper whose
-    Proposition 4 [CCPW26] uses. Guo and Zhang, arXiv:2310.02259, prove a
-    value-level "MPG iff the value splits as potential plus others' term"
-    (Theorem 2.2). They also state, for linear-quadratic games under a rank
-    condition, "MPG iff identical costs". That is the closest analogue of the
-    necessity direction in another model, and worth naming beside the claim.
-*   In `summary.md`, "Why it matters": "holds only in the team case" would be
-    exact as "only in the team case up to constants".
-*   A closing remark could say what the characterisation leaves for [CCPW26]'s
-    Theorems 2–3. With `m ≥ 1, δ > 0`, the only MPGs are team games up to
-    constants. So Proposition 1's route covers only those, and the question of
-    convergence in repeated potential games
-    (`sbrd_convergence_repeated_potential`) stays open by any other route.
+These are not required, and the verdict does not depend on them.
+
+*   **Cite and discuss Valcarcel Macua, Zazo and Zazo, arXiv:1802.00899
+    (presented at ICLR 2018).** Zhang–Ren–Li cite it as [35], among "efforts
+    attempting to identify conditions such that a SG is a MPG". It is the
+    closest necessary-and-sufficient result my search found, closer in kind
+    than Guo–Zhang. Its Theorem 2 says that "game (8) is an MPG if and only
+    if" each reward is a common term plus a term `Θ_k` that depends neither on
+    agent `k`'s own state components nor on its own policy parameter, and the
+    expected gradient of `Θ_k` with respect to agent `k`'s state components
+    vanishes. Its setting is not this one: continuous states and actions,
+    `C^2` rewards, smooth deterministic parametric Markov policies and
+    agent-specific state components. A finite repeated game with mixed
+    stationary strategies on the window state is not an instance. Its
+    message, a dummy term that the state lets a player move, is the mechanism
+    of the necessity cycle here. Naming it beside Guo–Zhang in "Baseline and
+    what is new" would let a referee see why this claim is not a corollary of
+    it. The book of González-Sánchez and Hernández-Lerma (2013), which
+    Zhang–Ren–Li cite as [34], is in the same differentiable line and worth a
+    sentence if it can be read.
+*   The sentence "No source found characterises the Markov potential games
+    with the state of the Setup" is true. It would be stronger as "for any
+    finite state structure with action-dependent transitions", which is what
+    my search supports too.
+*   A style nit for a later edit of the statement file, if one is ever made
+    for another reason: line 12 of its docstring is 121 columns, against the
+    100 of `docs/style.md`. Changing the unit now would void this approval,
+    so leave it.
 
 ## Unverified sources
 
 *   D. Monderer and L. S. Shapley, Potential Games, Games and Economic Behavior 14(1) (1996) 124-143, https://doi.org/10.1006/game.1996.0044
-    *   Cited for the definition of an exact potential and, through Zhang–Ren–Li, for the cycle theorem (Theorem 2.8). The claim's proof uses neither as an axiom: the Setup defines `IsPotentialGame` and the cycle argument is proved in Lean. Nothing in it could change the verdict or the grade; confidence high.
+    *   It is cited for the definition of an exact potential and, through
+        Zhang–Ren–Li, for the cycle theorem (Theorem 2.8). The claim uses
+        neither as an axiom: the Setup defines `IsPotentialGame`, and the
+        cycle argument is proved in Lean. Nothing in it could change the
+        verdict or the grade. Confidence: high.
+*   D. González-Sánchez and O. Hernández-Lerma, Discrete-Time Stochastic Control and Dynamic Potential Games: The Euler-Equation Approach, SpringerBriefs in Mathematics, Springer, 2013, https://doi.org/10.1007/978-3-319-01059-5
+    *   It characterises dynamic potential games through inverse optimal
+        control and the Euler equation, in discrete-time stochastic control
+        with differentiable rewards and continuous states. It could contain a
+        necessity result for dynamic potential games. That would bear on the
+        grade only if it covered finite action sets with mixed stationary
+        strategies on a window state, which its approach does not suggest.
+        Confidence that it does not lower the grade: high. I read only its
+        publisher listing, through a search.
 
 ## Source records
 
-none
+```json
+[
+  {"authors": ["D. González-Sánchez", "O. Hernández-Lerma"],
+   "title": "Discrete-Time Stochastic Control and Dynamic Potential Games: The Euler-Equation Approach",
+   "venue": "SpringerBriefs in Mathematics, Springer", "year": 2013,
+   "doi": "10.1007/978-3-319-01059-5", "arxiv": null,
+   "links": ["https://link.springer.com/doi/10.1007/978-3-319-01059-5"],
+   "read": "none",
+   "note": "Cited by Zhang, Ren and Li (arXiv:2106.00198v5) as [34] among works that identify conditions for Markov potential games; Euler-equation and inverse-optimal-control characterisation of dynamic potential games with differentiable rewards and continuous states. Might contain a necessity result in that setting; not read.",
+   "uses": []}
+]
+```
 
 ## Significance
 
-*   **Novelty.** By my search (`review_literature.md`), the strongest
-    baselines are as follows. For the "if" direction: Leonardos et al.
-    Proposition 3.2 and Remark 3, and Zhang–Ren–Li Lemma 7. For "potential
-    stage game does not give MPG": single counterexamples, chiefly Zhang–Ren–Li
-    Proposition 2 / Game 1, a two-state noisy stochastic PD, and Leonardos et
-    al. Examples 1–2. I found no necessary-and-sufficient condition on stage
-    payoffs for any class of finite stochastic games with action-dependent
-    transitions. Zhang–Ren–Li name this as an open direction. I found no
-    published refutation of [CCPW26] Lemma 1 (nor an erratum).
-*   **What goes beyond the closest result.** Zhang–Ren–Li Game 1 shows one PD,
-    in a different, coarser state structure, is not an MPG. This claim shows,
-    for the sliding-window state of any recall `m ≥ 1` and any `δ > 0`, that
-    *every* potential stage game with a non-constant dummy term fails. This
-    holds for every number of players and actions, and the converse holds as
-    well. It meets criterion 4 twice over. It is a certified refutation of a
-    published lemma, in a 2026 GEB article and a 2025 thesis, at the article's
-    own example. It is also a first answer, for this class, to a question the
-    literature leaves open.
-*   **Meaningful (5).** The instances are the source's own Prisoners' dilemma
-    for every `g > 0`, and every repeated potential game a modeller would use
-    (Cournot with linear demand, which the source names, has non-constant dummy
-    terms). The conclusion changes how the source's Proposition 1 and Theorems
-    2–3 can be read. That is not a corner.
-*   **Not a standard trick (6).** Sufficiency is standard, and `claim.md` says
-    so. Necessity uses the standard cycle test, but the cycle that works for
-    every instance is the content: one player conditions on another's last
-    action, so that player's dummy term enters the value. No source I found
-    gives it.
+*   **Novelty (criterion 4).** These are the strongest baselines from my own
+    search (`review_literature.md`):
+    *   The "if" direction is in Leonardos et al., Proposition 3.2 and
+        Remark 3, and in Zhang–Ren–Li, Lemma 7.
+    *   "A potential stage game does not give an MPG" is known only from
+        single counterexamples in other state structures: Zhang–Ren–Li,
+        Proposition 2 and Game 1, and Leonardos et al., Examples 1–2.
+    *   Necessary-and-sufficient conditions are known only in differentiable
+        models: Valcarcel Macua et al., Theorem 2, for smooth parametric
+        policies on continuous states, and Guo–Zhang, Proposition 4.8, for
+        continuous-time LQ games.
+    *   I found no erratum or published refutation of [CCPW26], Lemma 1.
 
-**Strongest reason for a lower grade that I considered.** The necessity proof
-is elementary (one 4-cycle of pure strategies), and the outcome, "MPG only for
-team games when transitions depend on actions", is folklore. Guo–Zhang remark
-that there are "few known examples of MPGs beyond the team Markov game" and
-prove "iff identical costs" for LQ games. The refutation of Lemma 1 at one
-instance was also already known inside this project. This would make it
-`INCREMENTAL` if a published theorem gave the necessity for this or a wider
-class of finite stochastic games. My search found none. Folklore and an
-analogue in a different model (continuous-time LQ) are not a result for finite
-repeated games with recall. The in-project finding is not literature, and it
-covers one instance, not the characterisation. A referee would not call it a
-re-norming of a known argument, because it overturns a published lemma and the
-proof route it supports. What would settle it the other way: a published
-necessity result for stochastic games with deterministic, action-dependent
-transitions, which my search of the MPG literature (Leonardos et al.,
-Zhang–Ren–Li, Mguni et al., Guo et al. α-potential, Guo–Zhang, Fardno–Zahedi)
-did not find.
+    The claim meets criterion 4 in two ways.
+    *   It is a certified construction that refutes a published statement:
+        [CCPW26], Lemma 1, and the same lemma in Chang's thesis, at every
+        instance of the source's own Appendix B example.
+    *   It is a first answer, for this class, to a question that Zhang–Ren–Li
+        pose and leave open. The question has a motivation independent of its
+        proof: [CCPW26] needs the MPG property for its Lyapunov route.
+*   **Meaningful (criterion 5).** The instances are the source's Prisoners'
+    dilemma for every `g > 0`, and every repeated potential game with recall
+    and positive discounting. This is not a corner. The result changes how
+    the source's Proposition 1 and Theorems 2–3 can be read for every
+    non-team repeated potential game.
+*   **Not a standard trick (criterion 6).** Sufficiency is standard, and
+    `claim.md` says so. Necessity uses the standard cycle test. The content
+    is the one cycle that works for every instance: `j` reacts to `i`'s last
+    action, so that `i` moves `i`'s own dummy term through the state. It
+    alters a conclusion at instances people care about.
 
-The verdict is `REVISE` because of required changes 1–4, all of them labelling
-or record fixes that an agent can make without touching the formal statement or
-its proof. Once they are made, I see no soundness obstacle to approval.
+**The closest result, and why the claim goes beyond it.** That result is
+Valcarcel Macua, Zazo and Zazo (arXiv:1802.00899), Theorem 2. It is an "MPG if
+and only if common term plus a dummy term that the agent cannot move through
+its state components" for `C^2` games with continuous states and actions and
+smooth deterministic parametric policies. It does not apply to finite games
+with mixed stationary strategies on a discrete window state. Its condition
+(ii), stated on expected gradients over agent-specific state components, has
+no direct counterpart when every player's policy reads every component of the
+window. The claim proves the finite analogue for this state structure, for
+every number of players, actions and recall length. It also proves the
+specific consequence that refutes [CCPW26], Lemma 1. Neither follows from
+Theorem 2.
+
+**The strongest reason for a lower grade that I considered.** The necessity
+proof is one elementary 4-cycle of pure strategies, and "MPGs beyond team
+games are rare when transitions depend on actions" is folklore. Guo–Zhang,
+Remark 2.1: "few known examples of MPGs beyond the team Markov game". Guo et
+al., arXiv:2305.12553: "the difficulty of certifying games as MPGs ... except
+in special cases (e.g., state-independent transitions or identical payoffs)".
+Two necessary-and-sufficient results exist in differentiable models. The
+one-instance refutation of Lemma 1 was also found earlier inside this project.
+On these grounds a referee could call the result `INCREMENTAL`.
+
+It fails for four reasons.
+*   Folklore is not a theorem. Neither differentiable characterisation covers
+    finite repeated games with recall.
+*   The in-project finding is not literature, and it covers one instance, not
+    the characterisation.
+*   The gain is not small. It overturns a lemma published in GEB 2026 that a
+    convergence route depends on, at the paper's own example, and it says
+    exactly where the lemma survives.
+*   Criterion 6 asks whether the argument restates a known one with different
+    constants. No source I found contains this cycle or this conclusion.
+
+What would settle it the other way is a published necessity result for
+stochastic games with finite actions and deterministic, action-dependent
+transitions that covers the window state. One place to look is the
+González-Sánchez–Hernández-Lerma book (2013), which I could not read. My search
+of the MPG literature did not find one.
+
+**The strongest reason to reject that I considered.** The claim might say less
+than "refutes Lemma 1" if the source meant Lemma 1 in the averaged sense of
+Mguni et al.'s Proposition 4, an expectation over states. That fails because
+the source states Lemma 1 for Definition 2, which quantifies "for all ...
+`s ∈ S`". The claim is about Definition 2 exactly as printed, and `claim.md`
+says explicitly that it does not decide the averaged statement. The other
+candidate is a counterexample at a boundary: one player-action, `δ` near 0 or
+1, large `g`, `g` near `-1/2`, three or more players with a joint dummy term,
+long recall. I tried all of these exactly, and none appeared. The Lean proof
+covers all of them in any case.
 
 SIGNIFICANCE: SUBSTANTIVE
-VERDICT: REVISE
+VERDICT: APPROVE
