@@ -14,6 +14,10 @@ The launcher passes on only the variables that a run needs (``allowed``):
   (``sign_in_environment``, ``backends``);
 * the ``LOOPGT_`` variables that a nested run reads: its settings without the
   key, and how it is nested;
+* ``LOOPGT_WORKERS``, how many processes or threads that compute the run may
+  have at a time, which a pipeline sets for its Solvers (``solve``); where it
+  is a whole number from 1, the usual variables of numerical libraries
+  (``THREAD_VARIABLES``, such as ``OMP_NUM_THREADS``) are set to it;
 * in a nested bot run, the variables of the bot's environment, which the
   launcher checked first (``github_app.inherited_problems``);
 * the variables that ``LOOPGT_PASS_ENV`` names, comma- or space-separated,
@@ -33,6 +37,13 @@ import re
 from loopgt.bot import github_app
 
 PASS_ENV = 'LOOPGT_PASS_ENV'
+WORKERS = 'LOOPGT_WORKERS'
+# What numerical libraries read for how many threads to start; each is set
+# to ``WORKERS``.
+THREAD_VARIABLES = ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS',
+                    'MKL_NUM_THREADS', 'VECLIB_MAXIMUM_THREADS',
+                    'NUMEXPR_NUM_THREADS', 'NUMBA_NUM_THREADS',
+                    'RAYON_NUM_THREADS')
 # Never passed to an agent: it lets a Claude Code session change frozen
 # files (agents/claude-code/hooks/guard_frozen.py, AGENTS.md rule 1).
 NEVER = frozenset({'LOOPGT_MAINTAINER'})
@@ -98,6 +109,7 @@ _NAMES = frozenset({
     'LOOPGT_ROLE',
     'LOOPGT_ROOT',
     PASS_ENV,
+    WORKERS,
 })
 # A nested run's settings, also per role; not its key (``backends``).
 _SETTING = re.compile(r'LOOPGT_(BACKEND|MODEL|EFFORT|BASE_URL|PROTOCOL|AUTH)'
@@ -154,7 +166,16 @@ def allowed(environ: Mapping[str, str],
     extras = tuple(name for name in extra_names(environ)
                    if name in environ and name not in env)
     env.update({name: environ[name] for name in extras})
+    workers = worker_count(env)
+    if workers:
+        env.update({name: str(workers) for name in THREAD_VARIABLES})
     return env, extras
+
+
+def worker_count(environ: Mapping[str, str]) -> int | None:
+    """``WORKERS`` if it is a whole number from 1, else None."""
+    given = environ.get(WORKERS, '').strip()
+    return int(given) if re.fullmatch(r'[0-9]+', given) and int(given) else None
 
 
 def not_kept_out(items: Sequence[str],

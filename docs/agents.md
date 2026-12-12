@@ -106,6 +106,7 @@ run needs (`loopgt/launcher/agent_env.py`):
 | the backend's sign-in, as its row names it in `sign_in_environment` | `claude-code`: `CLAUDE_CONFIG_DIR`; `codex`: `CODEX_HOME`; `antigravity`: `AGY_ADC_AUTH`, `GOOGLE_APPLICATION_CREDENTIALS` |
 | what a nested run reads | `LOOPGT_BACKEND`, `LOOPGT_MODEL`, `LOOPGT_EFFORT`, `LOOPGT_BASE_URL`, `LOOPGT_PROTOCOL`, `LOOPGT_AUTH`, each also in its `_<ROLE>` form; `LOOPGT_PERMISSION`, `LOOPGT_HEADLESS`, `LOOPGT_BOT`, `LOOPGT_BOT_DIR`, `LOOPGT_RUN_DIR`, `LOOPGT_ROLE`, `LOOPGT_ROOT`, `LOOPGT_PASS_ENV` |
 | a bot run started from a bot run | the bot's git and gh variables (below, "What a bot run changes"), which the launcher checks before it reuses them |
+| how much the run may compute at once | `LOOPGT_WORKERS`, which the scheduler of Solvers sets for each Solver (below, "The brief"); where it is a whole number from 1, the launcher sets `OMP_NUM_THREADS`, `OPENBLAS_NUM_THREADS`, `MKL_NUM_THREADS`, `VECLIB_MAXIMUM_THREADS`, `NUMEXPR_NUM_THREADS`, `NUMBA_NUM_THREADS` and `RAYON_NUM_THREADS` to it |
 
 The launcher then sets what the run itself needs: the variables of the
 backend's rules (the key variable when there is a key), the run's mode,
@@ -1050,8 +1051,33 @@ model of its own and judges no mathematics:
     `agent/` branch from the paper's tip, which shares only the built Lean
     packages: freeze protection guards one tree per run. The tree's path
     is named after its branch and the repository, so that a run that
-    resumes the attempt works at the same path (below, "Resuming a run"). Its run's files are copied
-    into `runs/` before the tree goes.
+    resumes the attempt works at the same path (below, "Resuming a run").
+    Its run's files are copied into `runs/` before the tree goes. When the
+    run ends, however it ends, every process whose working directory is in
+    its tree is ended (`loopgt/launcher/processes.py`), so that a search it
+    left in the background does not take the cores of the runs after it.
+    A run in the repository's own work tree is left alone, and so is one
+    that an agent started from inside its run: the run around it ends what
+    is left.
+*   **The Lean build of a fresh tree.** Every fresh work tree, a Solver's,
+    a check's, an audit's, starts from a copy-on-write clone of a build of
+    the repository's Lean modules that the pipeline made itself
+    (`loopgt/pipelines/lean_cache.py`), and `lake` rebuilds only the
+    modules that differ from it: its traces are digests of sources, not
+    times or paths. The build is made at the commit of `origin/main`, in a
+    work tree of its own where no agent runs, from the build before it,
+    and is kept in the repository's git directory,
+    `<git dir>/loopgt/lean-build/<key>/`, under a digest of what goes into
+    it, `lean/`, `lakefile.toml`, `lake-manifest.json` and
+    `lean-toolchain`, so that a commit that changes none of them needs no
+    build; the newest is kept, and the one before it until the next build.
+    It is never the build in the repository's own work tree, where agents
+    run. It is made only where that work tree has the commit's
+    `lakefile.toml`, `lake-manifest.json` and `lean-toolchain` and the
+    shared packages are at the commits that the manifest names, and by one
+    process at a time; a build that failed is tried again after an hour.
+    It saves time and decides nothing: without it, a tree builds from
+    nothing, and every check builds the modules of its own tree.
 *   **The brief.** A Solver's task names the best value of each direction so
     far, and the method, the obstacle and what was searched without
     success of each earlier attempt in its own, from the four lines that
@@ -1061,7 +1087,12 @@ model of its own and judges no mathematics:
     results"), the brief names its proof, `results/<id>/proof.md`, and
     asks the Solver to follow its lemmas: a solution at that value, or at
     a better one, is what proves the informal result in Lean. The planner
-    of a round reads the same line, for every direction.
+    of a round reads the same line, for every direction. Last, it says how
+    many processes or threads that compute the Solver may have at a time:
+    the machine's cores shared among `--solvers`, unless
+    `LOOPGT_WORKERS` sets it; the run gets the same number in that
+    variable and in those of numerical libraries (above, "The agent's
+    environment").
 *   **Planning.** A round in which a direction gets two Solvers or more, or
     whose challenge has attempts on record, starts with one run of a
     planner: a Researcher that follows `agents/prompts/solve_planning.md`

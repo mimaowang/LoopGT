@@ -57,6 +57,7 @@ from loopgt.launcher import run_record
 from loopgt.launcher import usage_limits
 from loopgt.pipelines import delivery
 from loopgt.pipelines import interruption
+from loopgt.pipelines import lean_cache
 from loopgt.pipelines import pipeline
 from loopgt.records import run_files
 
@@ -106,17 +107,6 @@ def remove_tree(repository: delivery.Repository, tree: pathlib.Path) -> None:
         pass
 
 
-def _link_packages(root: pathlib.Path, tree: pathlib.Path) -> None:
-    """Shares the Lean packages of the repository with a work tree, as
-    ``seal_solutions.fresh_tree`` does."""
-    packages = root / '.lake' / 'packages'
-    if packages.is_dir():
-        (tree / '.lake').mkdir(parents=True, exist_ok=True)
-        link = tree / '.lake' / 'packages'
-        if not link.exists():
-            link.symlink_to(packages, target_is_directory=True)
-
-
 def new_tree(root: pathlib.Path, repository: delivery.Repository, base: str,
              branch: str) -> pathlib.Path:
     """Checks a new branch out from base at the path of its attempt
@@ -126,7 +116,7 @@ def new_tree(root: pathlib.Path, repository: delivery.Repository, base: str,
     remove_tree(repository, tree)
     tree.parent.mkdir(parents=True)
     repository.git('worktree', 'add', '-b', branch, str(tree), base)
-    _link_packages(root, tree)
+    lean_cache.prepare(root, repository, tree)
     return tree
 
 
@@ -239,7 +229,7 @@ def restore(root: pathlib.Path, repository: delivery.Repository, commit: str,
     here = repository.in_tree(tree)
     here.git('read-tree', '-u', '--reset', commit)
     here.git('reset', '-q')
-    _link_packages(root, tree)
+    lean_cache.prepare(root, repository, tree)
 
 
 def delete(repository: delivery.Repository, ref: str | None) -> None:
