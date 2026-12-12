@@ -1,0 +1,58 @@
+I rewrote `domains/algorithmic_collusion/frontier.md` and committed it alone as `4b09b0e`. No other file is changed. The file passes the pipeline's checker (`loopgt.records.frontier.problems` reports nothing) and `freeze check` passes. This domain has no `questions.json` yet, so I retired no question. I developed no claim and started no Reviewer. No result of this domain exists yet, so none has a review level; the Setup was reviewed by agents, not by a person. My working notes and the decisions I took without asking are in `notes/survey_algorithmic_collusion.md`, which is not committed.
+
+The most important finding is about the source itself. Its Lemma 1 cites Mguni et al. (2021), which I did not read. Its Lemma 2 cites Maheshwari et al., Lemma 3.1(a), from arXiv v4 (2023); that lemma is no longer in v8 (2025). Our Setup reviews found failures of both lemmas. Lemma 1 fails exactly, in rational arithmetic; Lemma 2 fails on floating-point evidence only. The source's Proposition 1 and Theorems 2 to 5 rest on these lemmas, so the first questions come from that gap.
+
+A smaller point is recorded only in my notes. The source's footnote 18 extends its folk theorem to mixed-minmax payoffs. It relies on Askenazi-Golan et al. v1 (2024), which said those equilibria "can be made strict". Their v2 (2026) says such strategies "cannot be strict subgame-perfect". This might belong in `findings.md`, but that file was outside what this run may commit.
+
+## How far the search went
+
+**The source itself.** I read Sections 3.4 to 6, the Appendix A proofs of Lemmas 1, 2 and 8 to 10, Propositions 1 and 2 and Theorems 2, 3 and 5, Appendix B and the references. From these I took:
+- the conjecture that mixed equilibria cannot be learned (Section 4.3);
+- footnote 19 on players with different recall lengths;
+- the open problem of a common recall bound (Section 6);
+- the basins of attraction in Appendix B;
+- the informal claim about time-average payoffs in Section 5.1;
+- footnotes 18 and 23.
+
+**Papers that cite the source, and follow-ups.**
+- Askenazi-Golan et al., arXiv:2411.12725, v1 and v2.
+- Chang's DPhil thesis (Oxford 2025), Chapter 4, which states the same Lemmas 1 and 2.
+- I found no list of citing papers.
+
+**Papers the source cites for its lemmas and open questions.** Most of these I read through fetching subagents, often only partly:
+- Maheshwari et al., v4 and v8.
+- Leonardos et al.: Proposition 3.2, Examples 1 to 3, Remark 3, Proposition B.1.
+- Zhang, Ren and Li, arXiv:2106.00198: Proposition 2, their Game 1, Lemmas 6 and 7.
+- Fardno and Zahedi, arXiv:2405.08206.
+- Baudin and Laraki, NeurIPS 2022: I read the model, Theorem 3.1 and the conclusion myself.
+- Hofbauer and Hopkins: I read the 2000 Edinburgh discussion paper myself, after decoding its shifted font (Theorems 3.3, 4.6, 5.1 and 5.2). I did not read the published 2005 version, so its theorem numbers may differ.
+
+Not read: Mguni et al., Hofbauer and Sandholm (2002), Pemantle (1990), Benaïm (1999), and the texts of Barlo et al. (2009 and 2016).
+
+## Axes considered
+
+- **Solution concept or allocation rule.**
+  - Markov potential structure: Lemma 1 and the characterisation question are listed.
+  - The perturbed game (Lemma 2): listed.
+  - Win-stay, lose-shift as an equilibrium: left out, because checking one-shot deviations in four states settles it.
+  - Mixed-minmax payoffs: left out, by a standard argument. Against pure opponents a player can best respond in each state, so pure equilibria pay at least the pure minmax. What is left is the mixed-equilibria question.
+- **Quantity studied.** The long-run time-average payoff instead of the discounted payoff: listed (`nash_reversion_time_average`). The explicit constants of Corollary 1 and Proposition 2.2: left out, because they are calibration strengthenings, not open questions.
+- **Class of games.**
+  - Repeated potential games versus identical payoffs: covered inside the listed questions.
+  - Theorem 3 for games that are not potential games: listed.
+  - Mixed versus pure equilibria: listed.
+  - Different recall lengths: listed, with no statement yet.
+- **What players know.** Imperfect or private monitoring: left out, because it needs another Setup and no source poses a precise question.
+- **Time.** How the basin depends on patience $\delta$: listed. Convergence rates: left out, because no precise statement exists for this model.
+
+## Order of the questions
+
+1. `repeated_potential_markov_potential`: Theorems 2 to 5 rest on Lemma 1, and the Setup can state it, so a challenge can be made.
+2. `sbrd_convergence_repeated_potential`: the central open dynamics question, which would restore Theorem 2. No case with recall $m \ge 1$ is known.
+3. `perturbed_markov_potential`: Proposition 1 also rests on Lemma 2. It can be stated in the Setup, and the cited lemma has since been removed from that paper.
+4. `mixed_equilibria_unstable`: an explicit conjecture of the source. It is known only for $m = 0$ with two players.
+5. `pure_equilibrium_learnable_general_games`: a yes would extend the folk theorem from learning to games that are not potential games. Neighbouring results exist for other learning rules.
+6. `nash_reversion_time_average`: an informal claim of the source, stateable in the Setup, about how to read collusive payoffs.
+7. `markov_potential_characterisation`: no statement yet, and it refines question 1.
+8. `nash_reversion_basin_monotone`: supported only by plots, a narrow instance.
+9. `heterogeneous_recall_learning`: no statement yet, and it needs a new Setup.

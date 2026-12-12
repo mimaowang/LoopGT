@@ -1,0 +1,22 @@
+I wrote the review to `domains/algorithmic_collusion/frontier_review_agent.md`. It keeps 3 of the 9 questions and drops 6. The domain has no `questions.json` register, so all nine were new and any of them could be dropped. Nothing else in the work tree changed; my scripts and notes are in `runs/20261211T234858Z-reviewer-claude-code-5f9a/scratch/`. Nothing is committed.
+
+**Kept, most important first:**
+1. **`sbrd_convergence_repeated_potential`**: does (SBRD) converge in repeated potential games? The source's only proof of this rests on Lemmas 1 and 2, and both fail. For recall m = 0 it is already known for any number of players (Hofbauer–Sandholm 2002), which the next survey should cite.
+2. **`mixed_equilibria_unstable`**: the paper itself conjectures that mixed equilibria cannot be learned. The wording needs a quantifier for "near θ".
+3. **`markov_potential_characterisation`**: which repeated potential games are Markov potential games? In a sampled exact test, only games where players share a payoff up to a constant passed. That suggests the answer, but it is evidence, not a proof.
+
+**Dropped:**
+* **`repeated_potential_markov_potential`** (the source's Lemma 1): I recomputed the counterexample from the Setup reviews in exact arithmetic. In the state DD the cycle test gives −1 for one player and 1/2 for the other, so Lemma 1 is false. This should be a claim, not an open question.
+* **`perturbed_markov_potential`** (Lemma 2): until now there was only floating-point evidence. I found an exact counterexample: in the state CC the two players' cycle values are 14/3 and 14/3 + (ln 2)/3. This also explains why the lemma it copies (Maheshwari et al., v4 Lemma 3.1(a)) fails. This should also be a claim.
+* **`nash_reversion_time_average`**: a standard argument comparing the cost of leaving cooperation with the cost of returning to it answers no. For δ > 3g/(1+3g), the long-run share of time in mutual cooperation tends to 1, not 0, so the paper's claim that players spend most of the time punishing is false for patient players. High-precision numbers match the predicted rate closely. Plain double-precision floats get this wrong, because they round the tiny defection probability to zero.
+* **`pure_equilibrium_learnable_general_games`**: the stability part follows from the source's own Lemma 10, which uses no potential, plus a short Gershgorin step. I'm less sure of the probability-of-convergence part.
+* **`nash_reversion_basin_monotone`**: not precise. At τ = 0.01 my computation finds no rest point near Nash reversion for δ ≤ 0.515, and "near" is undefined where two exist.
+* **`heterogeneous_recall_learning`**: not precise. It names no class of games and no form of answer.
+
+**What I could not read:**
+* **The source paper.** ScienceDirect blocked the article and `notes/sources/` doesn't exist. I worked from Patrick Chang's open-access DPhil thesis instead, whose Chapter 4 is the same paper with different numbering.
+* **Passages only in the published version.** I could not check GEB footnotes 19 and 23 or Appendix B / Figure B.1. The review marks every claim that rests on them.
+* **Hofbauer–Hopkins.** The m = 0 instability result the frontier credits to their discussion paper is unverified: their abstract doesn't state it.
+* **Mguni et al.** Not read; my decision on Lemma 1 doesn't depend on it.
+
+Every numerical result in the review is labelled as evidence, not as a proved result.
