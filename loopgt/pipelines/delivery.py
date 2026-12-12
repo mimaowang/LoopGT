@@ -395,22 +395,26 @@ class Repository:
         return listed[0] if listed else None
 
 
-def branch_for_agents(repository: Repository, name: str) -> str:
+def branch_for_agents(repository: Repository,
+                      name: str,
+                      allowed: Sequence[str] = ()) -> str:
     """Returns the ``agent/`` branch for agents to commit on; creates none.
 
     Args:
         repository: The work tree.
         name: Branch to create when HEAD is on a home branch.
+        allowed: Uncommitted paths that an interrupted run left for the run
+            that resumes it (``resume.leftovers``), which do not count.
 
     Returns:
         The current branch if it is an ``agent/`` branch, else ``name``.
 
     Raises:
-        DeliveryError: If the work tree is not clean, or HEAD is on a
+        DeliveryError: If the work tree has other changes, or HEAD is on a
             branch that is neither a home branch (``main`` or a paper's)
             nor an ``agent/`` branch.
     """
-    if not repository.is_clean():
+    if not set(repository.changed_paths()) <= set(allowed):
         raise DeliveryError(
             'the work tree has uncommitted changes; commit or stash them, '
             'because the agents will commit')

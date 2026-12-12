@@ -176,6 +176,66 @@ class CalibrateTest(fake_repo.TestCase):
         self.assertEqual(fake_repo.git(self.root, 'branch', '--show-current'),
                          outcome.delivered.branch)
 
+    def test_an_interrupted_prover_is_resumed_on_its_branch(self):
+        table_file = self.root / 'agents' / 'backends.json'
+        table = json.loads(table_file.read_text())
+        table['backends']['fake']['report'] = 'claude-stream-json'
+        table['backends']['fake']['resume'] = ['--resume', '{session}']
+        table_file.write_text(json.dumps(table))
+        fake_repo.git(self.root, 'commit', '-q', '-am', 'Resume sessions.')
+        calls = []
+
+        def agent(argv, cwd, env, stdin):
+            del stdin  # Unused.
+            calls.append({
+                'argv': list(argv),
+                'task': (cwd / env['LOOPGT_RUN_DIR'] / 'prompt.md').read_text(),
+                'partial': (cwd / 'Partial.lean').is_file()
+            })
+            proved = cwd / fake_repo.PROVED_FILE
+            done = proved.read_text() if proved.is_file() else ''
+            if len(calls) == 1:
+                proved.write_text(done + _NONEMPTY + '\n')
+                fake_repo.git(cwd, 'commit', '-q', '-am', 'Prove nonempty.')
+                (cwd / 'Partial.lean').write_text('-- half a proof\n')
+                return 1
+            (cwd / 'Partial.lean').unlink()
+            proved.write_text(done + _CALIBRATION + '\n')
+            fake_repo.git(cwd, 'commit', '-q', '-am', 'Prove calibration.')
+            return 0
+
+        first = self._calibrate(fake_repo.reporting(agent), names=['toy'])
+        self.assertEqual((first.proved, first.total), (1, 2))
+        second = self._calibrate(fake_repo.reporting(agent), names=['toy'])
+        self.assertEqual((second.proved, second.total), (2, 2))
+        self.assertTrue(calls[1]['partial'])
+        argv = calls[1]['argv']
+        self.assertEqual(argv[argv.index('--resume') + 1],
+                         f'session-{first.run_ids[0][-4:]}')
+        self.assertIn(f'The run {first.run_ids[0]} of this task stopped',
+                      calls[1]['task'])
+        recorded = [
+            entry['run_id'] for entry in json.loads((
+                self.root / 'domains/toy/runs.json').read_text())['runs']
+        ]
+        self.assertEqual(recorded, [first.run_ids[0], second.run_ids[0]])
+
+    def test_a_prover_that_stops_with_changes_stops_the_loop(self):
+        fake_repo.write_domain(self.root, name='more')
+        fake_repo.git(self.root, 'add', '-A')
+        fake_repo.git(self.root, 'commit', '-q', '-m', 'Another domain.')
+        tasks = []
+
+        def agent(argv, cwd, env, stdin):
+            del argv, stdin  # Unused.
+            tasks.append(env['LOOPGT_RUN_DIR'])
+            (cwd / 'Partial.lean').write_text('-- half a proof\n')
+            return 1
+
+        outcome = self._calibrate(agent, names=['toy', 'more'])
+        self.assertEqual(len(tasks), 1)
+        self.assertEqual(len(outcome.run_ids), 1)
+
     def test_bot_proves_pushes_and_opens_the_pull_request(self):
         recorder = fake_repo.RecordingRunner()
         outcome = calibration.calibrate(

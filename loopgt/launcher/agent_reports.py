@@ -12,6 +12,9 @@ would (``runner``). After the run it reads the events again for the record:
 *   parts of the user's own configuration that the run turned out to load
     after all (``backends.USER_CONFIG``), where the agent says so.
 
+A pipeline that resumes an interrupted run reads the id of its session from
+the same events (``session_id``).
+
 Formats
 =======
 
@@ -300,6 +303,35 @@ def reader(
 ) -> ClaudeStreamJson | CodexJson | AntigravityStreamJson:
     """Returns a fresh reader for a format, a key of ``READERS``."""
     return READERS[report_format]()
+
+
+def session_id(report_format: str | None, events: pathlib.Path) -> str | None:
+    """Returns the agent's own id of a run's session, from its events.
+
+    Claude Code names it in every event, ``session_id``, from the first,
+    ``system``/``init``; Codex in ``thread.started``, ``thread_id``. A
+    backend can resume a session by this id (``backends``, ``resume``).
+    The events of a run that was killed hold it too, since it comes first.
+
+    Args:
+        report_format: A key of ``READERS``, or None.
+        events: The run's ``events.jsonl``.
+
+    Returns:
+        The id, or None if the format names none or the events do not.
+    """
+    keys = {
+        'claude-stream-json': ('system', 'session_id'),
+        'codex-json': ('thread.started', 'thread_id'),
+    }.get(report_format or '')
+    if keys is None:
+        return None
+    for event in _lines(events):
+        if event.get('type') == keys[0]:
+            found = _text(event.get(keys[1]))
+            if found and re.fullmatch(r'[0-9A-Za-z-]+', found):
+                return found
+    return None
 
 
 def read(report_format: str, events: pathlib.Path,

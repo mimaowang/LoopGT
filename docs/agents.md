@@ -625,6 +625,13 @@ condition and contributes settings, arguments or environment variables.
     `antigravity-stream-json` (`loopgt/launcher/agent_reports.py`). A new format needs a reader
     there; without one, the run records no model, version or tokens of its
     own.
+*   **`resume`**, optional, lists the arguments that make a headless run go
+    on in the session of an earlier run, with `{session}` for its id,
+    exactly once, and never `{api_key}`. The id is read from the earlier
+    run's report (`report` above). A pipeline that resumes an interrupted
+    run adds them with the arguments after `--`; a row without them
+    resumes no session (below, "Resuming a run"). The `claude-code` row
+    has them; the `codex` and `antigravity` rows do not, so far.
 *   **`when`** is one condition or a list that must all hold:
 
     | Condition | Holds when |
@@ -1039,8 +1046,10 @@ model of its own and judges no mathematics:
     conjecture gets no more, and neither does a bound whose sides meet.
 *   **Work trees.** Each Solver works in a work tree of its own, on an
     `agent/` branch from the paper's tip, which shares only the built Lean
-    packages: freeze protection guards one tree per run. Its run's files are
-    copied into `runs/` before the tree goes.
+    packages: freeze protection guards one tree per run. The tree's path
+    is named after its branch and the repository, so that a run that
+    resumes the attempt works at the same path (below, "Resuming a run"). Its run's files are copied
+    into `runs/` before the tree goes.
 *   **The brief.** A Solver's task names the best value of each direction so
     far, and the method, the obstacle and what was searched without
     success of each earlier attempt in its own, from the four lines that
@@ -2085,6 +2094,67 @@ deletes the round's branch if it created that branch in this round and
 the branch has no commit, so that HEAD is back where the round started,
 exits with code 0 and, with `--candidates`, starts the next candidate,
 which counts toward the limit.
+
+### Resuming a run
+
+A long run of a Solver or a Prover can stop before it ends: on its
+account's usage limit, when the agent exits with an error or the launcher
+stops it, or when the command that started it is stopped or killed. The
+next run then goes on from it instead of starting again
+(`loopgt/pipelines/resume.py`):
+
+*   **Its files.** A Solver's work tree goes when its run ends, so what it
+    holds beyond its branch, commits and uncommitted files, `notes/`
+    included, is kept as a commit on a ref outside the branches,
+    `refs/loopgt/wip/<run id>`, which is never pushed, delivered or seen by
+    the gate. Build output, `runs/` and files above 20 MB stay out. The
+    run that resumes the attempt gets its branch back at the same path,
+    with those files uncommitted, as the run left them. A Prover works in
+    the repository's own work tree and leaves its files there.
+*   **Its session.** Where the backend's row has `resume` (above, "The
+    adapter table"), the next run resumes the agent's own session, whose id
+    the earlier run's report gives, and so keeps the reasoning, not only
+    the files. Otherwise it has the files and the checkpoint.
+*   **A paragraph** at the head of its task says which run stopped and
+    how, that its files are in the work tree, where its checkpoint is, and
+    that it goes on from there; the task it was given follows, unchanged.
+    The Solver keeps the checkpoint `notes/checkpoint_solve.md`
+    (`agents/prompts/solver.md`).
+*   **Records.** Each run keeps its own record, and the record of runs that
+    a pipeline commits holds the runs that were resumed with the run that
+    resumed them.
+
+A run is resumed at most twice. A run that was voided is never resumed.
+
+**Solvers.** A Solver's run that ends without its four closing lines
+interrupted its attempt if it did not complete, or if it completed without
+a commit; with the lines, it finished its attempt, whatever it found.
+`runs/solve/<d>@<question>.json` keeps one entry per run, and an
+interrupted run's entry has the outcome `interrupted`, the snapshot, the
+session and the task; the run that resumes it has an entry of its own,
+with the same attempt number, which names the runs it resumes. While an
+attempt of the current base waits, the scheduler resumes it before
+anything else (the action `resume`), and its round counts once none of
+its attempts waits. An attempt that stops a third time is closed as not
+verified. A run that was to resume an attempt and did not start counts as
+a stop, and the attempt waits on; once it is closed that way, its snapshot
+stays. A usage limit ends the command; run it again once the limit has
+reset, and it resumes the attempts first. A command that is stopped or
+killed while Solvers run leaves their work trees, and the record lists the
+runs in flight; the next start of the scheduler settles them before it
+does anything else. An attempt that still waits when the base has moved
+is closed, and its snapshot kept. When an attempt ends, its snapshots are
+deleted.
+
+**Provers.** The Provers of `calibrate`, of `auto-challenge` and of the
+repair of a Setup run in the repository's work tree. An interrupted one
+leaves `runs/<run id>/resumable.json`: the unit, the branch, HEAD and the
+paths it changed. The next Prover of the same unit resumes it if the
+work tree is on that branch at that commit, or at the pipeline's own
+commit of its record of runs that followed, and holds no change but
+those paths. `calibrate` stops after a Prover that was interrupted and left
+changes, so that no Prover of another domain works on them, and starts
+again on its `agent/` branch with those changes in the tree.
 
 ## Bot identity
 

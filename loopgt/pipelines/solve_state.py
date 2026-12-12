@@ -2,10 +2,18 @@
 
 The scheduler (``solve``) keeps what happened on a challenge in
 ``runs/solve/<domain>@<question>.json`` (``state_path``), which is not
-committed: the attempts, the plans, the advice, the searches and the steps.
-This module reads and writes that file, deals the directions of a round,
-and compares the values of the attempts: which is the best of a side,
-whether one beats another, and whether two sides cross. It starts no run.
+committed: the attempts, the plans, the advice, the searches and the steps,
+and the Solvers of a round while they run (``running``). This module reads
+and writes that file, deals the directions of a round, and compares the
+values of the attempts: which is the best of a side, whether one beats
+another, and whether two sides cross. It starts no run.
+
+An attempt is one Solver's work in one direction, on one branch, under one
+number. Each run of it is an entry of ``attempts``: a run that stopped
+before it completed is an entry whose outcome is ``interrupted``, and the
+run that resumes it is a later entry under the same number (``solve``,
+"Interrupted attempts"). The last entry of a number says where the attempt
+stands.
 """
 
 from collections.abc import Mapping, Sequence
@@ -26,6 +34,9 @@ STATE_DIR = 'solve'
 # not complete.
 VERIFIED = 'verified'
 NOT_VERIFIED = 'not verified'
+# A run of the attempt stopped before it completed, and a later run resumes
+# it (module docstring).
+INTERRUPTED = 'interrupted'
 # The lines that end a Solver's run (agents/prompts/solver.md).
 CLOSING_KEYS = ('ATTEMPT', 'METHOD', 'OBSTACLE', 'SEARCHED')
 _CLOSING = re.compile(
@@ -123,6 +134,45 @@ def load(root: pathlib.Path, challenge: str, base: str) -> dict:
     if found.get('base') != base:
         found.update(base=base, rounds=0)
     return found
+
+
+def last_entries(attempts: Sequence[Mapping]) -> dict[int, Mapping]:
+    """The last entry of each attempt, by number (module docstring)."""
+    found: dict[int, Mapping] = {}
+    for attempt in attempts:
+        found[int(attempt.get('number') or 0)] = attempt
+    return found
+
+
+def pending(attempts: Sequence[Mapping], base: str) -> list[Mapping]:
+    """The attempts of a base whose last run stopped before it completed,
+    which a run resumes before anything else starts."""
+    return [
+        attempt for attempt in last_entries(attempts).values()
+        if attempt.get('outcome') == INTERRUPTED and attempt.get('base') == base
+    ]
+
+
+def interruptions(attempts: Sequence[Mapping], number: int) -> int:
+    """How many runs of an attempt stopped before they completed."""
+    return sum(1 for attempt in attempts
+               if int(attempt.get('number') or 0) == number and
+               attempt.get('outcome') == INTERRUPTED)
+
+
+def finished(attempts: Sequence[Mapping]) -> list[Mapping]:
+    """The entries of runs that completed, or did not start: what a brief
+    and a plan list as earlier attempts. A run that was resumed says what
+    it found in the entry of the run that resumed it."""
+    return [
+        attempt for attempt in attempts if attempt.get('outcome') != INTERRUPTED
+    ]
+
+
+def next_number(attempts: Sequence[Mapping]) -> int:
+    """The number of the next new attempt."""
+    return max((int(attempt.get('number') or 0) for attempt in attempts),
+               default=0) + 1
 
 
 def save(root: pathlib.Path, state: dict) -> None:
