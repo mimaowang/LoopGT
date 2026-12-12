@@ -68,8 +68,10 @@ unperturbed game `G^∞_m(0)`, the game of Definition 2; it says nothing about
     `setup_review.md` and `findings.md`, and is proved in Lean as the sealed
     calibration theorem
     `Challenges.SbrdConvergenceRepeatedPotential.Calibration.notMarkovPotential`.
-    The claim extends it to every `g ≠ -1/2`, `δ ∈ (0, 1)` and `m >= 1`, and to
-    every repeated potential game: the characterisation of part 1. The same lemma is Lemma 1 of P. Chang's DPhil thesis
+    That instance is also covered by the noiseless calculation of Zhang, Ren
+    and Li below. The claim extends it to every `g ≠ -1/2`, `δ ∈ (0, 1)` and
+    `m >= 1`, and to every repeated potential game: the characterisation of
+    part 1. The same lemma is Lemma 1 of P. Chang's DPhil thesis
     (Oxford 2025), Chapter 4, with "bounded memory" for "bounded recall".
     Proposition 1 of [CCPW26] (the perturbed potential is a strict Lyapunov
     function of (SBRD)) and through it Theorems 2 and 3 assume Lemma 1 for
@@ -83,23 +85,50 @@ unperturbed game `G^∞_m(0)`, the game of Definition 2; it says nothing about
     Markov potential game: C1, transitions that do not depend on the actions,
     which covers `m = 0` (one state); and C2, which by their Remark 3, item 2,
     holds when every dummy term is a constant, the case of identical interests
-    up to constants. R. Zhang, Z. Ren and N. Li, arXiv:2106.00198, Lemma 7,
-    give the case of action-independent transitions as well. The `δ = 0` case
+    up to constants. R. Zhang, Z. Ren and N. Li, arXiv:2106.00198, Lemma 7
+    (Appendix A, part B.2, p. 23), give the case of action-independent
+    transitions as well. The `δ = 0` case
     is the multilinear extension of the potential of the stage game. So the
     "if" direction of part 1 is known, or immediate. Part 1 adds that these are the *only* cases for the sliding-window
     state of the Setup: the necessity direction, for every number of players,
     actions and recall length.
-*   Necessary conditions and single counterexamples are known in other state
-    structures: Zhang, Ren and Li, Proposition 2 and Game 1, give a two-state
-    stochastic Prisoners' dilemma, with noisy transitions driven by whether the
-    last profile was mutual cooperation, whose stage game is a potential game
-    and which is no Markov potential game; Leonardos et al., Examples 1 and 2,
-    give others. Zhang, Ren and Li (v5, Section 4, the paragraph after
-    Definition 3) write that "identifying
-    sufficient and necessary conditions and broadening the applications of MPG
-    are important furture directions" [sic]. No source
-    found characterises the Markov potential games with the state of the Setup;
-    the domain lists the question as open
+*   **The closest finite-game baseline: Zhang, Ren and Li's Game 1.** Their
+    Game 1 (arXiv:2106.00198 v5, Section 5.1, Table 2) is a two-player
+    stochastic Prisoners' dilemma with two states that indicate, with error
+    rate `ε`, whether the last profile was mutual cooperation. In the proof
+    of their Proposition 2 (Appendix A, part B.1, pp. 22-23), which uses the
+    cycle test of their Lemma 6, they set `ε = 0` and start in the
+    cooperation state: the noiseless game, whose state is exactly the
+    indicator "the last profile was mutual cooperation". Its rewards are the
+    payoffs of the Prisoners' dilemma of [CCPW26], Appendix B, at `g = 1`
+    minus 2 for each player at every profile, a constant shift that cancels
+    in every deviation. Their three policies (defect always; cooperate after
+    mutual cooperation; cooperate always) use only that indicator. Read on
+    the last slot of the history, they are stationary `m`-recall strategies
+    for every `m >= 1`. Started from a history whose last profile is mutual
+    cooperation, they give the same four trajectories, so their cycle has sum
+    `3δ/(1-δ) > 0` for every `δ ∈ (0, 1)` and every `m >= 1`. So the
+    negative half of part 2 at `g = 1` is their calculation, lifted to full
+    recall. On the general gain table the same lifted cycle has sum
+    `(1+2g)δ/(1-δ)`, nonzero for every `g ≠ -1/2`, so it gives the whole
+    negative half of part 2. (Their text says that each of the four steps
+    gains. With the policies as printed, one step gains 0 and the first
+    gains `(2δ-1)/(1-δ)`. Only the sum matters for Lemma 6, and it is
+    positive. I checked the sums with exact rationals for `m = 1, 2, 4`.)
+    Leonardos et al., Examples 1 and 2, give other stochastic games that
+    are potential games in every state and not Markov potential games.
+    **The advance of the claim is the general classification of part 1:**
+    necessity for every exact potential stage game, every number of
+    players and actions and every recall length, including asymmetric
+    games and games with more than two players. That one cycle refutes one
+    payoff table is the standard test, and for the source's own table at
+    `g = 1` (up to the shift) the calculation was done. Part 2's statement that `g = -1/2` is
+    a Markov potential game follows from the "if" direction. Zhang, Ren and
+    Li (v5, Section 4, the paragraph after Definition 3) write that
+    "identifying sufficient and necessary conditions and broadening the
+    applications of MPG are important furture directions" [sic]. No source
+    found characterises the Markov potential games with the state of the
+    Setup; the domain lists the question as open
     (`domains/algorithmic_collusion/frontier.md`,
     `markov_potential_characterisation`: "An answer is a condition on the
     stage payoffs, δ and m, proved equivalent. No source proposes one.").
@@ -120,7 +149,11 @@ along which the two players' value changes differ. The argument (in
 `i`'s last action lets `i` move `j`'s future play, so `i`'s dummy term, which
 `j`'s action moves, enters `i`'s value but not the potential. The general
 cycle test (Zhang, Ren and Li, Lemma 6, which they call a generalisation of
-Theorem 2.8 of Monderer and Shapley) is the tool; the cycle that works for every instance is the content.
+Theorem 2.8 of Monderer and Shapley) is the tool, and for the Prisoners'
+dilemma the lifted cycle of their Game 1 already works (above). The content
+is a cycle that works for every potential stage game with a non-constant
+dummy term: it detects a change of one player's dummy term in any other
+player's action, with any fixed actions of the remaining players.
 
 ## What it leaves for the source's convergence theorems
 
