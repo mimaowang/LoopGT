@@ -1,0 +1,805 @@
+{
+  "schema": 1,
+  "domain": "algorithmic_collusion",
+  "branch": "paper/algorithmic-collusion-1211-2151",
+  "source": {
+    "name": "alvaro2026.pdf",
+    "sha256": "724374ede4ceaed26ed43882ed978561ca4d4334ffe982d4ec053a4fdc876e64",
+    "description": null
+  },
+  "options": {
+    "until": "research",
+    "candidates": 1,
+    "challenges": 4,
+    "allow_open_calibration": false,
+    "checkers": false,
+    "max_rounds": 2,
+    "bot": false,
+    "auto_solve": true,
+    "solvers": 2,
+    "solve_rounds": 1,
+    "survey": false,
+    "planning": true,
+    "advisor": false,
+    "orchestrator": false
+  },
+  "recorded": "2026-12-12T08:06:25+00:00",
+  "stages": [
+    {
+      "line": "setup algorithmic_collusion",
+      "merged": true,
+      "runs": [
+        "20261211T215146Z-modeler-claude-code-03f8",
+        "20261211T225325Z-setup_reviewer-claude-code-34e1"
+      ]
+    },
+    {
+      "line": "calibrate algorithmic_collusion",
+      "merged": true,
+      "runs": [
+        "20261211T230031Z-prover-claude-code-a2da"
+      ]
+    },
+    {
+      "line": "survey algorithmic_collusion",
+      "merged": true,
+      "runs": [
+        "20261211T233551Z-researcher-claude-code-8a0f",
+        "20261211T234858Z-reviewer-claude-code-5f9a"
+      ]
+    },
+    {
+      "line": "challenge algorithmic_collusion@sbrd_convergence_repeated_potential",
+      "merged": true,
+      "runs": [
+        "20261212T000044Z-setup_reviewer-claude-code-ff24",
+        "20261212T000439Z-modeler-claude-code-71b1",
+        "20261212T001317Z-prover-claude-code-1d0b",
+        "20261212T002415Z-setup_reviewer-claude-code-0a07"
+      ]
+    },
+    {
+      "line": "challenge algorithmic_collusion@mixed_equilibria_unstable",
+      "merged": true,
+      "runs": [
+        "20261212T003019Z-setup_reviewer-claude-code-a675",
+        "20261212T003434Z-modeler-claude-code-c701",
+        "20261212T014034Z-prover-claude-code-0555",
+        "20261212T020537Z-setup_reviewer-claude-code-4b33",
+        "20261212T021200Z-modeler-claude-code-cca9",
+        "20261212T021403Z-setup_reviewer-claude-code-6f94"
+      ]
+    },
+    {
+      "line": "research algorithmic_collusion:markov_potential_characterisation",
+      "merged": true,
+      "runs": [
+        "20261212T023241Z-researcher-claude-code-6b1b",
+        "20261212T025355Z-explorer-claude-code-9ea6",
+        "20261212T025746Z-reviewer-claude-code-141d",
+        "20261212T031148Z-researcher-claude-code-05ff",
+        "20261212T031728Z-explorer-claude-code-2a29",
+        "20261212T032123Z-reviewer-claude-code-1e65"
+      ]
+    },
+    {
+      "line": "solve algorithmic_collusion@mixed_equilibria_unstable",
+      "merged": false,
+      "runs": [
+        "20261212T022124Z-solver-claude-code-a735",
+        "20261212T022124Z-solver-claude-code-157e"
+      ]
+    },
+    {
+      "line": "solve algorithmic_collusion@sbrd_convergence_repeated_potential",
+      "merged": false,
+      "runs": [
+        "20261212T022615Z-solver-claude-code-fed2",
+        "20261212T022615Z-solver-claude-code-fc14"
+      ]
+    },
+    {
+      "line": "seal algorithmic_collusion:markov_potential_characterisation",
+      "merged": false,
+      "runs": [
+        "20261212T075921Z-reviewer-codex-e412"
+      ]
+    }
+  ],
+  "runs": [
+    {
+      "stage": "setup algorithmic_collusion",
+      "entry": {
+        "run_id": "20261211T215146Z-modeler-claude-code-03f8",
+        "role": "modeler",
+        "round": null,
+        "backend": "claude-code",
+        "backend_version": "2.1.346",
+        "model": "claude-opus-5-5",
+        "model_source": "recorded",
+        "effort": "high",
+        "user_config_not_kept_out": [],
+        "base_commit": "3d07a620f3f860fd3dfb2903b9b65103311975f2",
+        "started": "2026-12-11T21:51:46+00:00",
+        "finished": "2026-12-11T22:53:25+00:00",
+        "tokens": {
+          "input_tokens": 144,
+          "output_tokens": 91006,
+          "cache_read_input_tokens": 12565813,
+          "cache_creation_input_tokens": 231236
+        },
+        "outcome": "completed"
+      }
+    },
+    {
+      "stage": "setup algorithmic_collusion",
+      "entry": {
+        "run_id": "20261211T225325Z-setup_reviewer-claude-code-34e1",
+        "role": "setup_reviewer",
+        "round": null,
+        "backend": "claude-code",
+        "backend_version": "2.1.346",
+        "model": "claude-opus-5-5",
+        "model_source": "recorded",
+        "effort": "high",
+        "user_config_not_kept_out": [],
+        "base_commit": "3d07a620f3f860fd3dfb2903b9b65103311975f2",
+        "started": "2026-12-11T22:53:25+00:00",
+        "finished": "2026-12-11T22:59:42+00:00",
+        "tokens": {
+          "input_tokens": 50,
+          "output_tokens": 33647,
+          "cache_read_input_tokens": 2659888,
+          "cache_creation_input_tokens": 158659
+        },
+        "outcome": "completed"
+      }
+    },
+    {
+      "stage": "calibrate algorithmic_collusion",
+      "entry": {
+        "run_id": "20261211T230031Z-prover-claude-code-a2da",
+        "role": "prover",
+        "round": null,
+        "backend": "claude-code",
+        "backend_version": "2.1.346",
+        "model": "claude-opus-5-5",
+        "model_source": "recorded",
+        "effort": "high",
+        "user_config_not_kept_out": [],
+        "base_commit": "68cfa6e1c9e74f4c50dfa1ec9ecd2e28b3584ebb",
+        "started": "2026-12-11T23:00:31+00:00",
+        "finished": "2026-12-11T23:35:09+00:00",
+        "tokens": {
+          "input_tokens": 202,
+          "output_tokens": 162882,
+          "cache_read_input_tokens": 16546820,
+          "cache_creation_input_tokens": 271753
+        },
+        "outcome": "completed"
+      }
+    },
+    {
+      "stage": "survey algorithmic_collusion",
+      "entry": {
+        "run_id": "20261211T233551Z-researcher-claude-code-8a0f",
+        "role": "researcher",
+        "round": null,
+        "backend": "claude-code",
+        "backend_version": "2.1.346",
+        "model": "claude-opus-5-5",
+        "model_source": "recorded",
+        "effort": "high",
+        "user_config_not_kept_out": [],
+        "base_commit": "9c112d6fc9c7ecade74d96a6ee7a82590468d756",
+        "started": "2026-12-11T23:35:51+00:00",
+        "finished": "2026-12-11T23:48:57+00:00",
+        "tokens": {
+          "input_tokens": 1505314,
+          "output_tokens": 159312,
+          "cache_read_input_tokens": 6707176,
+          "cache_creation_input_tokens": 992914
+        },
+        "outcome": "completed"
+      }
+    },
+    {
+      "stage": "survey algorithmic_collusion",
+      "entry": {
+        "run_id": "20261211T234858Z-reviewer-claude-code-5f9a",
+        "role": "reviewer",
+        "round": null,
+        "backend": "claude-code",
+        "backend_version": "2.1.346",
+        "model": "claude-opus-5-5",
+        "model_source": "recorded",
+        "effort": "high",
+        "user_config_not_kept_out": [],
+        "base_commit": "9c112d6fc9c7ecade74d96a6ee7a82590468d756",
+        "started": "2026-12-11T23:48:58+00:00",
+        "finished": "2026-12-12T00:00:26+00:00",
+        "tokens": {
+          "input_tokens": 839341,
+          "output_tokens": 121699,
+          "cache_read_input_tokens": 4485428,
+          "cache_creation_input_tokens": 592767
+        },
+        "outcome": "completed"
+      }
+    },
+    {
+      "stage": "challenge algorithmic_collusion@sbrd_convergence_repeated_potential",
+      "entry": {
+        "run_id": "20261212T000044Z-setup_reviewer-claude-code-ff24",
+        "role": "setup_reviewer",
+        "round": null,
+        "backend": "claude-code",
+        "backend_version": "2.1.346",
+        "model": "claude-opus-5-5",
+        "model_source": "recorded",
+        "effort": "high",
+        "user_config_not_kept_out": [],
+        "base_commit": "815afeff115ad369c9a25f63d670fcbe204dd40b",
+        "started": "2026-12-12T00:00:44+00:00",
+        "finished": "2026-12-12T00:04:39+00:00",
+        "tokens": {
+          "input_tokens": 28,
+          "output_tokens": 21306,
+          "cache_read_input_tokens": 776680,
+          "cache_creation_input_tokens": 79832
+        },
+        "outcome": "completed"
+      }
+    },
+    {
+      "stage": "challenge algorithmic_collusion@sbrd_convergence_repeated_potential",
+      "entry": {
+        "run_id": "20261212T000439Z-modeler-claude-code-71b1",
+        "role": "modeler",
+        "round": null,
+        "backend": "claude-code",
+        "backend_version": "2.1.346",
+        "model": "claude-opus-5-5",
+        "model_source": "recorded",
+        "effort": "high",
+        "user_config_not_kept_out": [],
+        "base_commit": "815afeff115ad369c9a25f63d670fcbe204dd40b",
+        "started": "2026-12-12T00:04:39+00:00",
+        "finished": "2026-12-12T00:13:12+00:00",
+        "tokens": {
+          "input_tokens": 82,
+          "output_tokens": 44952,
+          "cache_read_input_tokens": 4470293,
+          "cache_creation_input_tokens": 134226
+        },
+        "outcome": "completed"
+      }
+    },
+    {
+      "stage": "challenge algorithmic_collusion@sbrd_convergence_repeated_potential",
+      "entry": {
+        "run_id": "20261212T001317Z-prover-claude-code-1d0b",
+        "role": "prover",
+        "round": null,
+        "backend": "claude-code",
+        "backend_version": "2.1.346",
+        "model": "claude-opus-5-5",
+        "model_source": "recorded",
+        "effort": "high",
+        "user_config_not_kept_out": [],
+        "base_commit": "815afeff115ad369c9a25f63d670fcbe204dd40b",
+        "started": "2026-12-12T00:13:17+00:00",
+        "finished": "2026-12-12T00:23:57+00:00",
+        "tokens": {
+          "input_tokens": 78,
+          "output_tokens": 49641,
+          "cache_read_input_tokens": 4008234,
+          "cache_creation_input_tokens": 135572
+        },
+        "outcome": "completed"
+      }
+    },
+    {
+      "stage": "challenge algorithmic_collusion@sbrd_convergence_repeated_potential",
+      "entry": {
+        "run_id": "20261212T002415Z-setup_reviewer-claude-code-0a07",
+        "role": "setup_reviewer",
+        "round": null,
+        "backend": "claude-code",
+        "backend_version": "2.1.346",
+        "model": "claude-opus-5-5",
+        "model_source": "recorded",
+        "effort": "high",
+        "user_config_not_kept_out": [],
+        "base_commit": "815afeff115ad369c9a25f63d670fcbe204dd40b",
+        "started": "2026-12-12T00:24:15+00:00",
+        "finished": "2026-12-12T00:29:24+00:00",
+        "tokens": {
+          "input_tokens": 58,
+          "output_tokens": 25748,
+          "cache_read_input_tokens": 2440150,
+          "cache_creation_input_tokens": 116969
+        },
+        "outcome": "completed"
+      }
+    },
+    {
+      "stage": "challenge algorithmic_collusion@mixed_equilibria_unstable",
+      "entry": {
+        "run_id": "20261212T003019Z-setup_reviewer-claude-code-a675",
+        "role": "setup_reviewer",
+        "round": null,
+        "backend": "claude-code",
+        "backend_version": "2.1.346",
+        "model": "claude-opus-5-5",
+        "model_source": "recorded",
+        "effort": "high",
+        "user_config_not_kept_out": [],
+        "base_commit": "1b1afd0c3365e665be14b92c486e92f272a1754b",
+        "started": "2026-12-12T00:30:19+00:00",
+        "finished": "2026-12-12T00:34:34+00:00",
+        "tokens": {
+          "input_tokens": 22,
+          "output_tokens": 24710,
+          "cache_read_input_tokens": 581738,
+          "cache_creation_input_tokens": 82310
+        },
+        "outcome": "completed"
+      }
+    },
+    {
+      "stage": "challenge algorithmic_collusion@mixed_equilibria_unstable",
+      "entry": {
+        "run_id": "20261212T003434Z-modeler-claude-code-c701",
+        "role": "modeler",
+        "round": null,
+        "backend": "claude-code",
+        "backend_version": "2.1.346",
+        "model": "claude-opus-5-5",
+        "model_source": "recorded",
+        "effort": "high",
+        "user_config_not_kept_out": [],
+        "base_commit": "1b1afd0c3365e665be14b92c486e92f272a1754b",
+        "started": "2026-12-12T00:34:34+00:00",
+        "finished": "2026-12-12T01:40:29+00:00",
+        "tokens": {
+          "input_tokens": 130,
+          "output_tokens": 97007,
+          "cache_read_input_tokens": 8627179,
+          "cache_creation_input_tokens": 245215
+        },
+        "outcome": "completed"
+      }
+    },
+    {
+      "stage": "challenge algorithmic_collusion@mixed_equilibria_unstable",
+      "entry": {
+        "run_id": "20261212T014034Z-prover-claude-code-0555",
+        "role": "prover",
+        "round": null,
+        "backend": "claude-code",
+        "backend_version": "2.1.346",
+        "model": "claude-opus-5-5",
+        "model_source": "recorded",
+        "effort": "high",
+        "user_config_not_kept_out": [],
+        "base_commit": "1b1afd0c3365e665be14b92c486e92f272a1754b",
+        "started": "2026-12-12T01:40:34+00:00",
+        "finished": "2026-12-12T02:05:16+00:00",
+        "tokens": {
+          "input_tokens": 138,
+          "output_tokens": 120974,
+          "cache_read_input_tokens": 11191768,
+          "cache_creation_input_tokens": 241741
+        },
+        "outcome": "completed"
+      }
+    },
+    {
+      "stage": "challenge algorithmic_collusion@mixed_equilibria_unstable",
+      "entry": {
+        "run_id": "20261212T020537Z-setup_reviewer-claude-code-4b33",
+        "role": "setup_reviewer",
+        "round": null,
+        "backend": "claude-code",
+        "backend_version": "2.1.346",
+        "model": "claude-opus-5-5",
+        "model_source": "recorded",
+        "effort": "high",
+        "user_config_not_kept_out": [],
+        "base_commit": "1b1afd0c3365e665be14b92c486e92f272a1754b",
+        "started": "2026-12-12T02:05:37+00:00",
+        "finished": "2026-12-12T02:12:00+00:00",
+        "tokens": {
+          "input_tokens": 44,
+          "output_tokens": 36467,
+          "cache_read_input_tokens": 1905077,
+          "cache_creation_input_tokens": 139050
+        },
+        "outcome": "completed"
+      }
+    },
+    {
+      "stage": "challenge algorithmic_collusion@mixed_equilibria_unstable",
+      "entry": {
+        "run_id": "20261212T021200Z-modeler-claude-code-cca9",
+        "role": "modeler",
+        "round": null,
+        "backend": "claude-code",
+        "backend_version": "2.1.346",
+        "model": "claude-opus-5-5",
+        "model_source": "recorded",
+        "effort": "high",
+        "user_config_not_kept_out": [],
+        "base_commit": "1b1afd0c3365e665be14b92c486e92f272a1754b",
+        "started": "2026-12-12T02:12:00+00:00",
+        "finished": "2026-12-12T02:13:42+00:00",
+        "tokens": {
+          "input_tokens": 22,
+          "output_tokens": 7037,
+          "cache_read_input_tokens": 536498,
+          "cache_creation_input_tokens": 49118
+        },
+        "outcome": "completed"
+      }
+    },
+    {
+      "stage": "challenge algorithmic_collusion@mixed_equilibria_unstable",
+      "entry": {
+        "run_id": "20261212T021403Z-setup_reviewer-claude-code-6f94",
+        "role": "setup_reviewer",
+        "round": null,
+        "backend": "claude-code",
+        "backend_version": "2.1.346",
+        "model": "claude-opus-5-5",
+        "model_source": "recorded",
+        "effort": "high",
+        "user_config_not_kept_out": [],
+        "base_commit": "1b1afd0c3365e665be14b92c486e92f272a1754b",
+        "started": "2026-12-12T02:14:03+00:00",
+        "finished": "2026-12-12T02:20:19+00:00",
+        "tokens": {
+          "input_tokens": 54,
+          "output_tokens": 33600,
+          "cache_read_input_tokens": 2520431,
+          "cache_creation_input_tokens": 136898
+        },
+        "outcome": "completed"
+      }
+    },
+    {
+      "stage": "solve algorithmic_collusion@mixed_equilibria_unstable",
+      "entry": {
+        "run_id": "20261212T022124Z-solver-claude-code-a735",
+        "role": "solver",
+        "round": null,
+        "backend": "claude-code",
+        "backend_version": "2.1.346",
+        "model": "claude-opus-5-5",
+        "model_source": "recorded",
+        "effort": "high",
+        "user_config_not_kept_out": [],
+        "base_commit": "22ec493f7f73279dd664575c4b7cd95cd1875d58",
+        "started": "2026-12-12T02:21:24+00:00",
+        "finished": "2026-12-12T02:23:13+00:00",
+        "tokens": {
+          "input_tokens": 12,
+          "output_tokens": 9545,
+          "cache_read_input_tokens": 199094,
+          "cache_creation_input_tokens": 56188
+        },
+        "outcome": "completed"
+      }
+    },
+    {
+      "stage": "solve algorithmic_collusion@mixed_equilibria_unstable",
+      "entry": {
+        "run_id": "20261212T022124Z-solver-claude-code-157e",
+        "role": "solver",
+        "round": null,
+        "backend": "claude-code",
+        "backend_version": "2.1.346",
+        "model": "claude-opus-5-5",
+        "model_source": "recorded",
+        "effort": "high",
+        "user_config_not_kept_out": [],
+        "base_commit": "22ec493f7f73279dd664575c4b7cd95cd1875d58",
+        "started": "2026-12-12T02:21:24+00:00",
+        "finished": "2026-12-12T02:26:13+00:00",
+        "tokens": {
+          "input_tokens": 36,
+          "output_tokens": 23993,
+          "cache_read_input_tokens": 1168904,
+          "cache_creation_input_tokens": 78346
+        },
+        "outcome": "completed"
+      }
+    },
+    {
+      "stage": "solve algorithmic_collusion@sbrd_convergence_repeated_potential",
+      "entry": {
+        "run_id": "20261212T022615Z-solver-claude-code-fed2",
+        "role": "solver",
+        "round": null,
+        "backend": "claude-code",
+        "backend_version": "2.1.346",
+        "model": "claude-opus-5-5",
+        "model_source": "recorded",
+        "effort": "high",
+        "user_config_not_kept_out": [],
+        "base_commit": "22ec493f7f73279dd664575c4b7cd95cd1875d58",
+        "started": "2026-12-12T02:26:15+00:00",
+        "finished": "2026-12-12T02:29:24+00:00",
+        "tokens": {
+          "input_tokens": 24,
+          "output_tokens": 8348,
+          "cache_read_input_tokens": 619653,
+          "cache_creation_input_tokens": 60210
+        },
+        "outcome": "completed"
+      }
+    },
+    {
+      "stage": "solve algorithmic_collusion@sbrd_convergence_repeated_potential",
+      "entry": {
+        "run_id": "20261212T022615Z-solver-claude-code-fc14",
+        "role": "solver",
+        "round": null,
+        "backend": "claude-code",
+        "backend_version": "2.1.346",
+        "model": "claude-opus-5-5",
+        "model_source": "recorded",
+        "effort": "high",
+        "user_config_not_kept_out": [],
+        "base_commit": "22ec493f7f73279dd664575c4b7cd95cd1875d58",
+        "started": "2026-12-12T02:26:15+00:00",
+        "finished": "2026-12-12T02:32:41+00:00",
+        "tokens": {
+          "input_tokens": 28,
+          "output_tokens": 14983,
+          "cache_read_input_tokens": 885219,
+          "cache_creation_input_tokens": 93327
+        },
+        "outcome": "completed"
+      }
+    },
+    {
+      "stage": "research algorithmic_collusion:markov_potential_characterisation",
+      "entry": {
+        "run_id": "20261212T023241Z-researcher-claude-code-6b1b",
+        "role": "researcher",
+        "round": null,
+        "backend": "claude-code",
+        "backend_version": "2.1.346",
+        "model": "claude-opus-5-5",
+        "model_source": "recorded",
+        "effort": "high",
+        "user_config_not_kept_out": [],
+        "base_commit": "22ec493f7f73279dd664575c4b7cd95cd1875d58",
+        "started": "2026-12-12T02:32:41+00:00",
+        "finished": "2026-12-12T02:53:55+00:00",
+        "tokens": {
+          "input_tokens": 438200,
+          "output_tokens": 146920,
+          "cache_read_input_tokens": 9472534,
+          "cache_creation_input_tokens": 519195
+        },
+        "outcome": "completed"
+      }
+    },
+    {
+      "stage": "research algorithmic_collusion:markov_potential_characterisation",
+      "entry": {
+        "run_id": "20261212T025355Z-explorer-claude-code-9ea6",
+        "role": "explorer",
+        "round": null,
+        "backend": "claude-code",
+        "backend_version": "2.1.346",
+        "model": "claude-opus-5-5",
+        "model_source": "recorded",
+        "effort": "high",
+        "user_config_not_kept_out": [],
+        "base_commit": "1de67127d0479836b982484842e5ce5075b77d00",
+        "started": "2026-12-12T02:53:55+00:00",
+        "finished": "2026-12-12T02:57:46+00:00",
+        "tokens": {
+          "input_tokens": 36,
+          "output_tokens": 21385,
+          "cache_read_input_tokens": 983917,
+          "cache_creation_input_tokens": 59993
+        },
+        "outcome": "completed"
+      }
+    },
+    {
+      "stage": "research algorithmic_collusion:markov_potential_characterisation",
+      "entry": {
+        "run_id": "20261212T025746Z-reviewer-claude-code-141d",
+        "role": "reviewer",
+        "round": null,
+        "backend": "claude-code",
+        "backend_version": "2.1.346",
+        "model": "claude-opus-5-5",
+        "model_source": "recorded",
+        "effort": "high",
+        "user_config_not_kept_out": [],
+        "base_commit": "1de67127d0479836b982484842e5ce5075b77d00",
+        "started": "2026-12-12T02:57:46+00:00",
+        "finished": "2026-12-12T03:11:46+00:00",
+        "tokens": {
+          "input_tokens": 1130844,
+          "output_tokens": 131172,
+          "cache_read_input_tokens": 4644838,
+          "cache_creation_input_tokens": 677287
+        },
+        "outcome": "completed"
+      }
+    },
+    {
+      "stage": "research algorithmic_collusion:markov_potential_characterisation",
+      "entry": {
+        "run_id": "20261212T031148Z-researcher-claude-code-05ff",
+        "role": "researcher",
+        "round": null,
+        "backend": "claude-code",
+        "backend_version": "2.1.346",
+        "model": "claude-opus-5-5",
+        "model_source": "recorded",
+        "effort": "high",
+        "user_config_not_kept_out": [],
+        "base_commit": "7c58195d85aff30ffac76132683e75248e1f53cb",
+        "started": "2026-12-12T03:11:48+00:00",
+        "finished": "2026-12-12T03:17:27+00:00",
+        "tokens": {
+          "input_tokens": 319809,
+          "output_tokens": 42901,
+          "cache_read_input_tokens": 3030091,
+          "cache_creation_input_tokens": 301974
+        },
+        "outcome": "completed"
+      }
+    },
+    {
+      "stage": "research algorithmic_collusion:markov_potential_characterisation",
+      "entry": {
+        "run_id": "20261212T031728Z-explorer-claude-code-2a29",
+        "role": "explorer",
+        "round": null,
+        "backend": "claude-code",
+        "backend_version": "2.1.346",
+        "model": "claude-opus-5-5",
+        "model_source": "recorded",
+        "effort": "high",
+        "user_config_not_kept_out": [],
+        "base_commit": "0f318cf05d0dbd13b8759b124a9bda3187d07641",
+        "started": "2026-12-12T03:17:28+00:00",
+        "finished": "2026-12-12T03:21:23+00:00",
+        "tokens": {
+          "input_tokens": 24,
+          "output_tokens": 18273,
+          "cache_read_input_tokens": 552278,
+          "cache_creation_input_tokens": 55009
+        },
+        "outcome": "completed"
+      }
+    },
+    {
+      "stage": "research algorithmic_collusion:markov_potential_characterisation",
+      "entry": {
+        "run_id": "20261212T032123Z-reviewer-claude-code-1e65",
+        "role": "reviewer",
+        "round": null,
+        "backend": "claude-code",
+        "backend_version": "2.1.346",
+        "model": "claude-opus-5-5",
+        "model_source": "recorded",
+        "effort": "high",
+        "user_config_not_kept_out": [],
+        "base_commit": "0f318cf05d0dbd13b8759b124a9bda3187d07641",
+        "started": "2026-12-12T03:21:23+00:00",
+        "finished": "2026-12-12T03:33:23+00:00",
+        "tokens": {
+          "input_tokens": 900777,
+          "output_tokens": 122338,
+          "cache_read_input_tokens": 4993672,
+          "cache_creation_input_tokens": 688446
+        },
+        "outcome": "completed"
+      }
+    },
+    {
+      "stage": "seal algorithmic_collusion:markov_potential_characterisation",
+      "entry": {
+        "run_id": "20261212T075921Z-reviewer-codex-e412",
+        "role": "reviewer",
+        "round": null,
+        "backend": "codex",
+        "backend_version": "0.172.0",
+        "model": "gpt-6.2-sol",
+        "model_source": "recorded",
+        "effort": "high",
+        "user_config_not_kept_out": [
+          "instructions",
+          "skills"
+        ],
+        "base_commit": "300c636168692e215140affd4b4a26373a7717fa",
+        "started": "2026-12-12T07:59:21+00:00",
+        "finished": "2026-12-12T08:06:24+00:00",
+        "tokens": {
+          "input_tokens": 5582093,
+          "cached_input_tokens": 5393408,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 15968,
+          "reasoning_output_tokens": 1861
+        },
+        "outcome": "completed"
+      }
+    }
+  ],
+  "calibration": {
+    "proved": [
+      "LoopGT.AlgorithmicCollusion.beliefUpdate",
+      "LoopGT.AlgorithmicCollusion.bellman",
+      "LoopGT.AlgorithmicCollusion.continuationSeries",
+      "LoopGT.AlgorithmicCollusion.equilibriumZero",
+      "LoopGT.AlgorithmicCollusion.familyNonempty",
+      "LoopGT.AlgorithmicCollusion.noRecallActionValues",
+      "LoopGT.AlgorithmicCollusion.pdNashReversion",
+      "LoopGT.AlgorithmicCollusion.pdPotential",
+      "LoopGT.AlgorithmicCollusion.restPointApproxSPE",
+      "LoopGT.AlgorithmicCollusion.restPointIff",
+      "LoopGT.AlgorithmicCollusion.restPointSPE",
+      "LoopGT.AlgorithmicCollusion.smoothedBestResponseMaximizes",
+      "LoopGT.AlgorithmicCollusion.stationaryUnique"
+    ]
+  },
+  "candidates": [
+    {
+      "run_id": "20261212T031148Z-researcher-claude-code-05ff",
+      "branch": "agent/algorithmic-collusion-research-1212-0232",
+      "merged": true,
+      "no_claim": null,
+      "why": "the second review 20261212T075921Z-reviewer-codex-e412 says SUBSTANTIVE, REVISE, and the first SUBSTANTIVE, APPROVE: nothing is sealed, and a human decides (docs/review_modes.md, \"Second review\")",
+      "claims": [
+        {
+          "claim": "markov_potential_characterisation",
+          "verdict": "APPROVE",
+          "grade": "SUBSTANTIVE",
+          "status": "candidate",
+          "claim_text": null,
+          "review": null,
+          "negative_example": null
+        }
+      ]
+    }
+  ],
+  "aside": [
+    {
+      "branch": "seal/markov-potential-characterisation-1212-0333",
+      "unit": "algorithmic_collusion:markov_potential_characterisation",
+      "why": "the second review 20261212T075921Z-reviewer-codex-e412 says SUBSTANTIVE, REVISE, and the first SUBSTANTIVE, APPROVE: nothing is sealed, and a human decides (docs/review_modes.md, \"Second review\")",
+      "review": null
+    }
+  ],
+  "questions_not_sealed": [],
+  "searched": [
+    {
+      "challenge": "algorithmic_collusion@mixed_equilibria_unstable",
+      "side": "refutation",
+      "run_id": "20261212T022124Z-solver-claude-code-157e",
+      "text": "60 random 2x2 exact potential games, recall 1, discount 0.5 and 0.9, tau 0.05 down to 0.001; numerical root finding and finite-difference Jacobians; the stable mixed rest points found all have non-regular limits, and the half-half profile of the coordination game stays unstable for every discount"
+    },
+    {
+      "challenge": "algorithmic_collusion@sbrd_convergence_repeated_potential",
+      "side": "proof",
+      "run_id": "20261212T022615Z-solver-claude-code-fed2",
+      "text": "two players, two actions, recall 1, 25 random exact potential games with δ in {0.5, 0.8, 0.9, 0.95} and τ in {0.05, 0.1, 0.3, 1}; RK4 integration over 400 time units (one run to 3600, rechecked at steps 0.05 and 0.02); 24 runs settled, one stayed on a persistent oscillation with field norm between 0.017 and 0.034"
+    },
+    {
+      "challenge": "algorithmic_collusion@sbrd_convergence_repeated_potential",
+      "side": "refutation",
+      "run_id": "20261212T022615Z-solver-claude-code-fc14",
+      "text": "about 3200 random 2-player, 2-action, recall-1 exact potential games (potential plus terms that depend only on the other player's action, half of them pure externalities), δ in {0.5, 0.8, 0.9, 0.95}, τ in {0.02, 0.05, 0.1, 0.3}; floating-point RK4 to time 400, flagged cases to time 4000; most converged slowly, one recurrent non-convergent orbit found at δ = 0.95, τ = 0.1, numerical only"
+    }
+  ]
+}
