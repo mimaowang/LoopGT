@@ -771,11 +771,25 @@ class ResumeTest(unittest.TestCase):
             with self.assertRaisesRegex(backends.BackendError, 'resume'):
                 self._load(resume=bad)
 
-    def test_claude_code_and_codex_resume_a_session(self):
+    def test_every_shipped_row_resumes_a_session(self):
         table = backends.load(pathlib.Path(__file__).resolve().parents[2])
         self.assertEqual(table['claude-code'].resume, ('--resume', '{session}'))
         self.assertEqual(table['codex'].resume, ('resume', '{session}'))
-        self.assertEqual(table['antigravity'].resume, ())
+        self.assertEqual(table['antigravity'].resume,
+                         ('--conversation', '{session}'))
+        # agy takes them before --print and its prompt, as checked with a
+        # real run.
+        argv = command_line.build(
+            table['antigravity'],
+            backends.Settings(),
+            'Go on.',
+            headless=True,
+            permission=backends.AUTO,
+            extra_args=table['antigravity'].resume_arguments('c-9'),
+            run_dir='runs/r1').argv
+        self.assertEqual(argv[-4:],
+                         ('--conversation', 'c-9', '--print', 'Go on.'))
+        self.assertIn('--log-file', argv)
         # Codex takes them after exec and its options, before the prompt,
         # as checked with a real run.
         argv = command_line.build(

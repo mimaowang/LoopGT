@@ -38,9 +38,14 @@ Formats
     ``agy --output-format stream-json --print <prompt>``. The ``init`` event
     names the model when ``--model`` sets one, which the launcher always
     does for this row. Each ``step_update`` of type ``agent_response``
-    carries text, in fragments while it is ``ACTIVE``, and the ``result``
-    event the usage of the run. The events do not name the version: the
-    launcher asks ``agy --version`` (``backends``, ``version``).
+    carries text, in fragments while it is ``ACTIVE``, and the usage of the
+    step once it is ``DONE``. The ``result`` event, which ``agy`` writes
+    also when it is interrupted, with the status ``ERROR``, carries the
+    usage of the whole conversation: in a run that resumed one, the earlier
+    runs' too. So a run's tokens are the sum of its own steps', and the
+    result's only where no step carries any. The events do not name the
+    version: the launcher asks ``agy --version`` (``backends``,
+    ``version``).
 
 Nothing here is written to the repository. A run record takes the model, the
 version, the counters and the names of ``USER_CONFIG`` items, never a path, a
@@ -240,7 +245,9 @@ class AntigravityStreamJson:
 
     def __init__(self):
         self._model = None
-        self._tokens: dict[str, int] = {}
+        self._result_tokens: dict[str, int] = {}
+        # The usage of each finished step, by conversation and step.
+        self._step_usage: dict[object, Mapping] = {}
         self._texts: dict[object, str] = {}
 
     def feed(self, line: str) -> Shown:
@@ -259,7 +266,7 @@ class AntigravityStreamJson:
             tokens: dict[str, int] = {}
             for name, value in (result.get('usage') or {}).items():
                 _add(tokens, str(name), value)
-            self._tokens = tokens
+            self._result_tokens = tokens
             if result.get('status') not in (None, 'SUCCESS'):
                 return Shown(notice=_text(result.get('error')) or
                              f'agy: {result.get("status")}')
@@ -273,9 +280,11 @@ class AntigravityStreamJson:
         runs.
         """
         acts = step.get('step_type') not in (None, 'user_input')
+        key = (step.get('conversation_id'), step.get('step_index'))
+        if step.get('state') == 'DONE' and isinstance(step.get('usage'), dict):
+            self._step_usage[key] = step['usage']
         if step.get('step_type') != 'agent_response':
             return Shown(acts=acts)
-        key = (step.get('conversation_id'), step.get('step_index'))
         delta = step.get('text_delta')
         text = self._texts.get(key,
                                '') + (delta if isinstance(delta, str) else '')
@@ -288,7 +297,12 @@ class AntigravityStreamJson:
     def report(self, environ: Mapping[str, str]) -> Report:
         """Returns what the events said, once they are all fed."""
         del environ  # Unused: everything is in the events.
-        return Report(model=self._model, tokens=self._tokens or None)
+        tokens: dict[str, int] = {}
+        for usage in self._step_usage.values():
+            for name, value in usage.items():
+                _add(tokens, str(name), value)
+        return Report(model=self._model,
+                      tokens=tokens or self._result_tokens or None)
 
 
 READERS = {

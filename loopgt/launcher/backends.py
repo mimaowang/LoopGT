@@ -72,8 +72,8 @@ Three keys of a row describe what a run uses, so that its record can say it:
   then the next message of that session. A pipeline that resumes an
   interrupted run uses them (``loopgt.pipelines.resume``); a row without
   them resumes no session, and the pipeline gives its new run the files and
-  the checkpoint alone. The shipped ``claude-code`` and ``codex`` rows have
-  them, each checked with a real run; ``antigravity`` has none so far.
+  the checkpoint alone. The three shipped rows have them, each checked with
+  a real run.
 
 
 Configuration

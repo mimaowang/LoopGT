@@ -198,6 +198,7 @@
         "hooks", "environment"
       ],
       "sign_in_environment": ["AGY_ADC_AUTH", "GOOGLE_APPLICATION_CREDENTIALS"],
+      "resume": ["--conversation", "{session}"],
       "rules": [
         {
           "when": "model",
