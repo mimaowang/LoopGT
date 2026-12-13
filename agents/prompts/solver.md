@@ -88,6 +88,12 @@ Rules:
     background command is still running; wait for it in the foreground.
     The run can end with your turn, and what is still running may be
     stopped with it.
+*   Report `failed` only once you have gone as far as this run can. If
+    you can name the next step, a computation to run, a candidate to
+    check, a lemma to try, take it yourself before you end; hand on only
+    what needs an idea you do not have, or more than this run can do. No
+    later attempt may come. Evidence that your direction is false is a
+    reason to stop: report it.
 *   Several runs share the machine. When your task says how many processes
     or threads that compute you may have at a time, keep to it in all, and
     size every pool of workers to it. What you leave running in your work
