@@ -284,7 +284,11 @@ _AGY = _lines(
             'step_type': 'agent_response',
             'text_delta': ': no claim\n',
             'usage': {
-                'input_tokens': 5
+                'input_tokens': 100,
+                'output_tokens': 20,
+                'thinking_tokens': 7,
+                'cache_read_tokens': 50,
+                'total_tokens': 120
             }
         }
     },
@@ -357,6 +361,73 @@ class AntigravityStreamJsonTest(unittest.TestCase):
                          (None, 'invalid model selection'))
         self.assertIsNone(reader.report({}).tokens)
         self.assertEqual(reader.feed('plain text\n').message, 'plain text')
+
+    @staticmethod
+    def _answer(index, usage):
+        return json.dumps({
+            'event': 'step_update',
+            'step_update': {
+                'conversation_id': 'c1',
+                'step_index': index,
+                'state': 'DONE',
+                'step_type': 'agent_response',
+                'text_delta': '\n',
+                'usage': usage
+            }
+        })
+
+    @staticmethod
+    def _result(status, usage):
+        return json.dumps({
+            'event': 'result',
+            'result': {
+                'conversation_id': 'c1',
+                'status': status,
+                'usage': usage
+            }
+        })
+
+    def test_a_resumed_run_counts_its_own_steps_not_the_conversation(self):
+        # As a real run showed: the run that resumed one interrupted at
+        # 9977 input tokens reports the whole conversation in its result.
+        reader = agent_reports.reader('antigravity-stream-json')
+        steps = ({
+            'input_tokens': 9000,
+            'output_tokens': 200,
+            'cache_read_tokens': 40000
+        }, {
+            'input_tokens': 7412,
+            'output_tokens': 57
+        })
+        conversation = {
+            'input_tokens': 26389,
+            'output_tokens': 310,
+            'cache_read_tokens': 40000
+        }
+        for line in (self._answer(5, steps[0]), self._answer(7, steps[1]),
+                     self._result('SUCCESS', conversation)):
+            reader.feed(line)
+        self.assertEqual(
+            reader.report({}).tokens, {
+                'input_tokens': 16412,
+                'output_tokens': 257,
+                'cache_read_tokens': 40000
+            })
+
+    def test_an_interrupted_run_counts_the_steps_it_finished(self):
+        reader = agent_reports.reader('antigravity-stream-json')
+        reader.feed(self._answer(1, {'input_tokens': 9977}))
+        # A step reported twice counts once.
+        reader.feed(self._answer(1, {'input_tokens': 9977}))
+        self.assertEqual(reader.report({}).tokens, {'input_tokens': 9977})
+        shown = reader.feed(self._result('ERROR', {'input_tokens': 9977}))
+        self.assertEqual(shown.notice, 'agy: ERROR')
+        self.assertEqual(reader.report({}).tokens, {'input_tokens': 9977})
+
+    def test_without_the_usage_of_steps_the_result_counts(self):
+        reader = agent_reports.reader('antigravity-stream-json')
+        reader.feed(self._result('SUCCESS', {'input_tokens': 12}))
+        self.assertEqual(reader.report({}).tokens, {'input_tokens': 12})
 
 
 class SessionIdTest(unittest.TestCase):

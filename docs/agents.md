@@ -631,10 +631,11 @@ condition and contributes settings, arguments or environment variables.
     exactly once, and never `{api_key}`. The id is read from the earlier
     run's report (`report` above). A pipeline that resumes an interrupted
     run adds them with the arguments after `--`; a row without them
-    resumes no session (below, "Resuming a run"). The `claude-code` and
-    `codex` rows have them, each checked with a real run (`codex` takes
-    them after `exec` and its options: `codex exec ... resume <id>
-    <prompt>`); the `antigravity` row does not, so far.
+    resumes no session (below, "Resuming a run"). The three rows have
+    them, each checked with a real run (`codex` takes them after `exec` and
+    its options: `codex exec ... resume <id> <prompt>`; `agy` takes
+    `--conversation <id>` before `--print`, and a resumed run logs its
+    mode as a new one does, so the check of `auto` holds).
 *   **`when`** is one condition or a list that must all hold:
 
     | Condition | Holds when |
@@ -2155,7 +2156,9 @@ next run then goes on from it instead of starting again
     (`agents/prompts/solver.md`).
 *   **Records.** Each run keeps its own record, and the record of runs that
     a pipeline commits holds the runs that were resumed with the run that
-    resumed them.
+    resumed them. A run's tokens are its own: `agy`'s last event counts
+    the whole conversation, the interrupted run's part included, so its
+    reader adds up the run's own steps instead (`agent_reports`).
 
 A run is resumed at most twice. A run that was voided is never resumed.
 
