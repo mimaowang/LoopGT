@@ -27,5 +27,6 @@ DID = {
     'proof': 'Conjecture proved',
     'refutation': 'Conjecture refuted',
 }
-# The badge of a solution, where a claim has the badge of its grade.
-NOT_GRADED = 'Not graded'
+# The badge of a solution, where a claim has the badge of its grade: a
+# solution of a sealed, calibrated challenge is decided by machines alone.
+NO_REVIEW = 'Solution, no review needed'
