@@ -134,7 +134,14 @@ draft that fails one is dropped.
 Commit `results/<id>/` on the branch you are on. Do not push and open no
 pull request. Change no other file of the repository, and no Lean file.
 
-If you found no proof, commit nothing, and say what stopped you.
+If you found no proof, commit nothing, and say what stopped you. Do so
+only once you have gone as far as this run can: if you can name the next
+step, a case to compute, a lemma to try, a smaller gain that you can prove
+in full (section 2), take it yourself before you end; hand on only what
+needs an idea you do not have, or more than this run can do. No later
+attempt may come. This never lowers the bar: a blueprint with a gap is
+dropped, so stop rather than write one. Evidence that your direction is
+false is a reason to stop: report it.
 
 End your last message with four lines, each on its own:
 
