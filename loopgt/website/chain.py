@@ -99,9 +99,9 @@ def _checked(result: results.Result) -> markup.Html:
 
 def _judged(result: results.Result) -> markup.Html:
     """Returns the badge of how a result was judged: the grade of a claim,
-    or that a solution has none."""
+    or that a solution needs no review."""
     if result.solution:
-        return layout.badge(chain_wording.NOT_GRADED)
+        return layout.badge(chain_wording.NO_REVIEW)
     return layout.grade_badge(result)
 
 

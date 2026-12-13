@@ -379,7 +379,7 @@ class ChallengeTest(fixture.SiteTestCase):
         # solution.
         self.assertIn(
             'Q1 Tree games Left the list Answered Lower bound 7/4 Lean, L1 '
-            f'{chain_wording.NOT_GRADED} ', listed)
+            f'{chain_wording.NO_REVIEW} ', listed)
         self.assertEqual(listed.count('Lower bound 7/4'), 1)
         # A claim answered it: it follows the solution, and no gap is drawn
         # as if open.
@@ -390,8 +390,8 @@ class ChallengeTest(fixture.SiteTestCase):
         row = listed[listed.index('id="toy_tree_games"'):listed.
                      index('<li id="toy_old_games"')]
         self.assertRegex(
-            _text(row), r'Lower bound 7/4 Lean, L1 Not graded \S+ Trees: a '
-            'better bound Lean, L1 Incremental 2026-11-23')
+            _text(row), rf'Lower bound 7/4 Lean, L1 {chain_wording.NO_REVIEW} '
+            r'\S+ Trees: a better bound Lean, L1 Incremental 2026-11-23')
         self.assertIn('<span class="qbounds"></span>', row)
         self.assertIn(f'{figure_wording.BOUNDS_LEFT} Published',
                       _text(files['questions/toy_tree_games.html']))
@@ -426,7 +426,7 @@ class ChallengeTest(fixture.SiteTestCase):
                    index('<li id="toy_star_games"')]
         self.assertIn(
             'Q1 Tree games [?, ?] → [7/4, ?] Open Bounds moved Lower bound '
-            f'7/4 Lean, L1 {chain_wording.NOT_GRADED} ', _text(row))
+            f'7/4 Lean, L1 {chain_wording.NO_REVIEW} ', _text(row))
         self.assertIn('href="../results/tree_lower_7_over_4.html"', row)
         # The claims on no question are still apart.
         self.assertIn(f'{chain_wording.UNLISTED}: 3', shown)
@@ -469,8 +469,8 @@ class ChallengeTest(fixture.SiteTestCase):
         self.assertRegex(
             listed, f'{wording.SOLUTIONS}: 2 {wording.SOLUTIONS_NOTE} '
             f'{wording.SOLUTIONS_LINK} tree_lower_2 {wording.NOT_VERIFIED} '
-            r'Not graded \S+ Q1 · Tree games: lower bound 7/4 Lean, L1 Not '
-            r'graded \S+ Rejected: 1')
+            rf'{chain_wording.NO_REVIEW} \S+ Q1 · Tree games: lower bound 7/4 '
+            rf'Lean, L1 {chain_wording.NO_REVIEW} \S+ Rejected: 1')
         self.assertIn('id="solutions"', files['results.html'])
         overview = _text(files['index.html'])
         self.assertIn(
@@ -478,13 +478,14 @@ class ChallengeTest(fixture.SiteTestCase):
             'solution', overview)
         self.assertRegex(
             overview, f'{wording.LATEST_SOLVED} tree_lower_2 '
-            f'{wording.NOT_VERIFIED} Not graded \\S+ Q1 · Tree games: lower '
-            'bound 7/4 Lean, L1 Not graded')
+            f'{wording.NOT_VERIFIED} {chain_wording.NO_REVIEW} \\S+ Q1 · Tree '
+            f'games: lower bound 7/4 Lean, L1 {chain_wording.NO_REVIEW}')
         # The list of questions has under the question what the page of its
         # model has.
         self.assertIn(
             'Q1 Tree games [?, ?] → [7/4, ?] Open Bounds moved Lower bound '
-            '7/4 Lean, L1 Not graded', _text(files['questions.html']))
+            f'7/4 Lean, L1 {chain_wording.NO_REVIEW}',
+            _text(files['questions.html']))
 
     def test_what_was_searched_and_reported_runs_are_shown_as_such(self):
         self._add_challenge(sealed=True)
