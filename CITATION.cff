@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "If you use this software, please cite it as below."
+message: "If you use this software, please cite the preprint below."
 title: "LoopGT: A Discovery Loop for Game Theory Research"
 abstract: >-
   Agent and verifier tooling for automated research in game theory. Agents
@@ -19,3 +19,17 @@ keywords:
   - Lean 4
   - automated research
   - AI agents
+preferred-citation:
+  type: generic
+  title: "LoopGT: A Discovery Loop for Game Theory Research"
+  authors:
+    - family-names: Zhao
+      given-names: Chi
+  year: 2026
+  month: 12
+  doi: 10.48550/arXiv.2612.20956
+  url: "https://arxiv.org/abs/2612.20956"
+  identifiers:
+    - type: other
+      value: "arXiv:2612.20956"
+      description: The preprint on arXiv (cs.GT)
