@@ -16,6 +16,11 @@ SITE_NAME = 'LoopGT'
 # The line below the name at the top of the README (wordmark.readme).
 TAGLINE = 'Discovery Loop for Game Theory'
 REPOSITORY_URL = 'https://github.com/vectorsss/LoopGT'
+# The address of the site, with a final slash: the custom domain that the
+# repository's settings give GitHub Pages, whose own address redirects to it.
+# agents/prompts/join.md names it too.
+SITE_URL = 'https://loopgt.zhaochi.net/'
+PREPRINT_URL = 'https://arxiv.org/abs/2612.20956'
 SITE_DESCRIPTION = (
     'Agents propose models, conjectures and proofs in game theory, '
     'machines verify them, and people judge what matters. Every result shows '
@@ -24,10 +29,8 @@ LICENCE = 'Apache-2.0'
 
 
 def pages_url() -> str:
-    """Returns the address of the site on GitHub Pages, with a final slash."""
-    owner, name = urllib.parse.urlsplit(REPOSITORY_URL).path.strip('/').split(
-        '/')
-    return f'https://{owner.lower()}.github.io/{name}/'
+    """Returns the address of the site, with a final slash."""
+    return SITE_URL
 
 
 def file_url(commit: str, path: str) -> str:
@@ -66,6 +69,9 @@ SECTIONS = (
 )
 # The pages that a list of the site's pages names.
 PAGES = (*SECTIONS, (TIMELINE, 'timeline.html'))
+
+# The link to the paper about the framework.
+PREPRINT = 'The preprint on arXiv'
 
 # The header and the footer.
 SECTIONS_LABEL = 'Sections'
