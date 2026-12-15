@@ -978,21 +978,37 @@
   "searched": [
     {
       "challenge": "algorithmic_collusion@mixed_equilibria_unstable",
+      "side": "proof",
+      "run_id": "20261212T022124Z-solver-claude-code-a735",
+      "text": "",
+      "method": "Read the challenge, its calibration and the Setup by hand: looked for a definitional shortcut, then worked out the Jacobian at a rest point to see what a proof would need.",
+      "obstacle": "With δ > 0 and m ≥ 1 continuation values couple the states, so the Jacobian diag(Γ)(DB̃ − I) does not split by state, and the weights Γ(s), which can differ by factors like e^{-c/τ}, can stabilise an unstable matrix; even δ = 0 needs a large formalisation of the Hofbauer–Hopkins argument, so a next attempt should first test numerically whether a mixed equilibrium with δ > 0 and recall 1 can have stable rest points nearby, which would point to refutation."
+    },
+    {
+      "challenge": "algorithmic_collusion@mixed_equilibria_unstable",
       "side": "refutation",
       "run_id": "20261212T022124Z-solver-claude-code-157e",
-      "text": "60 random 2x2 exact potential games, recall 1, discount 0.5 and 0.9, tau 0.05 down to 0.001; numerical root finding and finite-difference Jacobians; the stable mixed rest points found all have non-regular limits, and the half-half profile of the coordination game stays unstable for every discount"
+      "text": "60 random 2x2 exact potential games, recall 1, discount 0.5 and 0.9, tau 0.05 down to 0.001; numerical root finding and finite-difference Jacobians; the stable mixed rest points found all have non-regular limits, and the half-half profile of the coordination game stays unstable for every discount",
+      "method": "Showed by hand that the conjecture holds for recall 0 and for discount 0, then searched numerically for stable rest points near mixed equilibria in repeated potential games with recall 1 and discount above 0.",
+      "obstacle": "A counterexample needs discount above 0 and recall at least 1, and proving such a game regular means classifying all of its recall-1 subgame perfect equilibria; the stable rest points found so far have degenerate limits (purely imaginary leading spectrum with zero eigenvalues), so the next attempt should look for a regular game with nonzero purely imaginary leading spectrum that has an explicit symmetric rest point."
     },
     {
       "challenge": "algorithmic_collusion@sbrd_convergence_repeated_potential",
       "side": "proof",
       "run_id": "20261212T022615Z-solver-claude-code-fed2",
-      "text": "two players, two actions, recall 1, 25 random exact potential games with δ in {0.5, 0.8, 0.9, 0.95} and τ in {0.05, 0.1, 0.3, 1}; RK4 integration over 400 time units (one run to 3600, rechecked at steps 0.05 and 0.02); 24 runs settled, one stayed on a persistent oscillation with field norm between 0.017 and 0.034"
+      "text": "two players, two actions, recall 1, 25 random exact potential games with δ in {0.5, 0.8, 0.9, 0.95} and τ in {0.05, 0.1, 0.3, 1}; RK4 integration over 400 time units (one run to 3600, rechecked at steps 0.05 and 0.02); 24 runs settled, one stayed on a persistent oscillation with field norm between 0.017 and 0.034",
+      "method": "Looked for a convergence proof, then integrated (SBRD) numerically on random 2x2 exact potential games with recall 1 to test whether the conjecture is true for δ > 0.",
+      "obstacle": "The source's Lyapunov argument rests on Lemma 1, which fails for δ > 0, and a numerically robust non-convergent orbit (δ = 1/2, τ = 1/10, 2x2 exact potential game, m = 1) suggests the conjecture is false, so the proof direction looks hopeless beyond δ = 0, where the dynamics split into per-state logit dynamics.",
+      "candidate": "Numerical only (floating point), numbers from the run's script. Two players, two actions, recall 1, delta = 1/2, tau = 1/10. Payoffs on the profiles (player 0, player 1) = 00, 01, 10, 11: u0 = 3.7361231370876578, -3.003939682371518, 3.1562484705087757, 1.0293673852451337; u1 = -1.955621506166675, -4.919732147216897, 7.267612074917476, 8.91668316806279. Start: the probability of action 0 in the states 00, 01, 10, 11: player 0: 0.2505513340919884, 0.9380909110937778, 0.7440372843350648, 0.5994119936830671; player 1: 0.26110068213828597, 0.8232800213132335, 0.74981446251285, 0.8611405996580007. Observed with RK4: after 3600 time units the largest entry of the field still swings between about 0.017 and 0.034, the same with steps 0.05 and 0.02, which points to a periodic orbit away from every rest point."
     },
     {
       "challenge": "algorithmic_collusion@sbrd_convergence_repeated_potential",
       "side": "refutation",
       "run_id": "20261212T022615Z-solver-claude-code-fc14",
-      "text": "about 3200 random 2-player, 2-action, recall-1 exact potential games (potential plus terms that depend only on the other player's action, half of them pure externalities), δ in {0.5, 0.8, 0.9, 0.95}, τ in {0.02, 0.05, 0.1, 0.3}; floating-point RK4 to time 400, flagged cases to time 4000; most converged slowly, one recurrent non-convergent orbit found at δ = 0.95, τ = 0.1, numerical only"
+      "text": "about 3200 random 2-player, 2-action, recall-1 exact potential games (potential plus terms that depend only on the other player's action, half of them pure externalities), δ in {0.5, 0.8, 0.9, 0.95}, τ in {0.02, 0.05, 0.1, 0.3}; floating-point RK4 to time 400, flagged cases to time 4000; most converged slowly, one recurrent non-convergent orbit found at δ = 0.95, τ = 0.1, numerical only",
+      "method": "Ruled out loopholes in the definitions, then searched numerically for non-convergent (SBRD) orbits in 2-player, 2-action, recall-1 exact potential games, and found a recurrent orbit that passes near a saddle rest point and makes large excursions (δ = 0.95, τ = 0.1).",
+      "obstacle": "A refutation must exhibit a true non-convergent solution, which needs Lean proofs of existence on all of [0, ∞), a trapping region away from all rest points and exact bounds on the logits and the continuation values; next, try that candidate (u⁰ ≈ (2.466, 1.909, 2.839, 1.834), u¹ ≈ (0.357, 0.679, 1.208, 1.083) on 00, 01, 10, 11) or look for a game with an invariant low-dimensional subspace where an explicit or monotone argument works.",
+      "candidate": "Numerical only (floating point), numbers from the run's script. Two players, two actions, recall 1, delta = 0.95, tau = 0.1. Payoffs on the profiles (player 0, player 1) = 00, 01, 10, 11: u0 = 2.46623915795552, 1.909446354725632, 2.83899399559998, 1.8344517004985965; u1 = 0.3567555994981386, 0.6792674396232072, 1.2084130693023434, 1.0831754175559165. Start: the probability of action 0 in the states 00, 01, 10, 11: player 0: 0.13436424411240122, 0.8474337369372327, 0.763774618976614, 0.2550690257394217; player 1: 0.49543508709194095, 0.4494910647887381, 0.651592972722763, 0.7887233511355132. Observed with RK4 up to time 20000, the same with steps 0.25 and 0.05: the orbit repeats about every 1250 time units, a slow drift, a pass near a rest point close to 0.0815 for player 0 and 0.7083 for player 1 in every state, then a fast excursion; none of the 13 rest points found lies near the drift or the excursion."
     }
   ]
 }
