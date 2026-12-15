@@ -475,6 +475,8 @@ def last_listed(found: tuple[Question, ...], versions: Iterable[tuple[str,
         history has its section.
     """
     wanted = {q.question_id for q in found if q.question_id and not q.parts}
+    if not wanted:
+        return found
     texts: dict[str, tuple[dict[str, str], str]] = {}
     newer = ''
     for when, content in versions:
@@ -490,6 +492,21 @@ def last_listed(found: tuple[Question, ...], versions: Iterable[tuple[str,
                             parts=texts[question.question_id][0],
                             left=texts[question.question_id][1]) if question.
         question_id in texts else question for question in found)
+
+
+def _left(
+        register: dict[str, dict], name: str,
+        versions: Callable[..., Iterable[tuple[str,
+                                               str]]]) -> tuple[Question, ...]:
+    """Returns the questions of a register that left the list, each with the
+    text it last had on it (``load`` says what the arguments are).
+
+    A paper's pull request may list a question and answer it: then only the
+    commits that its merge brought hold the text.
+    """
+    file = path(name, frontier.NAME)
+    found = last_listed(retired(register), versions(file), name)
+    return last_listed(found, versions(file, True), name)
 
 
 def _solved(root: pathlib.Path, unit: str,
@@ -570,9 +587,9 @@ def _no_history(file: str) -> str:
     return ''
 
 
-def _no_versions(file: str) -> Iterable[tuple[str, str]]:
+def _no_versions(file: str, merged: bool = False) -> Iterable[tuple[str, str]]:
     """Knows no earlier text of a file, with no history at hand."""
-    del file  # Unused.
+    del file, merged  # Unused.
     return ()
 
 
@@ -765,12 +782,12 @@ def kept_statements(root: pathlib.Path,
 
 
 def load(
-    root: pathlib.Path,
-    name: str,
-    author: Callable[[str], str] = _no_author,
-    changed: Callable[[str], str] = _no_history,
-    versions: Callable[[str], Iterable[tuple[str,
-                                             str]]] = _no_versions) -> Model:
+        root: pathlib.Path,
+        name: str,
+        author: Callable[[str], str] = _no_author,
+        changed: Callable[[str], str] = _no_history,
+        versions: Callable[..., Iterable[tuple[str,
+                                               str]]] = _no_versions) -> Model:
     """Reads a model.
 
     Args:
@@ -782,7 +799,8 @@ def load(
             repository was written, ``YYYY-MM-DDTHH:MM:SSZ``, or ''; a
             recheck is dated by it.
         versions: Returns the earlier texts of a file of the repository,
-            newest first, as ``gitlog.Repository.versions`` does; a question
+            newest first, as ``gitlog.Repository.versions`` does, with
+            True after the file for those of merged branches too; a question
             that left the list keeps the text they last give it.
 
     Returns:
@@ -828,11 +846,9 @@ def load(
                  entries=tuple(entries),
                  runs=unit_runs.readable(
                      unit_runs.path(root, f'{paths.DOMAINS_DIR}/{name}')),
-                 retired=with_challenges(
-                     root, domain,
-                     last_listed(retired(register),
-                                 versions(path(name, frontier.NAME)), name),
-                     author, changed),
+                 retired=with_challenges(root, domain,
+                                         _left(register, name, versions),
+                                         author, changed),
                  published=tuple(
                      (run_id, tuple(names))
                      for run_id, names in run_files.published(

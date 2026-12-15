@@ -103,7 +103,8 @@ class Repository:
 
     def commits(self,
                 paths: Sequence[str],
-                first_parent: bool = False) -> list[Commit]:
+                first_parent: bool = False,
+                full: bool = False) -> list[Commit]:
         """Lists the commits that change some path, oldest first.
 
         Args:
@@ -111,12 +112,15 @@ class Repository:
             first_parent: Whether to follow the first parents only. A merge
                 then stands for everything it brought. Otherwise merges are
                 left out.
+            full: Whether to list also the commits of a branch whose merge
+                left the paths as they were, which git leaves out.
 
         Returns:
             The commits, a parent always before its children.
         """
         kind = (('--first-parent', '-m') if first_parent else
                 ('--no-merges', '--topo-order'))
+        kind += ('--full-history',) if full else ()
         output = self._run('log', '--reverse', *kind, '--name-only',
                            '--no-renames', f'--format={_FORMAT}', '--', *paths)
         found = []
@@ -148,12 +152,22 @@ class Repository:
                           path).strip()
         return stamp(int(found)) if found else ''
 
-    def versions(self, path: str) -> Iterator[tuple[str, str]]:
-        """Yields the texts that a file had along the first parents of HEAD,
-        newest first, each with when the commit that wrote it was made. A
-        merge stands for what it brought; a commit that removes the file
-        yields nothing."""
-        for commit in reversed(self.commits([path], first_parent=True)):
+    def versions(self,
+                 path: str,
+                 merged: bool = False) -> Iterator[tuple[str, str]]:
+        """Yields the texts that a file had, newest first, each with when the
+        commit that wrote it was made. A commit that removes the file yields
+        nothing.
+
+        Args:
+            path: The file, from the root.
+            merged: Whether to yield the texts of every commit, those of
+                merged branches included, rather than the texts along the
+                first parents of HEAD, where a merge stands for what it
+                brought.
+        """
+        for commit in reversed(
+                self.commits([path], first_parent=not merged, full=merged)):
             content = self.show(commit.hash, path)
             if content is not None:
                 yield commit.when, content
