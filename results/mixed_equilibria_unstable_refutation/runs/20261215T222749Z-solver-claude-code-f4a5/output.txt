@@ -1,0 +1,22 @@
+The conjecture is refuted: `solution : Stmt_solution` is proved in Lean for `algorithmic_collusion@mixed_equilibria_unstable`. The audit reports `proved`, using only `propext`, `Classical.choice` and `Quot.sound`. It is committed on the current branch as `95f374b`, not pushed, and stays a draft until it is merged and sealed.
+
+**Counterexample**
+- The game has two players, two actions, recall 1 and discount factor 1/2. At the profiles 00, 01, 10, 11 the payoffs are (49, −51, 76, 0) for player 1 and (0, −18, −6, 0) for player 2.
+- It is an exact potential game, with potential (−33, −51, −6, 0), and Lean proves that all its equilibria are regular.
+- In the mixed equilibrium, both players play action 0 after 00 and 01, and action 1 after 11. After 10 they play action 0 with probabilities 1/3 and 2/5.
+
+**Why it is not unstable**
+- For every small enough τ > 0 there is a rest point of the dynamics (SBRD) near this equilibrium; the proof uses the inverse function theorem.
+- After 10, the two players' gains respond to each other's mixing with slopes of opposite sign (−225/13 and 315/13). A weighted quadratic form of the Jacobian is therefore never positive, which rules out an eigenvalue with positive real part.
+- The proof covers only small τ. Numerically, at τ = 1 the rest point near this equilibrium has an eigenvalue pair with real part about +0.0024, so the result does not extend to all τ.
+
+**Checks**
+- **Passed:** the freeze check (also against `origin/main`), the Lean lint, and the gate's checks of protected paths, commit message, result review, source records, run records and results index.
+- **Not completed:** I stopped the repository's unit tests after about 20 minutes, before they gave any result.
+- **Warnings:** the Lean build gives two deprecation warnings and one style warning, all in `Stability.lean`.
+
+ATTEMPT: proved refutation
+METHOD: An explicit two-player, two-action potential game with discount factor 1/2, whose equilibria are all shown regular by case analysis, has rest points near a mixed equilibrium by the inverse function theorem, and a weighted quadratic form shows that they are not linearly unstable.
+OBSTACLE: none
+CANDIDATE: none
+SEARCHED: separable two-player, two-action families with discount factors 1/2, 2/3, 3/4, 1/3, 4/5, 9/10 and parameters between −12 and 12, and a family with a nearly myopic player 2; numerical enumeration of equilibria that did not cover one-sided mixing, and not a proof; the separable games with few equilibria looked regular, but a hand argument, not checked in Lean, gives a continuum of equilibria with one-sided mixing in a subfamily at discount factor 1/2, while the nearly myopic family gave the game proved here, with 9 equilibria enumerated

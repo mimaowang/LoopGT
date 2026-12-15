@@ -1,0 +1,5 @@
+Action: `solve_round`, with no `sides`, because the plan in force fixes the Solvers.
+
+Both attempts of round 1 name the same hard case: discount above 0 with recall at least 1. The plan made in answer to that has not been run yet: two Solvers seek a recall-1 counterexample by different routes, and one works on the proof after an exact test of a counterexample. With 571k of 7.6M tokens used and 5 rounds left, the round is affordable. It is also the only action that can verify anything, though it may verify nothing. I read only the digest and the menu, not the challenge's files.
+
+DECISION: solve_round

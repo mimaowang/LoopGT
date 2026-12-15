@@ -1,0 +1,36 @@
+{
+  "searched": [
+    {
+      "challenge": "algorithmic_collusion@mixed_equilibria_unstable",
+      "side": "proof",
+      "run_id": "20261212T022124Z-solver-claude-code-a735",
+      "text": "",
+      "method": "Read the challenge, its calibration and the Setup by hand: looked for a definitional shortcut, then worked out the Jacobian at a rest point to see what a proof would need.",
+      "obstacle": "With δ > 0 and m ≥ 1 continuation values couple the states, so the Jacobian diag(Γ)(DB̃ − I) does not split by state, and the weights Γ(s), which can differ by factors like e^{-c/τ}, can stabilise an unstable matrix; even δ = 0 needs a large formalisation of the Hofbauer–Hopkins argument, so a next attempt should first test numerically whether a mixed equilibrium with δ > 0 and recall 1 can have stable rest points nearby, which would point to refutation."
+    },
+    {
+      "challenge": "algorithmic_collusion@mixed_equilibria_unstable",
+      "side": "refutation",
+      "run_id": "20261212T022124Z-solver-claude-code-157e",
+      "text": "60 random 2x2 exact potential games, recall 1, discount 0.5 and 0.9, tau 0.05 down to 0.001; numerical root finding and finite-difference Jacobians; the stable mixed rest points found all have non-regular limits, and the half-half profile of the coordination game stays unstable for every discount",
+      "method": "Showed by hand that the conjecture holds for recall 0 and for discount 0, then searched numerically for stable rest points near mixed equilibria in repeated potential games with recall 1 and discount above 0.",
+      "obstacle": "A counterexample needs discount above 0 and recall at least 1, and proving such a game regular means classifying all of its recall-1 subgame perfect equilibria; the stable rest points found so far have degenerate limits (purely imaginary leading spectrum with zero eigenvalues), so the next attempt should look for a regular game with nonzero purely imaginary leading spectrum that has an explicit symmetric rest point."
+    },
+    {
+      "challenge": "algorithmic_collusion@mixed_equilibria_unstable",
+      "side": "refutation",
+      "run_id": "20261215T222749Z-solver-claude-code-f4a5",
+      "text": "separable two-player, two-action families with discount factors 1/2, 2/3, 3/4, 1/3, 4/5, 9/10 and parameters between −12 and 12, and a family with a nearly myopic player 2; numerical enumeration of equilibria that did not cover one-sided mixing, and not a proof; the separable games with few equilibria looked regular, but a hand argument, not checked in Lean, gives a continuum of equilibria with one-sided mixing in a subfamily at discount factor 1/2, while the nearly myopic family gave the game proved here, with 9 equilibria enumerated",
+      "method": "An explicit two-player, two-action potential game with discount factor 1/2, whose equilibria are all shown regular by case analysis, has rest points near a mixed equilibrium by the inverse function theorem, and a weighted quadratic form shows that they are not linearly unstable."
+    },
+    {
+      "challenge": "algorithmic_collusion@mixed_equilibria_unstable",
+      "side": "proof",
+      "run_id": "20261215T222749Z-solver-claude-code-fbfe",
+      "text": "all recall-1 subgame perfect equilibria of the candidate game; exact enumeration of the 5^4 state patterns plus rational elimination for ties; exactly 9 equilibria, all regular (the mixed ones numerically), and the rest points near θ at seven values of τ from 4 to 1/16 are all linearly stable",
+      "method": "Tested the direction first: checked the planner's recall-1 candidate in exact arithmetic, enumerated all its subgame perfect equilibria exactly with ties excluded, and computed the (SBRD) Jacobian near the mixed equilibrium to 120 digits; the conjecture fails there, so no Lean proof was attempted.",
+      "obstacle": "The statement appears to be false, so `proof` should not be tried again. A `refutation` should formalise the candidate: (1) with recall 1 all states share the bimatrix game Q=u+δV, so equilibria are finitely many patterns with one quadratic per player; (2) ties are excluded by linear arithmetic; (3) the own-player blocks of the derivative vanish at a rest point, so an eigenvalue with Re λ>=0 forces exponentially small pure-state components and (λ/Γ(00)+1)^2 = -ab/τ^2 + small, a contradiction for small τ, with no bound on Γ needed; (4) a rest point near θ must be shown to exist for arbitrarily small τ, by regularity or a fixed-point argument.",
+      "candidate": "2 players, 2 actions, recall 1, discount 2/3, payoffs at (00,01,10,11) u1=(-7,21,14,0), u2=(111,90,63,0), potential (42,21,63,0); θ: state 00 both mix 1/2-1/2, states 01 and 11 play 01, state 10 plays 10. Exact: θ is an SPE with V(00)=(42,225), and there are 9 SPE, 3 pure and 6 mixed, none with a tie. Mixed SPE as (play in states 00,01,10,11; m = mixed; x*,y* = probability of action 0 of players 1,2): (10,01,10,m) x*=2-sqrt(130)/8, y*=(sqrt(13)-1)/4; (10,m,10,01) x*=(sqrt(559)-17)/8, y*=(sqrt(7)-1)/4; (10,m,10,10) x*=(3 sqrt(273)-21)/32, y*=(3 sqrt(5)-5)/4; (10,m,10,m) x*=63/74, y*=1/2; (m,01,10,01) x*=1/2, y*=1/2 (this is θ); (m,01,10,01) x*=3/10, y*=1/2. Pure SPE: (10,01,10,01), (10,01,10,10), (10,10,10,10). Numerical: the mixed blocks of all six are nonsingular (determinants about -5669, -3925, -7146, 8223768, 725.76, -622.2), and at τ=4,2,1,1/2,1/4,1/8,1/16 the rest point found by Newton's method in log-odds started from θ has all 8 tangent eigenvalues with negative real part. Not proved in Lean."
+    }
+  ]
+}

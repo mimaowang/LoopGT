@@ -1,0 +1,24 @@
+The conjecture is false: I proved the refutation in Lean. The audit reports `solution` as `proved`, using only the three standard axioms. It is one commit on this branch, not pushed. The Lean lint, commit-message, protected-path, result-review and freeze checks all pass.
+
+**Counterexample.** Two players, two actions, recall 1, discount 1/1000. Payoffs at the profiles (00, 01, 10, 11) are:
+- Player 0: −4000, 3996 − 1/1000, −3997, 4005
+- Player 1: 2, −1 − 1/1000, −2 − 2/1000, 1 − 2/1000
+
+This is an exact potential game. In its mixed equilibrium, both players mix 1/2–1/2 after 00, both play action 1 after 01, and both play action 0 after 10 or 11.
+
+**Why it works.** Player 0's payoff depends strongly on player 1's action, and continuation payoffs carry that dependence into state 00. There the two cross derivatives of the gains are about −2 and +6. Because their signs are opposite, the instability of mixed equilibria in ordinary potential games does not occur.
+
+**What the Lean proof shows:**
+- **Regular game:** every subgame perfect equilibrium is regular. The discount is so small that explicit error bounds cover all patterns of play at once.
+- **Nearby rest points:** for arbitrarily small τ there is a rest point arbitrarily close to the mixed equilibrium, by the inverse function theorem.
+- **Not unstable:** those rest points have no eigenvalue with positive real part, by an energy argument.
+
+I did not follow the planner's route. This game replaces the suggested candidate and needs no perturbation of payoffs or Sard-type argument.
+
+The proof shows "not linearly unstable", which is what the challenge asks. It does not separately prove that the rest points are stable, or that learning converges to them.
+
+ATTEMPT: proved refutation
+METHOD: Took a recall-1 exact potential game with discount 1/1000 and a payoff externality of order 1/discount, so that all subgame perfect equilibria are classified and shown regular by uniform error bounds; obtained rest points near the mixed equilibrium from the inverse function theorem with exp(-z/tau) extended smoothly to tau <= 0; and excluded eigenvalues with positive real part by an energy argument based on cross derivatives of opposite sign (about -2 and 6) in the one mixing state.
+OBSTACLE: none
+CANDIDATE: none
+SEARCHED: none
