@@ -120,6 +120,10 @@ check: *Unit tests* builds the site of every pull request. The deploying job
 alone has the permissions `pages: write` and `id-token: write`, and it runs no
 code of the repository.
 
+The site's address is the custom domain of the same settings. The pages and
+the files for agents name it, so a change of it changes `SITE_URL` in
+`loopgt/website/wording.py` and `agents/prompts/join.md` too.
+
 ### `merge.yml`
 
 Merges a pull request that needs no person by `ci/policy.json`. Below,
