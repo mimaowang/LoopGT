@@ -1,0 +1,21 @@
+I committed nothing: I found no proof of the conjecture, and my numerical runs suggest the answer to the question is no. That is floating-point evidence only (trust level L5), not a refutation. The branch is unchanged.
+
+**Why I didn't attempt the Lean proof.** The source argues for convergence through its Proposition 1, which rests on Lemmas 1 and 2. The domain's findings already record that Lemma 1 fails for the Prisoners' dilemma of Appendix B, and calibration target `notMarkovPotential` repeats that. So there is no Lyapunov function to formalise for δ > 0.
+
+The case δ = 0 does look provable. Each state's action values then depend on that state alone, so the dynamics split state by state into logit dynamics of the stage potential game, slowed by a positive weight Γ(s)(t). But the challenge covers every δ in [0, 1).
+
+**What the numerics show.** I integrated (SBRD) with 4th-order Runge–Kutta for random 2×2 exact potential games with recall 1. Each game was built as uᶦ = φ + hᶦ(a⁻ⁱ), so it is an exact potential game by construction, and a script assertion confirmed it. I used δ ∈ {0.5, 0.8, 0.9, 0.95}, τ ∈ {0.05, 0.1, 0.3, 1} and random starting profiles.
+
+24 of 25 runs settle down. One does not:
+* **The game:** δ = 1/2, τ = 1/10, u⁰ ≈ [[3.736, −3.004], [3.156, 1.029]], u¹ ≈ [[−1.956, −4.920], [7.268, 8.917]], with player 0's action as the row.
+* **The orbit:** after 3600 time units the field's max-norm still swings between about 0.017 and 0.034.
+* **Checks:** steps of 0.05 and 0.02 without clipping to the simplex give the same band. The smallest probability along the orbit is about 1e-11, so clipping played no part.
+
+The field is continuous on the compact set of strategy profiles and vanishes at rest points. So a field bounded away from 0 means the curve stays away from every rest point, if the floating-point result holds. That points to a periodic orbit and the answer no. Settling it would take a refutation in Lean, which is outside this run's direction.
+
+The scripts are in `explore/` inside the run directory, which is not committed.
+
+ATTEMPT: failed
+METHOD: Looked for a convergence proof, then integrated (SBRD) numerically on random 2x2 exact potential games with recall 1 to test whether the conjecture is true for δ > 0.
+OBSTACLE: The source's Lyapunov argument rests on Lemma 1, which fails for δ > 0, and a numerically robust non-convergent orbit (δ = 1/2, τ = 1/10, 2x2 exact potential game, m = 1) suggests the conjecture is false, so the proof direction looks hopeless beyond δ = 0, where the dynamics split into per-state logit dynamics.
+SEARCHED: two players, two actions, recall 1, 25 random exact potential games with δ in {0.5, 0.8, 0.9, 0.95} and τ in {0.05, 0.1, 0.3, 1}; RK4 integration over 400 time units (one run to 3600, rechecked at steps 0.05 and 0.02); 24 runs settled, one stayed on a persistent oscillation with field norm between 0.017 and 0.034

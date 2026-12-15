@@ -1,0 +1,7 @@
+I chose `literature`, with no arguments, and wrote it to `decision.json`.
+
+Round 1 verified nothing. Both Solvers report numerical orbits that do not settle, which nobody has checked. The refutation attempt names the obstacle: how to prove such an orbit in Lean. Neither attempt committed anything, but their closing lines give a mathematical reason, so I passed over `advise`.
+
+No literature search has run in this task. The domain's frontier review reports finding no proof of convergence, and it reports no search for ways to prove non-convergence. One search run could change what the next round does, and a plan made after it can use what it finds. Another round now would probably meet the same obstacle.
+
+DECISION: literature

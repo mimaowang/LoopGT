@@ -1,0 +1,19 @@
+The conjecture is false, and the refutation is proved in Lean. `python -m loopgt audit` reports `SbrdConvergenceRepeatedPotentialRefutation.solution` as `proved`, using only the three standard axioms. The Lean lint, the commit message check and both freeze checks pass, and the gate classes the commit as a solution. It is committed on this branch and not pushed. Until it is merged and sealed, its review level is `draft`.
+
+**The counterexample** has three players, two actions read as signs ±1, recall 1, δ = 1/2 and τ = 1/2. The payoffs are `u^i(a) = (log 3/4)·a_i(a_j + a_k) + (8 − log 3/4)·a_j a_k`. This is an exact potential game, with potential `(log 3/4)(a_0a_1 + a_0a_2 + a_1a_2)`.
+
+**Why an orbit fails to converge:**
+1. **Invariant plane.** Suppose everyone plays towards the majority of the last profile, with mean `p` if that profile was unanimous and `r` if it was not. (SBRD) keeps this form, so it reduces exactly to a planar system in `(p, r)`.
+2. **Interior rest point.** The only rest point with `p, r > 0` is (1/2, 1/2). An explicit positive definite quadratic form grows along the field near it, so it repels.
+3. **Other rest points.** At the rest points with `p = 0` or `r = 0`, `log p + log r` has positive drift, so no orbit inside the square can settle there.
+4. **Conclusion.** Convergence to rest points anywhere, in the plane or not, would make the smoothed best response minus the profile tend to 0. For the orbit starting at (1/4, 1/2), the previous two steps rule that out.
+
+The proof also shows that this orbit exists for all time, by Picard–Lindelöf on a clamped field.
+
+Before writing the Lean, I checked the reduction numerically against the full definitions at three points. They agreed to about 1e-15, and a simulated planar orbit kept oscillating. The proof uses none of this.
+
+ATTEMPT: proved refutation
+METHOD: Used sign-flip and player symmetry of a 3-player, 2-action, recall-1 exact potential game (δ = τ = 1/2) to reduce (SBRD) exactly to a planar system, then proved in Lean that every rest point in that plane repels (growing quadratic form at (1/2, 1/2), positive drift of log p + log r at the others), so the orbit from (1/4, 1/2) does not converge.
+OBSTACLE: none
+CANDIDATE: none
+SEARCHED: none

@@ -1,0 +1,7 @@
+{
+  "theorem": "LoopGT.AlgorithmicCollusion.SbrdConvergenceRepeatedPotentialRefutation.solution",
+  "statement": "LoopGT.AlgorithmicCollusion.SbrdConvergenceRepeatedPotentialRefutation.Stmt_solution",
+  "challenge": "sbrd_convergence_repeated_potential",
+  "side": "refutation",
+  "value": null
+}

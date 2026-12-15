@@ -1,0 +1,21 @@
+The round is planned: two Solvers on `refutation` and one on `proof`. `plan.json` passes the scheduler's own form check (`solve_planning.parse`), and I changed no file outside the run directory.
+
+**The new lead.** It is a 3-player game with exact numbers where (SBRD) looks non-convergent, and it is simple enough to attempt in Lean:
+- **Game:** two actions, recall 1, δ = 1/2, τ = 1. Payoffs are `u^i = J s_i(s_j+s_k) + D s_j s_k`, with `s = ±1`, `J = ln(3)/2` and `D = 6`. It is an exact potential game.
+- **Why it is easier:** its symmetric profiles form an invariant plane with a closed-form vector field. By a paper argument, not checked in Lean, the only rest point with both probabilities strictly between 1/2 and 1 is (3/4, 3/4), and it repels once `D` exceeds about 4.15. The other rest points in that part of the plane lie on two edges that also repel.
+- **What it avoids:** only local estimates are needed, not the trapping region that stopped the earlier refutation attempt.
+
+**What I checked, in floating point only:**
+- The plane formula matches the full 24-variable field, written from the Setup, to rounding error at random points (`D` = 2, 10 and 20).
+- The stability threshold matches the simulations.
+- At `D = 6` the orbit I ran settles into a cycle around (3/4, 3/4).
+
+None of this is a proof, and the plan tells the Solvers so.
+
+Both refutation routes use this same game, so if the game fails, both fail. They differ in how they get existence, symmetry and non-convergence. I also scanned two-player games and found some whose located rest points are all unstable. I left them out because they need three dimensions and their rest points have no closed form.
+
+The routes:
+
+- `refutation`, **Three-player symmetric plane, explicit lift, one Chetaev function**: now, because the plane makes every step explicit and one bounded function that must keep growing rules out every limit at once.
+- `refutation`, **General flow on G, symmetry by uniqueness, separate local exclusions**: now, because it gets around the hand-made lift of the first route, and its general existence lemma would serve any later candidate.
+- `proof`, **Test the planar three-player candidate, then look for a Lyapunov function**: now, because this direction looks false, so its best use is a cheap independent check of the candidate written directly from the Setup.
