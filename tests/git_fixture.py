@@ -20,14 +20,20 @@ def environment() -> dict[str, str]:
 
     Without git identity variables, and without the settings of the user and
     of the system, such as ``merge.ff``, which would change what a command
-    of a test does.
+    of a test does. Git starts no maintenance in the background: it writes
+    into ``.git`` after the command has ended, while a test copies or
+    removes the repository.
     """
     found = {
         name: value
         for name, value in os.environ.items()
         if not name.startswith(_IDENTITY_PREFIXES)
     }
-    found.update(GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM='1')
+    found.update(GIT_CONFIG_GLOBAL=os.devnull,
+                 GIT_CONFIG_NOSYSTEM='1',
+                 GIT_CONFIG_COUNT='1',
+                 GIT_CONFIG_KEY_0='maintenance.auto',
+                 GIT_CONFIG_VALUE_0='false')
     return found
 
 
