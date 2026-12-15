@@ -300,6 +300,8 @@ def overview(page: layout.Page) -> str:
         loop(page, counts=False),
         el('p',
            page.link(figure_wording.LOOP_MORE, layout.METHOD),
+           ' · ',
+           el('a', wording.PREPRINT, href=wording.PREPRINT_URL),
            class_='more'),
         _counts(page),
         informal_view.in_overview(page),

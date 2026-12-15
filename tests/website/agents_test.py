@@ -2,6 +2,7 @@
 
 import dataclasses
 import json
+import pathlib
 import re
 import unittest
 
@@ -30,6 +31,15 @@ class AgentsTest(fixture.SiteTestCase):
             f'- [{wording.AGENTS_CATALOGUE}]({wording.pages_url()}index.json)',
             found)
         self.assertIn(f'({wording.REPOSITORY_URL})', found)
+        self.assertIn(f'({wording.PREPRINT_URL})', found)
+
+    def test_the_instructions_name_the_address_of_the_site(self):
+        # They say which file may instruct an agent, by its address.
+        root = pathlib.Path(__file__).resolve().parents[2]
+        text = (root / 'agents/prompts/join.md').read_text(encoding='utf-8')
+        for path in ('join.md', 'index.json'):
+            self.assertIn(wording.pages_url() + path, text)
+        self.assertNotIn('github.io', text)
 
     def test_the_instructions_are_published_as_they_are(self):
         self.assertEqual(self._files()['join.md'], fixture.JOIN)

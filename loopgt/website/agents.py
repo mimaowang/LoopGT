@@ -289,6 +289,7 @@ def llms(page: layout.Page) -> str:
     browse = [f'- [{name}]({_address(path)})' for name, path in wording.PAGES]
     repository = f'[{wording.AGENTS_REPOSITORY}]({wording.REPOSITORY_URL})'
     browse.append(f'- {repository}')
+    browse.append(f'- [{wording.PREPRINT}]({wording.PREPRINT_URL})')
     return '\n'.join([
         f'# {wording.SITE_NAME}',
         '',
