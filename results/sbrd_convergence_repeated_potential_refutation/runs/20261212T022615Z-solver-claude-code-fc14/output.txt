@@ -1,0 +1,32 @@
+I did not prove a refutation, so there is nothing to commit and the branch is unchanged. I did find a strong numerical candidate for a counterexample, but numbers alone don't count as a refutation.
+
+**No shortcut in the definitions.** Disproving `stmt` means exhibiting a real (SBRD) solution that never settles near a rest point. The statement leaves no easier route:
+- The velocity is fully determined, and the vector field is smooth on the strategy profiles, so a "solution" can't be anything but a true solution.
+- Rest points always exist (the smoothed best response has a fixed point), so the convergence condition can't fail because there are none.
+- With discount factor δ = 0 the dynamics splits state by state into logit dynamics of a potential game, scaled by a positive weight. Those always converge, so a counterexample needs δ > 0.
+
+**The candidate.** I simulated games with 2 players, 2 actions and recall 1 in plain Python, using RK4 with exact stationary weights and matrix solves.
+- **Game:** action 0 is the first index. Player 0's payoffs are u⁰(00, 01, 10, 11) ≈ (2.4662, 1.9094, 2.8390, 1.8345); player 1's are u¹ ≈ (0.3568, 0.6793, 1.2084, 1.0832).
+- **It is in the question's class:** the payoff changes around the four-deviation cycle sum to 0, so it is an exact potential game.
+- **Parameters:** δ = 0.95, τ = 0.1, with a random interior starting point.
+- **What happens:**
+  - The orbit repeats roughly every 1250 time units: a slow drift with speed about 2·10⁻⁴, a pass near a rest point, then a fast excursion with speed about 2·10⁻².
+  - Step sizes 0.25 and 0.05 give the same trajectory, and the pattern holds up to time 20000.
+  - Newton's method found 13 rest points, and none lies near the drift or the excursion. One is P ≈ (0.0815 for player 0 and 0.7083 for player 1, in every state); the orbit passes close to P and then leaves it.
+- **Status:** this is floating-point evidence only (trust level L5). It suggests the answer to the question is no, but it is not a result.
+
+**What blocks a proof.** A machine-checked refutation would need three things in Lean, all very large:
+- an existence theorem for solutions on all of [0, ∞) for this 8-dimensional system;
+- a rigorous proof that some compact region away from every rest point traps the orbit;
+- exact bounds on the logits and on the inverse matrix in the continuation values, all without `native_decide`.
+
+The search ran in two passes:
+- **Random search:** about 3200 random exact potential games (8 runs of 400) under the settings above. Most cases flagged as slow ended up converging slowly; only the game above stood out as recurrent.
+- **Long re-checks:** 4000 time units on each flagged case.
+
+The scripts are in the run directory, under `work/`, which is not committed.
+
+ATTEMPT: failed
+METHOD: Ruled out loopholes in the definitions, then searched numerically for non-convergent (SBRD) orbits in 2-player, 2-action, recall-1 exact potential games, and found a recurrent orbit that passes near a saddle rest point and makes large excursions (δ = 0.95, τ = 0.1).
+OBSTACLE: A refutation must exhibit a true non-convergent solution, which needs Lean proofs of existence on all of [0, ∞), a trapping region away from all rest points and exact bounds on the logits and the continuation values; next, try that candidate (u⁰ ≈ (2.466, 1.909, 2.839, 1.834), u¹ ≈ (0.357, 0.679, 1.208, 1.083) on 00, 01, 10, 11) or look for a game with an invariant low-dimensional subspace where an explicit or monotone argument works.
+SEARCHED: about 3200 random 2-player, 2-action, recall-1 exact potential games (potential plus terms that depend only on the other player's action, half of them pure externalities), δ in {0.5, 0.8, 0.9, 0.95}, τ in {0.02, 0.05, 0.1, 0.3}; floating-point RK4 to time 400, flagged cases to time 4000; most converged slowly, one recurrent non-convergent orbit found at δ = 0.95, τ = 0.1, numerical only

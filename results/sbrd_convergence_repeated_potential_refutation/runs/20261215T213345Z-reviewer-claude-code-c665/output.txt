@@ -1,0 +1,18 @@
+I found no paper that answers the question or improves on the challenge's baseline, so the conclusion is `technique`. The findings are in `runs/20261215T213345Z-reviewer-claude-code-c665/literature.json`, which passes the pipeline's own form check. No other file in the work tree changed.
+
+**The question itself:** no source I found proves or refutes convergence of (SBRD) for repeated potential games with recall. The two citing papers I opened (arXiv 2411.12725 and 2610.36306) study other dynamics.
+
+**For a proof:**
+- The nearest positive theorem (Baudin and Laraki) needs identical interest and an entropy term shared by all players. The challenge has neither.
+- Leonardos et al. confirm in print that a potential game in every state need not be a Markov potential game. The source's Lemma 1 therefore can't be repaired by citing this literature.
+
+**For a refutation:** these look usable, but none has been tried on (SBRD).
+- **No periodic orbit needed:** Benaïm, Hofbauer and Hopkins use a best-response gap function that grows near a rest point. If that holds near every rest point, an orbit with a positive gap never converges.
+- **Where to look for candidates:** the file gives an explicit logit system with a stable cycle, a formula for screening rest points, the gain a feedback loop of three or more coordinates needs, and a small game with cyclic incentives.
+- **Existence for all time in Lean:** attempt 2 named this as an obstacle. Mathlib already has the main lemma, and the finding says how to adapt it to the simplex.
+
+**My own remark:** I added one point that is in no source, marked as mine. At every rest point the trace of the Jacobian is negative, so no rest point repels in the full space. The gap argument therefore has to work inside an invariant symmetric subspace. A quick numerical check on 12 small games agreed, but it is not a proof.
+
+I read most sources only in part, sometimes in a working-paper version. Each record says which sections I read.
+
+LITERATURE: technique

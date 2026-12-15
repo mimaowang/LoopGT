@@ -1,0 +1,7 @@
+I chose `plan`, with all three Solvers of the next round on `refutation`.
+
+- **Why not another round straight away:** round 1 verified nothing. Both Solvers reported numerical orbits that do not settle, and nobody has checked these. The refutation attempt stopped at proving such an orbit in Lean.
+- **Why a plan is worth one run:** the literature search has since listed several different ways around that obstacle. A plan can give each Solver its own route, so they don't repeat the same random search.
+- **Why no Solver on `proof`:** that attempt called its own direction hopeless for positive discount, and nothing in the search answers its obstacle. About 5.9M of the 7.4M token cap is left, which should pay for the plan and the round after it.
+
+DECISION: plan

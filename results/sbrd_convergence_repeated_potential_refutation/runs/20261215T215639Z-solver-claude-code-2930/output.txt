@@ -1,0 +1,17 @@
+The conjecture is false, and the refutation is fully proved in Lean. `python -m loopgt audit algorithmic_collusion --only solution` reports `proved`, using only the three standard axioms. The proof is committed on this branch as `08fc132`; I did not push it or open a pull request.
+
+**Counterexample.** There are three players with two actions each, recall 1, δ = 1/2 and τ = 1/2. Every player gets `ln 3` if all three play the same action, plus `8 − ln 3` if the two *other* players agree. The first term is an exact potential. The second depends only on the others' actions, so the stage game is an exact potential game.
+
+**Why (SBRD) does not converge:**
+1. **Invariant plane.** Let every player play the last profile's majority action with probability (1+X)/2 if that profile was unanimous, and (1+Z)/2 otherwise. The smoothed best response keeps this form: it sends (X, Z) to (tanh(KX), tanh(KZ)), with the same factor K(X, Z) in both. (SBRD) therefore becomes an explicit planar system.
+2. **Interior rest point.** The only rest point with X, Z > 0 is (1/2, 1/2). The form 3u² − 10uv + 9v², with u and v the distances from that point, never decreases along the flow nearby, so no other orbit can converge to it.
+3. **Boundary rest points.** At any rest point with X = 0 or Z = 0, K > 1, so a small positive coordinate grows and the orbit is pushed away.
+4. **Conclusion.** The orbit from (3/4, 1/2) exists for all time and has a limit point that is not a rest point. The set of rest points is closed, so the orbit does not converge to it.
+
+**Other checks.** `freeze check` passes, also against `origin/main`. The Lean lint, protected-path, commit-message and result-review gates pass on the commit. `loopgt status` reports the ledger OK and lists the solution as a draft, because it is not sealed yet. I did not run the Python unit tests, since no Python code changed.
+
+ATTEMPT: proved refutation
+METHOD: Found a three-player, two-action, recall-1 exact potential game (δ = τ = 1/2, payoff ln 3 if all agree plus 8 − ln 3 if the two others agree) whose (SBRD) has an exactly invariant plane, and proved in Lean that a planar orbit there exists for all time and cannot converge, because the only interior rest point is a source and the boundary rest points repel into the interior.
+OBSTACLE: none
+CANDIDATE: none
+SEARCHED: none

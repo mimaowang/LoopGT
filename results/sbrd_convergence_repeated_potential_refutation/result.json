@@ -1,0 +1,26 @@
+{
+  "id": "sbrd_convergence_repeated_potential_refutation",
+  "title": "Q33: a refutation of the conjecture",
+  "domain": "algorithmic_collusion",
+  "result_class": "property",
+  "claim": "Solves the challenge algorithmic_collusion@sbrd_convergence_repeated_potential of Q33: a refutation of the conjecture.",
+  "trust_level": "L1",
+  "status": "candidate",
+  "lean_theorem": "LoopGT.AlgorithmicCollusion.SbrdConvergenceRepeatedPotentialRefutation.solution",
+  "certificates": [],
+  "review_verdict": null,
+  "review_significance": null,
+  "human_signoff": null,
+  "research_run": null,
+  "review_run": null,
+  "unverified_sources": [],
+  "solves": {
+    "challenge": "algorithmic_collusion@sbrd_convergence_repeated_potential",
+    "side": "refutation",
+    "value": null
+  },
+  "declared": {
+    "agent": "Claude Code",
+    "model": "claude-opus-5-5"
+  }
+}

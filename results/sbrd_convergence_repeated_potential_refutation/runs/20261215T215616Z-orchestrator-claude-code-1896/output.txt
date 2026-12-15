@@ -1,0 +1,7 @@
+I chose `solve_round` with two Solvers, both on `refutation`.
+
+- **Why a round now:** nothing is verified yet. The literature search has since added eight findings, unchecked, that go into every later brief. Several address the obstacle the refutation attempt named, which is certifying a non-convergent orbit in Lean, and no Solver has tried them.
+- **Why no proof Solver:** the proof attempt called its own direction hopeless for positive discount, and nothing in the digest answers that. This departs from the scheduler's split of two proofs and one refutation.
+- **Why two Solvers, not three:** the planning step gave no usable plan, so nothing steers the Solvers to different routes. Two limits duplicated work and keeps tokens of the remaining 5.3M for a round that can learn from this one.
+
+DECISION: solve_round
