@@ -48,6 +48,39 @@ class LastTextTest(fixture.SiteTestCase):
         self.assertEqual(listed['toy_tree_games'].left[:10], day)
         self.assertEqual(listed['toy_old_games'].parts, {})
 
+    def test_a_question_listed_and_answered_in_one_merge_keeps_its_text(self):
+        # The merge leaves frontier.md as it was, so the text stands in no
+        # version of the main line, and git's simplified history skips it.
+        register = json.loads(json.dumps(fixture.REGISTER))
+        register['toy_fast_games'] = {
+            'number': max(entry['number'] for entry in register.values()) + 1,
+            'title': 'Fast games',
+            'listed': '2026-12-02',
+            'status': 'open',
+        }
+        main = self.git('rev-parse', '--abbrev-ref', 'HEAD').strip()
+        self.git('switch', '-q', '-c', 'paper/toy')
+        self.commit({
+            'domains/toy/frontier.md':
+                fixture.FRONTIER.rstrip('\n') + '\n\n## Fast games\n\n'
+                '*   **Id.** `toy_fast_games`\n'
+                '*   **Question.** How fast is a game?\n',
+            'domains/toy/questions.json':
+                json.dumps(register),
+        })
+        register['toy_fast_games'].update(status='answered',
+                                          answered_by='better_bound')
+        self.commit({
+            'domains/toy/frontier.md': fixture.FRONTIER,
+            'domains/toy/questions.json': json.dumps(register),
+        })
+        self.git('switch', '-q', main)
+        self.git('merge', '-q', '--no-ff', '-m', 'Merge the paper', 'paper/toy')
+        listed = {q.question_id: q for q in self.corpus().model('toy').retired}
+        self.assertEqual(listed['toy_fast_games'].parts['Question'],
+                         'How fast is a game?')
+        self.assertTrue(listed['toy_fast_games'].left)
+
     def test_the_last_text_is_the_newest_that_held_the_question(self):
         retired = models.Question('Tree games', 'toy_tree_games', {}, 1,
                                   'toy_tree_games', 'answered')
