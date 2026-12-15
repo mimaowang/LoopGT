@@ -411,6 +411,7 @@ def brief(challenge: challenges.Challenge,
             solve_briefs.earlier_line(attempt, with_side=True)
             for attempt in solvers
         ]
+        lines += ['', solve_briefs.UNCHECKED]
     ledger_ = [
         attempt for attempt in attempts
         if attempt.get('lemmas') and attempt['number'] in kept

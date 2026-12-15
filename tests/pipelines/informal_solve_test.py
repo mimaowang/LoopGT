@@ -17,6 +17,7 @@ from loopgt.pipelines import informal_selftest
 from loopgt.pipelines import informal_solve
 from loopgt.pipelines import pipeline
 from loopgt.pipelines import solve
+from loopgt.pipelines import solve_briefs
 from loopgt.records import informal
 from loopgt.records import informal_new
 from loopgt.records import scaffold
@@ -290,7 +291,8 @@ class RoundsTest(SolveTestCase):
             'the dual is weak.\n'
             '*   `upper`, run `s2`: not verified, 8/5. Method: a potential. '
             'Obstacle: a case of three players. Searched without success: '
-            'weights up to 10.\n\nIn this run: ', agent.tasks[1])
+            f'weights up to 10.\n\n{solve_briefs.UNCHECKED}\n\nIn this run: ',
+            agent.tasks[1])
         self.assertNotIn('`s3`', agent.tasks[1])
         self.assertEqual(len(informal_solve.solver_attempts(self.root, UNIT)),
                          3)

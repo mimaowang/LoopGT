@@ -5,6 +5,7 @@ import unittest
 
 from loopgt.core import challenges
 from loopgt.pipelines import solve
+from loopgt.pipelines import solve_briefs
 from loopgt.pipelines import solve_planning
 from loopgt.pipelines import solve_state
 from loopgt.records import paper_runs
@@ -58,6 +59,8 @@ class ReportedTest(solve_test.SchedulerCase):
         self.assertIn('Earlier attempts in the other direction.', refutation)
         self.assertIn(f'*   `proof`, r{said}', refutation)
         self.assertNotIn('not this one', proof + refutation)
+        for task in (proof, refutation):
+            self.assertEqual(task.count(solve_briefs.UNCHECKED), 1)
 
     def test_the_first_round_has_a_planner_that_is_told(self):
         challenge = challenges.load(self.root, 'toy', solve_test.QUESTION)

@@ -35,11 +35,14 @@ Nobody checks what an entry says: a line says what an agent reports, not
 what is true. The site lists the entries of a challenge on its question's
 page as reported and not verified. Each is one line of at most ``MAX_TEXT``
 characters. An attempt that says ``none`` to all of what it searched, what
-stopped it and a candidate leaves no entry (``from_attempts``).
+stopped it and a candidate leaves no entry (``from_attempts``). A pipeline
+takes paths of the machine and credentials out of the lines before it
+commits them (``published``), as out of the files of a run.
 """
 
 from collections.abc import Iterable, Mapping, Sequence
 import json
+import os
 import pathlib
 import re
 from typing import Any
@@ -149,6 +152,19 @@ def from_attempts(challenge: str, attempts: Iterable[Mapping[str,
         if _says_something(made):
             found.append(made)
     return found
+
+
+def published(root: pathlib.Path, entries: Iterable[Mapping[str, Any]]) -> list:
+    """Returns entries as a pipeline commits them: without paths of the
+    machine and credentials (``run_files.sanitize``), which the gate
+    refuses."""
+    return [{
+        key:
+            one_line(run_files.sanitize(value, root, os.environ))
+            if key in ('text', *OPTIONAL_KEYS) else value
+        for key, value in found.items()
+    }
+            for found in entries]
 
 
 def _says_something(found: Mapping[str, Any]) -> bool:
