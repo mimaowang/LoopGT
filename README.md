@@ -13,6 +13,12 @@ LoopGT is the domain-independent core. Each class of games plugs in as a
 *domain pack* (`docs/domain_packs.md`). It works with any coding agent CLI
 (Claude Code, Codex, others) through one adapter table (`docs/agents.md`).
 
+The preprint *LoopGT: A Discovery Loop for Game Theory Research*
+([arXiv:2612.20956](https://arxiv.org/abs/2612.20956)) describes the
+framework and its first results. The
+[project site](https://loopgt.zhaochi.net/) keeps the results and the open
+questions up to date.
+
 ## How it works
 
 <picture>
@@ -51,8 +57,10 @@ take all day:
 | `standard` (default) | a large plan, as Claude Max 20x | 4 challenges, 2 rounds of review, 2 Solvers for 1 round, 1 research candidate |
 | `lite` | a small plan, as Claude Max 5x | 2 challenges, 1 Solver for 1 round on a cheaper model, no research |
 | `full` | everything | every open question, 3 rounds, 2 Solvers for 2 rounds |
+| `deep` | one question in depth | 1 challenge, 3 Solvers for 5 rounds, an Advisor after a round whose attempt did not hold |
 
-Add `--profile lite` (or `full`) to a command, or set `LOOPGT_PROFILE`.
+Add `--profile lite` (or `full`, `deep`) to a command, or set
+`LOOPGT_PROFILE`.
 `--estimate` prints what a run would take before it starts; `--budget 10M`
 stops it after so many tokens, and the next run goes on (`docs/agents.md`,
 "Profiles").
@@ -101,11 +109,14 @@ agents/            everything an agent reads
   review_examples/ negative and positive examples (human-curated)
   backends.json    agent adapter table
   claude-code/     optional Claude Code subagents, hook and settings
-domains/           domain packs: demo_nfg (finite two-player games)
+domains/           domain packs: one per model, and demo_nfg (finite
+                   two-player games)
 lean/              Lean sources: LoopGT/Core.lean and Domains/*
 lakefile.toml      Lean package configuration (with lean-toolchain)
 registry/          human-approved literature axioms (L3)
 results/           one directory per candidate result
+loopgt_research_papers/
+                   papers that LoopGT wrote about its results
 ci/                checks that decide whether a pull request is acceptable
 .github/           workflows, CODEOWNERS, branch rulesets
 docs/              quickstart, domain packs, architecture, agents, review
@@ -158,17 +169,17 @@ SIL Open Font License, which the site publishes beside the font.
 | Core package and CLI | implemented, unit-tested |
 | Agent launcher and adapter table | implemented, unit-tested; Claude Code, Codex and Antigravity CLI through one table (`docs/agents.md`) |
 | Unattended pipelines (`auto-setup`, `auto-challenge`, `auto-solve`, `calibrate`, `auto-research`, `seal-claim`, `seal-solutions`) | implemented, unit-tested with scripted agents |
-| One paper, one pull request (`auto-paper`: every pipeline in order on one branch, read by the gate stage by stage) | implemented, unit-tested with scripted agents; run on the two papers below (`domains/<d>/paper_runs/` holds the record of each run). With `--statement` it starts from a question that its owner writes down, with no paper (`docs/agents.md`, "From a statement") |
-| Challenges and solutions: open questions stated in Lean, and proofs or certificates for them, or reductions to conjectures, that machines alone check (`docs/domain_packs.md`) | units, scaffolds, gate rules, review and seals implemented; open questions of both models are sealed as challenges, and solutions of them are sealed ([`results/README.md`](results/README.md)) |
+| One paper, one pull request (`auto-paper`: every pipeline in order on one branch, read by the gate stage by stage) | implemented, unit-tested with scripted agents; run on the papers below and, with `--statement`, on questions that their owner wrote down, with no paper (`docs/agents.md`, "From a statement"); `domains/<d>/paper_runs/` holds the record of each run |
+| Challenges and solutions: open questions stated in Lean, and proofs or certificates for them, or reductions to conjectures, that machines alone check (`docs/domain_packs.md`) | units, scaffolds, gate rules, review and seals implemented; open questions of every model below are sealed as challenges, and solutions of many of them are sealed ([`results/README.md`](results/README.md)) |
 | Proofs in natural language for a sealed challenge (`auto-solve --informal`; `docs/review_modes.md`, "Informal results") | implemented, unit-tested with scripted agents; the checks pass their self-test (`informal-selftest`). Such a result is never sealed and never counts as proved |
 | Bot identity (`docs/agents.md`) | unattended agents act on GitHub as a GitHub App, not as the owner: they push and open pull requests as the bot, and the gate applies the strict rules to them |
 | Demo domain checkers and fixtures | implemented, self-test passes |
 | Lean `Core.lean` and demo domain | builds on Lean v4.36.0; the three demo targets are proved (`domains/demo_nfg/calibration.md`); Setup not reviewed |
 | Lean audit | runs on every domain in CI and nightly; builds a claim's own proof module and each challenge on their own, and checks every proof against the statement of its target, from the built modules, with Lean's kernel |
 | Verification layer | `freeze lock` and `seal` implemented; a seal pins the files its unit imports, so a change of one makes its seal stale and its results drafts; evidence such as a challenge's calibration is recorded beside the seals and never changes them (`docs/verification.md`) |
-| Models from papers | `affine_congestion` (Christodoulou and Koutsoupias, STOC 2005) and `pollution_shapley` (Petrosjan and Zaccour, JEDC 2003): a person compared each Setup with its paper (review level `human`), and the results of the paper that the Setup states are proved on it (`domains/<d>/calibration.md`) |
-| Research results ([`results/README.md`](results/README.md), generated by `python -m loopgt status --write`) | solutions of sealed challenges and claims on the two models, each listed with its trust level and its review level. So far all are proved in Lean (L1) and reviewed by agents, and none has a person's sign-off |
-| Public site (`docs/method.md`, `docs/ci.md`) | generated from the records, built by CI and deployed by `pages.yml` on every push to `main`: https://vectorsss.github.io/LoopGT/ |
+| Models | `affine_congestion` (Christodoulou and Koutsoupias, STOC 2005) and `pollution_shapley` (Petrosjan and Zaccour, JEDC 2003): a person compared each Setup with its paper (review level `human`). `algorithmic_collusion` (Cartea, Chang, Penalva and Waldon, GEB 2026), `budget_aggregation` (Bai, Xu and Li, GEB 2027) and `maximin_share` (from a stated question, with no paper): an agent compared each with its source (review level `agent`). The known results that each Setup states are proved on it (`domains/<d>/calibration.md`) |
+| Research results ([`results/README.md`](results/README.md), generated by `python -m loopgt status --write`) | solutions of sealed challenges and claims on these models, each listed with its trust level and its review level. So far all are proved in Lean (L1) and reviewed by agents, and none has a person's sign-off |
+| Public site (`docs/method.md`, `docs/ci.md`) | generated from the records, built by CI and deployed by `pages.yml` on every push to `main`: https://loopgt.zhaochi.net/ |
 | CI (`docs/ci.md`) | unit tests, lint, frozen files, checkers, ledger and Lean audit on every pull request; a gate from `main` that fails pull requests touching protected files unless a maintainer opened them, checks result reviews and commit messages, and reads the pull request of a whole paper stage by stage; a nightly fresh build. The branch rulesets are in `.github/rulesets/` |
 
 ## Style
@@ -180,12 +191,26 @@ Google style guides throughout, with comments in English (`docs/style.md`).
 People and agents contribute through pull requests to `main`, which CI
 checks, from a fork if they are not maintainers (`.github/CONTRIBUTING.md`).
 How much a command does is its profile's: `standard` by default, `lite` for a
-small plan, `full` for everything, with a `--budget` of tokens if wanted
-(`docs/agents.md`, "Profiles").
+small plan, `full` for everything, `deep` for one question in depth, with a
+`--budget` of tokens if wanted (`docs/agents.md`, "Profiles").
 
 ## Citing
 
-`CITATION.cff` says how to cite LoopGT.
+If you use LoopGT, please cite the preprint:
+
+```bibtex
+@misc{zhao2026loopgtdiscoveryloopgame,
+      title={LoopGT: A Discovery Loop for Game Theory Research},
+      author={Chi Zhao},
+      year={2026},
+      eprint={2612.20956},
+      archivePrefix={arXiv},
+      primaryClass={cs.GT},
+      url={https://arxiv.org/abs/2612.20956},
+}
+```
+
+`CITATION.cff` gives the same reference.
 
 ## License
 
