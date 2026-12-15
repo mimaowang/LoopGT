@@ -256,6 +256,23 @@ class WriteTest(_TestCase):
         solve_delivery.write(self.root, LOWER, found)
         self.assertEqual((result / unit_runs.FILE_NAME).read_text(), before)
 
+    def test_paths_of_the_machine_stay_out_of_what_was_reported(self):
+        self.run_of(FIRST)
+        home = pathlib.Path.home()
+        said = searched.entry(UNIT,
+                              'lower',
+                              FIRST,
+                              '',
+                              obstacle=f'see {self.root}/runs/x and {home}/y',
+                              candidate='a start at 17/12')
+        self.assertTrue(searched.problems([said]))
+        solve_delivery.write(
+            self.root, LOWER,
+            solve_delivery.Carried(runs=(FIRST,), searched=(said,)))
+        kept = searched.parse((self.root / searched.path(LOWER)).read_text())
+        self.assertEqual(kept, [{**said, 'obstacle': 'see ./runs/x and ~/y'}])
+        self.assertEqual(searched.problems(kept), [])
+
     def test_a_run_that_is_gone_takes_what_it_searched_along(self):
         self.run_of(FIRST)
         found = solve_delivery.Carried(runs=(FIRST, SECOND),

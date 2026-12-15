@@ -859,7 +859,7 @@ and no other result skips the review rules above and follows these
     `auto-solve` writes it (`docs/agents.md`, "Solving one challenge"):
     the record of its runs, `results/<id>/runs.json`, the published files
     of those runs, `results/<id>/runs/<run id>/`, and what its Solvers
-    searched without success, `results/<id>/searched.json`
+    reported of their attempts, `results/<id>/searched.json`
     (`loopgt/records/searched.py`). The records of runs have the form that
     "Records of runs" (below) asks of every record; `searched.json` has
     its form, is about the solution's challenge, and names only directions

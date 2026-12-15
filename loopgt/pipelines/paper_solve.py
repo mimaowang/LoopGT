@@ -6,7 +6,7 @@ best verified attempt of each direction is merged in a ``solve`` stage,
 ``solve <d>:<claim>``, whose branch holds one commit: the solution's files,
 taken from the attempt's commit, and what the solution carries of how it
 was made, the record of its runs with their published files and what its
-Solvers searched without success. ``solve_delivery`` writes them and says
+Solvers reported of their attempts. ``solve_delivery`` writes them and says
 which run goes with which solution, as for a solution that ``auto-solve``
 delivers. They come with the solution: under the strict rules, which a
 ``solve`` stage gets, nothing of a solution changes once it is added.

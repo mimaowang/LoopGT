@@ -40,8 +40,33 @@ class EntriesTest(unittest.TestCase):
             'run_id': _RUN,
             'text': 'n <= 6; exhaustive; none below 2'
         }])
-        long = searched.entry('toy@q', 'upper', _RUN, 'x' * 1000)
+        long = searched.entry('toy@q', 'upper', _RUN,
+                              'x' * (searched.MAX_TEXT + 1))
         self.assertEqual(len(long['text']), searched.MAX_TEXT)
+
+    def test_from_attempts_keeps_what_stopped_it_and_its_candidate(self):
+        found = searched.from_attempts('toy@q', [{
+            'side': 'proof',
+            'run_id': _RUN,
+            'method': 'a potential',
+            'obstacle': 'the case of\n four players',
+            'candidate': 'None.',
+            'searched': 'none'
+        }, {
+            'side': 'proof',
+            'run_id': _RUN,
+            'method': 'only a method',
+            'obstacle': 'none'
+        }])
+        self.assertEqual(found, [{
+            'challenge': 'toy@q',
+            'side': 'proof',
+            'run_id': _RUN,
+            'text': '',
+            'method': 'a potential',
+            'obstacle': 'the case of four players',
+        }])
+        self.assertEqual(searched.problems(found), [])
 
     def test_the_form_of_an_entry(self):
         good = searched.entry('toy@q', 'proof', _RUN, 'trees; by hand; none')
@@ -65,6 +90,16 @@ class EntriesTest(unittest.TestCase):
             ({
                 **good, 'text': 'a\nb'
             }, '"text" is one line'),
+            ({
+                **good, 'text': '',
+                'method': 'a method alone'
+            }, '"text" is one line'),
+            ({
+                **good, 'candidate': 'none'
+            }, '"candidate" is one line'),
+            ({
+                **good, 'obstacle': 'sk-ant-' + 'c' * 40
+            }, 'looks like a credential'),
             ({
                 **good, 'text': 'sk-ant-' + 'c' * 40
             }, 'looks like a credential'),

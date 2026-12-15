@@ -19,6 +19,7 @@ from typing import Any
 
 from loopgt.records import frontier
 from loopgt.records import questions as questions_lib
+from loopgt.website import attempts_wording
 from loopgt.website import layout
 from loopgt.website import markdown
 from loopgt.website import models
@@ -122,10 +123,13 @@ def _bound(bound: models.Bound) -> dict:
 
 
 def _searched(entry: dict) -> dict:
-    """Returns what a Solver said it searched without success as data."""
+    """Returns what a Solver reported of its attempt as data."""
     return {
         'side': entry['side'],
-        'text': entry['text'],
+        'method': entry.get('method'),
+        'obstacle': entry.get('obstacle'),
+        'candidate': entry.get('candidate'),
+        'text': entry['text'] or None,
         'run': entry['run_id'],
         'result': entry['result'] or None,
         'paper': entry['paper'] or None,
@@ -133,21 +137,29 @@ def _searched(entry: dict) -> dict:
     }
 
 
-def searched_line(entry: dict, result: str) -> str:
-    """Returns what a Solver said it searched without success, in words.
+def attempt_head(entry: dict, result: str) -> str:
+    """Returns which attempt a Solver reported, in words.
 
     Args:
         entry: The entry, with where it is kept (``models.Challenge``).
         result: How to show the solution that brought it, if one did.
     """
     if entry['result']:
-        where = wording.SEARCHED_WITH.format(result=result)
+        where = attempts_wording.WITH_SOLUTION.format(result=result)
     else:
-        where = wording.SEARCHED_IN_PAPER.format(paper=entry['paper'])
-    return wording.SEARCHED_LINE.format(side=entry['side'],
-                                        text=entry['text'],
+        where = attempts_wording.IN_PAPER.format(paper=entry['paper'])
+    return attempts_wording.HEAD.format(side=entry['side'],
                                         run_id=entry['run_id'],
                                         where=where)
+
+
+def attempt_parts(entry: dict) -> list[str]:
+    """Returns what a Solver reported of its attempt, a line for each
+    part."""
+    return [
+        f'{label}: {entry[key]}' for key, label in attempts_wording.PARTS
+        if entry.get(key)
+    ]
 
 
 def bound_line(bound: models.Bound, result: str) -> str:
@@ -259,12 +271,14 @@ def _challenge_lines(page: layout.Page, question: models.Question) -> list[str]:
             for bound in challenge.history
         ]
     if challenge.searched:
-        lines += ['', f'## {wording.SEARCHED}', '', wording.SEARCHED_LEAD, '']
         lines += [
-            '*   ' +
-            searched_line(entry, _address(layout.result_path(entry['result'])))
-            for entry in challenge.searched
+            '', f'## {attempts_wording.TITLE}', '', attempts_wording.LEAD, ''
         ]
+        for entry in challenge.searched:
+            head = attempt_head(entry,
+                                _address(layout.result_path(entry['result'])))
+            lines.append(f'*   {head}')
+            lines += [f'    *   {part}' for part in attempt_parts(entry)]
     return lines
 
 

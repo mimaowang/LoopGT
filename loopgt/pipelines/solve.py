@@ -58,14 +58,17 @@ The brief
 
 A Solver's task (``solve_briefs``) names the challenge and its direction,
 the best value that a solution on the base or an earlier attempt proves on
-each side, and the method, the obstacle and what was searched without
-success of each earlier attempt in that direction, from the lines that end
-its run. A verified attempt's branch stays, so that a later Solver can read
-its proof with ``git show``. The runs that a Solver started are kept with
-its own. Where an informal result stands in its direction, the brief names
-its proof, for the Solver to prove its lemmas in Lean, and the planner
-reads the same line. With notes of an Advisor in force, the brief has them
-(below, "Advice").
+each side, and the method, the obstacle, the candidate and what was searched
+without success of each earlier attempt in that direction, from the lines
+that end its run. For a conjecture it has those of the other direction too:
+what a search for a proof meets can be what refutes it. The earlier attempts
+are those of this machine and those that the repository reports
+(``solve_state.earlier``), so a fresh clone goes on from them. A verified
+attempt's branch stays, so that a later Solver can read its proof with
+``git show``. The runs that a Solver started are kept with its own. Where an
+informal result stands in its direction, the brief names its proof, for the
+Solver to prove its lemmas in Lean, and the planner reads the same line.
+With notes of an Advisor in force, the brief has them (below, "Advice").
 
 It also says how many processes or threads that compute a Solver may have
 at a time, which the run's environment holds too (``solve_briefs.limit``).
@@ -122,9 +125,9 @@ cannot mean what it says: nothing is kept, and the outcome says so.
 
 Every attempt is recorded in ``runs/solve/<domain>@<question>.json``, which
 is not committed; run again on the same challenge, the scheduler goes on
-from the rounds it ran. What an attempt says it searched without success
-is kept with it as ``searched``; the pipelines that deliver the attempts
-keep it in the repository, as reported (``loopgt.records.searched``).
+from the rounds it ran. The lines that end an attempt's run are kept with
+it; the pipelines that deliver the attempts keep them in the repository, as
+reported (``loopgt.records.searched``).
 """
 
 from collections.abc import Mapping, Sequence
@@ -426,14 +429,13 @@ class _Scheduler:
             A route for each Solver of the round, or none: without a plan,
             or with one that cannot be used.
         """
-        attempts = self.state['attempts']
         context = self._context()
         text = solve_planning.task(self.challenge, sides, [
             *solve_briefs.standing_lines(best), *solve_briefs.informal_lines(
                 solve_briefs.informal_proofs(self.root, self.challenge))
         ], [
             solve_briefs.earlier_line(attempt, with_side=True)
-            for attempt in solve_state.finished(attempts)
+            for attempt in self.earlier()
         ])
         run_id, routes = solve_planning.make(
             context, self.repository, self.challenge, self.base, text,
@@ -528,6 +530,11 @@ class _Scheduler:
         return (f'run {run_id}: {found.conclusion}, {len(found.findings)} '
                 f'finding(s). {found.summary}')
 
+    def earlier(self) -> list[Mapping]:
+        """The earlier attempts that a brief and a plan list
+        (``solve_state.earlier``)."""
+        return solve_state.earlier(self.root, self.unit, self.state['attempts'])
+
     def jobs(self, best: Mapping[str, dict], sides: Sequence[str],
              routes: Sequence[solve_planning.Route]) -> list[_Job]:
         """The runs of the next round: a Solver for each of ``sides``, the
@@ -538,13 +545,9 @@ class _Scheduler:
         proofs = solve_briefs.informal_proofs(self.root, self.challenge)
         noted = solve_advice.notes(self._notes_file())
         found_in_print = solve_literature.finding_lines(self.searches())
+        earlier = self.earlier()
         for index, side in enumerate(sides):
             number += 1
-            earlier = [
-                attempt
-                for attempt in solve_state.finished(self.state['attempts'])
-                if attempt['side'] == side
-            ]
             branch = self.repository.free_name(
                 f'{delivery.AGENT_PREFIX}solve-'
                 f'{delivery.slug(self.challenge.question)}-{side}-'
@@ -606,10 +609,7 @@ class _Scheduler:
             'value': None,
             'commit': None,
             'problems': [],
-            'method': lines.get('METHOD', ''),
-            'obstacle': lines.get('OBSTACLE', ''),
-            'said': lines.get('ATTEMPT', ''),
-            'searched': lines.get('SEARCHED', ''),
+            **solve_state.said(lines),
         }
         if not record.ok:
             attempt['problems'] = [

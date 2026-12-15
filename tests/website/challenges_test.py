@@ -11,6 +11,7 @@ from loopgt.core import seal
 from loopgt.records import paper_runs
 from loopgt.records import searched
 from loopgt.records import unit_runs
+from loopgt.website import attempts_wording
 from loopgt.website import build
 from loopgt.website import chain_wording
 from loopgt.website import figure_wording
@@ -509,8 +510,13 @@ class ChallengeTest(fixture.SiteTestCase):
         ]
         paper = paper_runs_test.record()
         paper['searched'] = [
-            searched.entry(_UNIT, 'upper', unit_runs_test.RESEARCH,
-                           'trees of depth 3; by hand; nothing below 2'),
+            searched.entry(_UNIT,
+                           'upper',
+                           unit_runs_test.RESEARCH,
+                           'trees of depth 3; by hand; nothing below 2',
+                           method='a potential',
+                           obstacle='trees of depth 4',
+                           candidate='the tree with weights 3, 5, 7'),
             lines[0],
         ]
         self.commit({
@@ -527,6 +533,9 @@ class ChallengeTest(fixture.SiteTestCase):
         entry = json.loads(files['index.json'])['questions'][0]
         self.assertEqual(entry['challenge']['searched'], [{
             'side': 'lower',
+            'method': None,
+            'obstacle': None,
+            'candidate': None,
             'text': 'n <= 6; exhaustive; none',
             'run': run_id,
             'result': 'tree_lower_7_over_4',
@@ -534,6 +543,9 @@ class ChallengeTest(fixture.SiteTestCase):
             'verified': False,
         }, {
             'side': 'upper',
+            'method': 'a potential',
+            'obstacle': 'trees of depth 4',
+            'candidate': 'the tree with weights 3, 5, 7',
             'text': 'trees of depth 3; by hand; nothing below 2',
             'run': unit_runs_test.RESEARCH,
             'result': None,
@@ -541,17 +553,25 @@ class ChallengeTest(fixture.SiteTestCase):
             'verified': False,
         }])
         card = files['q/1.md']
-        self.assertIn(f'\n## {wording.SEARCHED}\n\n{wording.SEARCHED_LEAD}',
-                      card)
         self.assertIn(
-            f'*   lower: n <= 6; exhaustive; none (run {run_id}, with the '
-            f'solution {wording.pages_url()}results/tree_lower_7_over_4.html'
-            ')\n', card)
-        self.assertIn('in the record of paper/toy-1202-1000)', card)
+            f'\n## {attempts_wording.TITLE}\n\n{attempts_wording.LEAD}', card)
+        self.assertIn(
+            f'*   lower (run {run_id}, with the solution '
+            f'{wording.pages_url()}results/tree_lower_7_over_4.html)\n'
+            '    *   Searched without success: n <= 6; exhaustive; none\n',
+            card)
+        self.assertIn(
+            'in the record of paper/toy-1202-1000)\n'
+            '    *   Method: a potential\n'
+            '    *   What stopped it: trees of depth 4\n'
+            '    *   Candidate, not settled: the tree with weights 3, 5, 7\n'
+            '    *   Searched without success: trees of depth 3; by hand; '
+            'nothing below 2', card)
         self.assertNotIn('not this one', card)
         page = _text(files['questions/toy_tree_games.html'])
-        self.assertIn(wording.SEARCHED_BADGE, page)
-        self.assertIn('upper: trees of depth 3; by hand; nothing below 2', page)
+        self.assertIn(attempts_wording.BADGE, page)
+        self.assertIn('Candidate, not settled: the tree with weights 3, 5, 7',
+                      page)
         result = _text(files['results/tree_lower_7_over_4.html'])
         self.assertIn(wording.RUNS_OF_SOLUTION.split('"', 1)[0].strip(), result)
         self.assertNotIn(wording.RUNS_OF_RESULT.split(',', 1)[0], result)

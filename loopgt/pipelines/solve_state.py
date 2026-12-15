@@ -28,6 +28,8 @@ from loopgt.core import paths
 from loopgt.core import solutions
 from loopgt.pipelines import solve_advice
 from loopgt.pipelines import solve_planning
+from loopgt.records import reported
+from loopgt.records import searched
 
 STATE_DIR = 'solve'
 # What an attempt came to: its solution holds, it does not, or the run did
@@ -37,12 +39,14 @@ NOT_VERIFIED = 'not verified'
 # A run of the attempt stopped before it completed, and a later run resumes
 # it (module docstring).
 INTERRUPTED = 'interrupted'
+# An attempt that this machine did not run, as the repository reports it
+# (``elsewhere``).
+REPORTED = 'reported in the repository, checked by nobody'
 # The lines that end a Solver's run (agents/prompts/solver.md).
-CLOSING_KEYS = ('ATTEMPT', 'METHOD', 'OBSTACLE', 'SEARCHED')
-_CLOSING = re.compile(
-    r'^\s*\**(ATTEMPT|METHOD|OBSTACLE|SEARCHED)\**:\**[ \t]*(.*)$', re.M)
+CLOSING_KEYS = ('ATTEMPT', 'METHOD', 'OBSTACLE', 'CANDIDATE', 'SEARCHED')
+_CLOSING = re.compile(rf'^\s*\**({"|".join(CLOSING_KEYS)})\**:\**[ \t]*(.*)$',
+                      re.M)
 _STRICT_LOWER = 'RaisesLowerBound'
-_LONGEST_LINE = 400
 
 
 def directions(challenge: challenges.Challenge) -> tuple[str, ...]:
@@ -89,7 +93,9 @@ def rounds_planned(root: pathlib.Path, challenge: challenges.Challenge,
     """
     state = load(root, challenge.unit, base)
     left = max(rounds - int(state.get('rounds') or 0), 0)
-    first = solve_planning.wanted(dealt(challenge, solvers), state['attempts'])
+    first = solve_planning.wanted(
+        dealt(challenge, solvers),
+        earlier(root, challenge.unit, state['attempts']))
     return left if first else max(left - 1, 0)
 
 
@@ -167,6 +173,39 @@ def finished(attempts: Sequence[Mapping]) -> list[Mapping]:
     return [
         attempt for attempt in attempts if attempt.get('outcome') != INTERRUPTED
     ]
+
+
+def elsewhere(root: pathlib.Path, challenge: str,
+              attempts: Sequence[Mapping]) -> list[Mapping]:
+    """The attempts on a challenge that the repository reports and that are
+    not in the record of this machine, as entries of it: with a solution or
+    in the record of a paper (``loopgt.records.reported``).
+
+    Args:
+        root: Repository root.
+        challenge: The challenge, ``<domain>@<question>``.
+        attempts: The attempts in the record of this machine.
+    """
+    own = {attempt.get('run_id') for attempt in attempts}
+    return [{
+        'side': entry['side'],
+        'run_id': entry['run_id'],
+        'outcome': REPORTED,
+        'searched': entry['text'],
+        **{
+            key: entry.get(key, '') for key in searched.OPTIONAL_KEYS
+        }
+    } for entry in reported.on_challenge(
+        root,
+        challenge.partition('@')[0], challenge) if entry['run_id'] not in own]
+
+
+def earlier(root: pathlib.Path, challenge: str,
+            attempts: Sequence[Mapping]) -> list[Mapping]:
+    """What a brief and a plan list as earlier attempts: those that the
+    repository reports (``elsewhere``), then those of this machine
+    (``finished``)."""
+    return [*elsewhere(root, challenge, attempts), *finished(attempts)]
 
 
 def next_number(attempts: Sequence[Mapping]) -> int:
@@ -260,10 +299,21 @@ def crossing(challenge: challenges.Challenge, best: Mapping[str, dict]) -> str:
 
 
 def closing_lines(text: str) -> dict[str, str]:
-    """Returns the last ``ATTEMPT``, ``METHOD``, ``OBSTACLE`` and
-    ``SEARCHED`` lines of a run's output, each cut to a few hundred
-    characters."""
+    """Returns the last line of a run's output under each of
+    ``CLOSING_KEYS``, cut to the length that the repository keeps."""
     found = {}
     for key, value in _CLOSING.findall(text):
-        found[key] = value.strip()[:_LONGEST_LINE]
+        found[key] = value.strip()[:searched.MAX_TEXT]
     return found
+
+
+def said(lines: Mapping[str, str]) -> dict[str, str]:
+    """What an attempt keeps of the closing lines of its run
+    (``closing_lines``)."""
+    return {
+        'method': lines.get('METHOD', ''),
+        'obstacle': lines.get('OBSTACLE', ''),
+        'candidate': lines.get('CANDIDATE', ''),
+        'said': lines.get('ATTEMPT', ''),
+        'searched': lines.get('SEARCHED', ''),
+    }

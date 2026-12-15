@@ -30,7 +30,8 @@ as hyphens, and merges it with the index (``paper``)::
                  "why": "<why>", "review": "<the review on that branch>"}],
       "questions_not_sealed": ["<question>"],
       "searched": [{"challenge": "<d>@<question>", "side": "upper",
-                    "run_id": "<run id>", "text": "<what was searched>"}]
+                    "run_id": "<run id>", "text": "<what was searched>",
+                    "method": "...", "obstacle": "...", "candidate": "..."}]
     }
 
 *   ``source``: the file the Setup was made from, by its name and digest,

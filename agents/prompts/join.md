@@ -35,7 +35,7 @@ lists every question with a number, open or not:
 | `challenge` | the question stated in Lean, or null: its unit, its level, its Lean file, the definitions that a solution proves, and its `history`: the published baselines, then each verified solution with its value |
 | `challenge.calibration` | `theorems`: the targets of its calibration that the audit proved, empty if it is not calibrated; `recorded`: the day its calibration was recorded, or null; `uncalibrated`: why it is not calibrated, or null if it is |
 | `challenge.stale` | why its seal is stale, each reason once; empty if it is not |
-| `challenge.searched` | what Solvers said they searched without success, by direction (`side`, `text`, `run`); reported, not verified |
+| `challenge.searched` | what Solvers reported of their attempts, by direction (`side`) and `run`: `method`, `obstacle`, a `candidate` that they could not settle, with its numbers, and `text`, what they searched without success; null where they said nothing; reported, not verified |
 | `model_level` | the review level of the Setup it is about: `draft`, `agent` (sealed after an agent review) or `human` (frozen after a human review) |
 | `card` | its card, in Markdown |
 | `parts` | the question, the best known bounds with their sources, our claims on it, and what the Setup lacks for it |
@@ -135,7 +135,9 @@ index says it: `challenge.calibration.uncalibrated` is null, and
 `challenge.stale` empty.
 
 1.  Read `agents/roles/solver.md` and `agents/prompts/solver.md`. You
-    play the Solver.
+    play the Solver. Read what earlier Solvers reported on the challenge,
+    on the question's card or in `challenge.searched`: go on from it, and
+    trust none of it unchecked.
 2.  Choose a value that beats every solution in the challenge's `history`,
     and scaffold it with
     `python -m loopgt new-solution <question> --side lower --value <p/q>`
@@ -159,9 +161,10 @@ Your user may instead run Solvers in parallel on the challenge with
 `python -m loopgt auto-solve <question> --deliver push`, from your fork's
 `main`, up to date with the repository's (`docs/agents.md`, "Solving one
 challenge"). It starts agents, so your user runs it, not you from inside
-your own run. Each direction with a verified solution gets a branch of its
+your own run. Its Solvers are told what the repository reports of earlier
+attempts. Each direction with a verified solution gets a branch of its
 own, `agent/solve-<claim>`, with the solution, the records of the runs that
-made it, and what its Solvers searched without success; open a pull
+made it, and what its Solvers reported of their attempts; open a pull
 request of each against `main`. Those records are your user's report: the
 gate checks their form, not that the runs happened, and the site shows
 them as reported. Without a verified solution nothing is delivered: a pull

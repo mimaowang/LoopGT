@@ -10,8 +10,9 @@ its contributor reports of how it was made:
     published files, ``results/<claim>/runs/<run id>/``, which
     ``unit_runs.record_runs`` writes as for every pipeline, without paths of
     the machine or credentials (``run_files``);
-*   what the Solvers searched without success,
-    ``results/<claim>/searched.json`` (``loopgt.records.searched``).
+*   what the Solvers reported of their attempts,
+    ``results/<claim>/searched.json`` (``loopgt.records.searched``), without
+    them too.
 
 They are written with the solution: the gate takes them where the solution
 is added, as what its contributor reports, and under the strict rules
@@ -261,6 +262,7 @@ def write(root: pathlib.Path, claim: str, found: Carried) -> str:
     recorded = unit_runs.ids(unit_runs.load(unit_runs.path(root, unit_dir)))
     entries = [entry for entry in found.searched if entry['run_id'] in recorded]
     if entries:
-        (root / searched_lib.path(claim)).write_text(searched_lib.dump(entries),
+        (root / searched_lib.path(claim)).write_text(searched_lib.dump(
+            searched_lib.published(root, entries)),
                                                      encoding='utf-8')
     return unit_dir

@@ -32,6 +32,7 @@ from loopgt.records import ledger
 from loopgt.records import paper_runs
 from loopgt.records import questions
 from loopgt.records import run_files
+from loopgt.records import searched
 from loopgt.records import sources
 from loopgt.records import statement
 from loopgt.records import unit_runs
@@ -489,6 +490,7 @@ def _solved_lines(entry: dict) -> list[str]:
         f'*   `{question}`, {found["side"]}: run `{found["run_id"]}` says it '
         f'searched without success (reported, not verified): {found["text"]}'
         for found in entry.get('searched', [])
+        if found['text']
     ]
     return lines
 
@@ -779,9 +781,9 @@ def build_record(root: pathlib.Path, repository: delivery.Repository,
         if line != INDEX_LINE
     ]
     lines = list(dict.fromkeys([*merged, *state.runs]))
-    said = [
+    said = searched.published(root, [
         found for entry in state.solved for found in entry.get('searched', [])
-    ]
+    ])
     # A paper whose Solvers searched nothing has no ``searched``, as a record
     # written before it was kept, which then stays as it was.
     return {

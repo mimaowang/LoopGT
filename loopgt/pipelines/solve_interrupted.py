@@ -143,10 +143,7 @@ def failed(scheduler: Any, job: Job, run_id: str | None,
         'value': None,
         'commit': None,
         'problems': problems,
-        'method': '',
-        'obstacle': '',
-        'said': '',
-        'searched': '',
+        **solve_state.said({}),
     }
 
 
@@ -265,10 +262,7 @@ def entry(scheduler: Any, job: Job, record: run_record.RunRecord,
     attempt = failed(scheduler, job, record.run_id,
                      [f'the run stopped before it ended: {kept.how}'])
     lines = solve_state.closing_lines(output(scheduler.root, record.run_id))
-    attempt.update(method=lines.get('METHOD', ''),
-                   obstacle=lines.get('OBSTACLE', ''),
-                   said=lines.get('ATTEMPT', ''),
-                   searched=lines.get('SEARCHED', ''))
+    attempt.update(solve_state.said(lines))
     if kept.closed:
         attempt['problems'].append(
             f'it stopped {resume.MOST_RESUMPTIONS + 1} times, so it is closed')

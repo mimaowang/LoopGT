@@ -244,9 +244,8 @@ class Task:
             return actions.Decision(
                 ADVISE.name, {},
                 'an attempt ran and did not hold, and no Advisor has read it')
-        if (options.planning and
-                actions.offered(menu, PLAN.name) and solve_planning.wanted(
-                    scheduler.sides(), scheduler.state['attempts'])):
+        if (options.planning and actions.offered(menu, PLAN.name) and
+                solve_planning.wanted(scheduler.sides(), scheduler.earlier())):
             return actions.Decision(
                 PLAN.name, {},
                 f'round {number} is worth a plan: a direction gets two '
@@ -303,7 +302,11 @@ class Task:
                 directions=solve_state.directions(challenge),
                 best=scheduler.best(),
                 proofs=solve_briefs.informal_proofs(scheduler.root, challenge),
-                attempts=state['attempts'],
+                attempts=[
+                    *solve_state.elsewhere(scheduler.root, challenge.unit,
+                                           state['attempts']),
+                    *state['attempts']
+                ],
                 steps=[
                     step for step in state.get('steps') or []
                     if step.get('base') == scheduler.base

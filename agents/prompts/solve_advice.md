@@ -36,7 +36,7 @@ note, "and the potential argument is the one to follow" is not.
     you").
 *   Your task. It lists the attempts since the last advice: for each its
     direction, its outcome, the problems that the scheduler recorded when it
-    checked the attempt, and the four lines that end the run. The scheduler's
+    checked the attempt, and the lines that end the run. The scheduler's
     problems are facts: a file changed outside the solution, a lint rule
     broken, an audit that did not prove the theorem, a run that failed. The
     closing lines are the Solver's own words, and nobody checked them.
