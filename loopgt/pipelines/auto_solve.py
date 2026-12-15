@@ -17,13 +17,13 @@ writes the branch of an ordinary solution, ``agent/solve-<claim>``, from the
 base: one commit with the attempt's files, which ``new-solution`` wrote and
 the Solver proved, and with what its contributor reports of how it was
 made: the record of its runs, with their published files, and what the
-Solvers searched without success. ``solve_delivery`` writes them and says
+Solvers reported of their attempts. ``solve_delivery`` writes them and says
 which run goes with which solution; the ``solve`` stage of a paper delivers
 its solutions with the same (``paper_solve``). The outcome names each run
 that a record leaves out, with why.
 
 Nothing is delivered without a verified attempt, since a pull request of
-failed attempts alone is not accepted: what the Solvers searched then stays
+failed attempts alone is not accepted: what the Solvers reported then stays
 in the attempts' file, and the outcome lists it.
 
 ``deliver``: ``none`` leaves each verified attempt on its scheduler's
@@ -114,7 +114,7 @@ class AutoSolveOutcome:
         crossing: Why the sides cannot both hold, or ''.
         best: The best verified attempt of each direction (``solve``).
         solutions: Each solution delivered.
-        not_delivered: What the Solvers searched without success that no
+        not_delivered: What the Solvers reported of their attempts that no
             solution took along (``searched``): it stays on this machine.
         run_ids: The runs of this invocation, the Solvers' and those
             before a round or a step, without the runs they started.
@@ -240,7 +240,7 @@ class _Delivery:
             'it, and the scheduler audited it again in a fresh work tree with '
             'no credentials. Its result carries the records of '
             f'{len(found.runs)} run(s), and {found.searched} line(s) of what '
-            'the Solvers searched without success, as its contributor reports '
+            'the Solvers reported of their attempts, as its contributor gives '
             'them: nothing checks them.', '', f'Question: {label}',
             f'Agent: {declared.get("agent") or "-"}',
             f'Model: {declared.get("model") or "-"}'

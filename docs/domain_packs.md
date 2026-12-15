@@ -393,7 +393,7 @@ results/<claim>/summary.md
     model; nothing checks them, and the site shows them as declared.
 *   A solution has no review and no `sources.json`, since its challenge
     cites the baseline. It may carry the record of the runs that made it
-    and what they searched without success, as `auto-solve` writes them
+    and what they reported of their attempts, as `auto-solve` writes them
     (`docs/agents.md`, "Solving one challenge"): its contributor's report,
     which nothing checks.
 *   On a direction that the challenge's certificate module serves,

@@ -10,6 +10,7 @@ from loopgt.core import seal
 from loopgt.records import frontier
 from loopgt.records import questions
 from loopgt.records import statement
+from loopgt.website import attempts_wording
 from loopgt.website import agents
 from loopgt.website import bounds
 from loopgt.website import bounds_bar
@@ -183,8 +184,8 @@ def _last_text(page: layout.Page, model: models.Model,
 
 def _searched(page: layout.Page,
               question: models.Question) -> markup.Html | None:
-    """Returns what Solvers said they searched without success on a
-    question's challenge: reported, not verified."""
+    """Returns what Solvers reported of their attempts on a question's
+    challenge: reported, not verified."""
     found = question.challenge.searched if question.challenge else ()
     if not found:
         return None
@@ -195,12 +196,13 @@ def _searched(page: layout.Page,
             result = page.corpus.result(entry['result'])
             shown = page.result(result) if result else el(
                 'code', entry['result'])
-        line = agents.searched_line(entry, '\0')
-        before, _, after = line.partition('\0')
-        items.append(el('li', before, shown, after))
-    lead = el('p', layout.badge(wording.SEARCHED_BADGE, 'amber'), ' ',
-              wording.SEARCHED_LEAD)
-    return layout.section(wording.SEARCHED,
+        head = agents.attempt_head(entry, '\0')
+        before, _, after = head.partition('\0')
+        said = [el('li', part) for part in agents.attempt_parts(entry)]
+        items.append(el('li', before, shown, after, el('ul', *said)))
+    lead = el('p', layout.badge(attempts_wording.BADGE, 'amber'), ' ',
+              attempts_wording.LEAD)
+    return layout.section(attempts_wording.TITLE,
                           lead,
                           el('ul', *items),
                           anchor='searched')

@@ -283,14 +283,14 @@ class RoundsTest(SolveTestCase):
         agent = ScriptedProvers()
         self.solve(agent, sides=('upper',), provers=1)
         self.assertIn(
-            '\nAttempts of Solvers in this direction, who prove in Lean '
+            '\nAttempts of Solvers, who prove in Lean '
             '(`agents/roles/solver.md`), as their runs reported them. What '
             'stopped a formal proof need not stop yours:\n\n'
-            '*   Run `s1`: failed. Method: LP duality. Obstacle: the dual is '
-            'weak.\n'
-            '*   Run `s2`: not verified, 8/5. Method: a potential. Obstacle: '
-            'a case of three players. Searched without success: weights up '
-            'to 10.\n\nIn this run: ', agent.tasks[1])
+            '*   `upper`, run `s1`: failed. Method: LP duality. Obstacle: '
+            'the dual is weak.\n'
+            '*   `upper`, run `s2`: not verified, 8/5. Method: a potential. '
+            'Obstacle: a case of three players. Searched without success: '
+            'weights up to 10.\n\nIn this run: ', agent.tasks[1])
         self.assertNotIn('`s3`', agent.tasks[1])
         self.assertEqual(len(informal_solve.solver_attempts(self.root, UNIT)),
                          3)

@@ -116,17 +116,20 @@ When a pipeline started you (`auto-paper --auto-solve` or `auto-solve`):
     stopped is such a run: go on from where that run stood, as the task
     says.
 *   The task names the best value of each direction so far, and the
-    method, the obstacle and what was searched without success of each
-    earlier attempt in yours. Beat that value; do not repeat a method that
-    met its obstacle, or search a range again, unless you know how to get
-    past it. A branch that the task names holds a proof you may read with
-    `git show <branch>:<path>`.
-*   End your last message with four lines, each on its own:
+    method, the obstacle, the candidate and what was searched without
+    success of each earlier attempt in yours; for a conjecture also of
+    those in the other direction. Beat that value; do not repeat a method
+    that met its obstacle, or search a range again, unless you know how to
+    get past it. A candidate that an earlier attempt could not settle is a
+    place to start. A branch that the task names holds a proof you may read
+    with `git show <branch>:<path>`.
+*   End your last message with these lines, each on its own:
 
     ```
     ATTEMPT: proved <value> | failed
     METHOD: <how you went about it, in one sentence>
-    OBSTACLE: <what stopped you, or what the next attempt should try; none if proved>
+    OBSTACLE: <what stopped you, and what the next attempt should try; none if proved>
+    CANDIDATE: <an instance you could not settle, with its exact numbers> | none
     SEARCHED: <range or family>; <method>; <outcome> | none
     ```
 
@@ -135,8 +138,15 @@ When a pipeline started you (`auto-paper --auto-solve` or `auto-solve`):
     enumeration, a solver, by hand), and what came out, for example
     `two players, three strategies each; exhaustive enumeration; no ratio
     above 3/2`. Write `none` if you searched nothing systematically.
-*   The scheduler gives these lines to the next Solver in your direction.
-    It does not believe them: it audits your commit itself. What you
-    searched is published as you report it, marked as not verified: with
-    a solution that `auto-solve` delivers, or in the record of the paper.
+
+    `CANDIDATE` is for an instance that looks like an answer and that you
+    could not prove to be one, such as a numerical counterexample. Give
+    every number that it takes to run it again, not rounded: the instance,
+    the parameters, the starting point. Nobody after you has your scripts.
+    Say what you observed, and that it is numerical if it is.
+*   The scheduler gives these lines to the next Solvers of the challenge,
+    the first 2000 characters of each. It does not believe them: it audits
+    your commit itself. They are published as you report them, marked as
+    not verified, with a solution that `auto-solve` delivers or in the
+    record of the paper, and Solvers on other machines go on from them.
     Report only what you ran, and name no path of your machine.

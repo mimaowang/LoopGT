@@ -10,7 +10,7 @@ its contributor reports of how it was made:
     published files, ``results/<claim>/runs/<run id>/``, which
     ``unit_runs.record_runs`` writes as for every pipeline, without paths of
     the machine or credentials (``run_files``);
-*   what the Solvers searched without success,
+*   what the Solvers reported of their attempts,
     ``results/<claim>/searched.json`` (``loopgt.records.searched``).
 
 They are written with the solution: the gate takes them where the solution

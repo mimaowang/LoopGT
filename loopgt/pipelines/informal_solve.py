@@ -109,6 +109,7 @@ from loopgt.pipelines import seal_solutions
 from loopgt.pipelines import solve as solve_lib
 from loopgt.pipelines import solve_briefs
 from loopgt.pipelines import solve_checks
+from loopgt.pipelines import solve_state
 from loopgt.records import informal
 from loopgt.records import informal_new
 from loopgt.records import ledger
@@ -365,8 +366,9 @@ def brief(challenge: challenges.Challenge,
         attempts: The attempts on the challenge so far, of any direction.
         kept: The numbers of those whose proof and reports the prover's
             work tree holds.
-        solvers: The attempts of Solvers in this direction
-            (``solver_attempts``).
+        solvers: The attempts of Solvers that the brief lists
+            (``solver_attempts``, ``solve_state.elsewhere``): those in this
+            direction, and for a conjecture those in the other one too.
     """
     lines = [
         f'Prove in natural language, as an informal result, the direction '
@@ -401,11 +403,14 @@ def brief(challenge: challenges.Challenge,
         ]
     if solvers:
         lines += [
-            '', 'Attempts of Solvers in this direction, who prove in Lean '
+            '', 'Attempts of Solvers, who prove in Lean '
             f'(`{runner.ROLES_DIR}/solver.md`), as their runs reported '
             'them. What stopped a formal proof need not stop yours:', ''
         ]
-        lines += [solve_briefs.earlier_line(attempt) for attempt in solvers]
+        lines += [
+            solve_briefs.earlier_line(attempt, with_side=True)
+            for attempt in solvers
+        ]
     ledger_ = [
         attempt for attempt in attempts
         if attempt.get('lemmas') and attempt['number'] in kept
@@ -508,7 +513,10 @@ class _Scheduler:
         """The runs of the next round (module docstring, "Rounds")."""
         best = self.best()
         kept = self.kept()
-        solvers = solver_attempts(self.root, self.challenge.unit)
+        unit = self.challenge.unit
+        solvers = solver_attempts(self.root, unit)
+        solvers = [*solve_state.elsewhere(self.root, unit, solvers), *solvers]
+        conjecture = self.challenge.kind == challenges.CONJECTURE
         found = []
         number = len(self.state['attempts'])
         for index in range(max(self.options.provers, len(self.sides))):
@@ -524,7 +532,7 @@ class _Scheduler:
                     brief(self.challenge, side, best, self.state['attempts'],
                           kept, [
                               attempt for attempt in solvers
-                              if attempt.get('side') == side
+                              if attempt.get('side') == side or conjecture
                           ])))
         return found
 

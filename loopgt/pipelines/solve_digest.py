@@ -34,7 +34,9 @@ class View:
         directions: Its directions.
         best: The best of each direction (``solve``).
         proofs: The informal result that stands in each direction.
-        attempts: Every attempt on the challenge, in the order they ran.
+        attempts: Every attempt on the challenge: those that the repository
+            reports from elsewhere, then this machine's, in the order they
+            ran.
         steps: The steps of the task so far.
         notes: The notes in force for the Solvers.
         findings: What a literature search found, as lines.
@@ -78,8 +80,9 @@ def _attempt_lines(attempt: Mapping) -> list[str]:
     if problems:
         lines.append('    *   Problems that the checks recorded: ' +
                      _cut(problems, _LONGEST_PROBLEMS))
-    for key, label in (('said', 'ATTEMPT'), ('method', 'METHOD'),
-                       ('obstacle', 'OBSTACLE'), ('searched', 'SEARCHED')):
+    for key, label in (('said', 'ATTEMPT'), ('method', 'METHOD'), ('obstacle',
+                                                                   'OBSTACLE'),
+                       ('candidate', 'CANDIDATE'), ('searched', 'SEARCHED')):
         if attempt.get(key):
             lines.append(f'    *   `{label}`: {attempt[key]}')
     return lines

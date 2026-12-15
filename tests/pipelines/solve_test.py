@@ -68,11 +68,12 @@ class ScriptedSolver:
     A plan is a dict: ``value`` (for a bound), ``proves`` (whether Lean then
     proves it), ``extra`` (another file it also changes), ``code`` (the exit
     code of the run), ``commit`` (whether it commits), ``searched`` (what it
-    says it searched without success), ``helper`` (it starts a run of its
+    says it searched without success), ``candidate`` (what it could not
+    settle), ``helper`` (it starts a run of its
     own), ``write`` (files it leaves uncommitted, by path), ``stop`` (it
     exits with ``code``, 1 by default, before its closing lines), ``limit``
     (it stops on a usage limit), ``interrupt`` (the command stops while it
-    runs). It ends with the four closing lines, unless it stops. A claim
+    runs). It ends with the closing lines, unless it stops. A claim
     that a resumed run finds in its tree is not scaffolded again.
 
     Attributes:
@@ -148,7 +149,7 @@ class ScriptedSolver:
 
 def _end(plan: dict, output: pathlib.Path) -> int:
     """Ends a scripted Solver's run as its plan says, and returns its exit
-    code: stopped, on a usage limit, or with the four closing lines."""
+    code: stopped, on a usage limit, or with the closing lines."""
     if plan.get('interrupt'):
         raise KeyboardInterrupt
     if plan.get('stop'):
@@ -161,6 +162,7 @@ def _end(plan: dict, output: pathlib.Path) -> int:
     output.write_text(f'Done.\nATTEMPT: {said} {plan.get("value") or ""}\n'
                       f'METHOD: {plan.get("method", "by hand")}\n'
                       f'OBSTACLE: {plan.get("obstacle", "none")}\n'
+                      f'CANDIDATE: {plan.get("candidate", "none")}\n'
                       f'SEARCHED: {plan.get("searched", "none")}\n')
     return plan.get('code', 0)
 

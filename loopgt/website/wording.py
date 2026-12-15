@@ -619,16 +619,6 @@ BOUNDS_COLUMNS = ('', 'Bound', 'Source')
 BOUND_PUBLISHED = 'Published, {side}'
 BOUND_TRUST = 'trust level {trust_level}'
 BOUND_ADDED = 'added by {author}'
-# What Solvers said they searched without success (loopgt.records.searched).
-SEARCHED = 'Searched without success'
-SEARCHED_BADGE = 'Reported, not verified'
-SEARCHED_LEAD = (
-    'What Solvers said they searched without finding a better bound or a '
-    'settlement, by direction, from the lines that end their runs. Reported, '
-    'not verified: nothing checks these lines.')
-SEARCHED_LINE = '{side}: {text} (run {run_id}, {where})'
-SEARCHED_WITH = 'with the solution {result}'
-SEARCHED_IN_PAPER = 'in the record of {paper}'
 
 
 def cite(label: str) -> str:

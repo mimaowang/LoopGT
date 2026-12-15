@@ -145,8 +145,11 @@ class AutoSolveTest(fake_repo.TestCase):
         self.assertEqual(
             searched.parse(
                 self.git('show', f'{lower.branch}:{searched.path(LOWER)}')), [
-                    searched.entry(UNIT, 'lower', runs[0],
-                                   'n <= 6; exhaustive; nothing above 17/12')
+                    searched.entry(UNIT,
+                                   'lower',
+                                   runs[0],
+                                   'n <= 6; exhaustive; nothing above 17/12',
+                                   method='by hand')
                 ])
         self.assertNotIn(searched.path(UPPER), self.files(upper.branch))
         self.assertEqual(outcome.not_delivered, ())

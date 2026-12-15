@@ -20,8 +20,10 @@ leave.
     domain's `Claims/`, and the proofs on the branches that your task names
     (`git show <branch>:<path>`).
 *   The earlier attempts that your task lists: for each its direction, its
-    outcome, its method, its obstacle and what it searched without success.
-    The Solvers wrote these lines themselves, and nobody checked them.
+    outcome, its method, its obstacle, a candidate that it could not
+    settle and what it searched without success. Some ran on another
+    machine and reached the repository as reports. The Solvers wrote these
+    lines themselves, and nobody checked them.
 *   The informal proof that your task names for a direction, if it names
     one: `results/<id>/proof.md`, a proof in natural language of a value
     that no solution reaches yet. Agents checked it and Lean did not
@@ -53,7 +55,9 @@ Rules:
     the same family repeats the first.
 *   Do not send a Solver into an obstacle that an earlier attempt reports,
     unless you say what is different this time.
-*   A route that builds on a verified attempt names its branch.
+*   A route that builds on a verified attempt names its branch, and one
+    that builds on a candidate gives its numbers: the Solver has no file
+    of the run that found it.
 *   Where a direction has an informal proof, one route of that direction
     formalises it: it names the lemmas of `proof.md` in the order to prove
     them in Lean, and the one whose formal proof looks hardest. Another

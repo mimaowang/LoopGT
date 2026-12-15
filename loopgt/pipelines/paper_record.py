@@ -489,6 +489,7 @@ def _solved_lines(entry: dict) -> list[str]:
         f'*   `{question}`, {found["side"]}: run `{found["run_id"]}` says it '
         f'searched without success (reported, not verified): {found["text"]}'
         for found in entry.get('searched', [])
+        if found['text']
     ]
     return lines
 

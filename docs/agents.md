@@ -1080,9 +1080,15 @@ model of its own and judges no mathematics:
     It saves time and decides nothing: without it, a tree builds from
     nothing, and every check builds the modules of its own tree.
 *   **The brief.** A Solver's task names the best value of each direction so
-    far, and the method, the obstacle and what was searched without
-    success of each earlier attempt in its own, from the four lines that
-    end each run (`ATTEMPT:`, `METHOD:`, `OBSTACLE:`, `SEARCHED:`). The
+    far, and the method, the obstacle, the candidate and what was searched
+    without success of each earlier attempt in its own, from the lines that
+    end each run (`ATTEMPT:`, `METHOD:`, `OBSTACLE:`, `CANDIDATE:`,
+    `SEARCHED:`). For a conjecture it lists those of the other direction
+    too: a numerical counterexample that a search for a proof met is where
+    a refutation starts. The earlier attempts are those of this machine and
+    those that the repository reports, with a solution or in the record of
+    a paper (`loopgt/records/reported.py`), so that a fresh clone goes on
+    from them and its first round has a planner. The
     runs that a Solver started are kept with its own. Where an informal
     result stands in its direction (`docs/review_modes.md`, "Informal
     results"), the brief names its proof, `results/<id>/proof.md`, and
@@ -1151,7 +1157,7 @@ model of its own and judges no mathematics:
 *   **Delivery.** The best of each direction is merged in a `solve` stage,
     in one commit: its files, and what it carries of how it was made, the
     record of its runs, `results/<claim>/runs.json`, with their published
-    files, and what its Solvers searched without success,
+    files, and what its Solvers reported of their attempts,
     `results/<claim>/searched.json`. They are written as for a solution
     that `auto-solve` delivers, by the same code
     (`loopgt/pipelines/solve_delivery.py`; below, "Solving one challenge"),
@@ -1170,11 +1176,11 @@ model of its own and judges no mathematics:
     round that had one. The file is not committed; run again, the scheduler
     goes on from the rounds it ran. The report of the paper lists each solution, the last
     obstacle of each direction left without one, and what each Solver said
-    it searched without success, which the record of the paper keeps
-    under `searched` (`loopgt/records/searched.py`), whether or not a
-    solution carries it too. The question's page
-    on the site lists those lines under its challenge as searched without
-    success, reported and not verified.
+    it searched without success. The record of the paper keeps the lines
+    that end each run, its method, its obstacle, its candidate and what it
+    searched, under `searched` (`loopgt/records/searched.py`), whether or
+    not a solution carries them too. The question's page
+    on the site lists them under its challenge, reported and not verified.
 
 **Certificates.** Where a direction's answer is an instance, the Modeler
 of a `challenge` stage writes the challenge's certificate module, which a
@@ -1358,8 +1364,8 @@ where `LOOPGT_RUN_DIR` is set.
 *   **The records of its runs.** The commit also holds the record of the
     runs that made the solution, `results/<claim>/runs.json`, with their
     published files, written by the code that writes every pipeline's
-    records (above, "Records of runs"), and what the Solvers searched
-    without success, `results/<claim>/searched.json`. Each run goes with
+    records (above, "Records of runs"), and what the Solvers reported of
+    their attempts, `results/<claim>/searched.json`. Each run goes with
     one solution: the one of its direction, and a run in a direction
     without a solution with the first one delivered. The runs a Solver
     started come with it. The run of a round's planner, and the one of
@@ -1375,8 +1381,8 @@ where `LOOPGT_RUN_DIR` is set.
     runs. The gate checks their form, not that they happened, and the
     site marks them: a solution's page says that its runs are as its
     contributor reports them, the index of the questions counts them under
-    the solution's `declared`, and the question's page lists what was
-    searched under its challenge as reported, not verified.
+    the solution's `declared`, and the question's page lists the attempts
+    under its challenge as reported, not verified.
 *   **No solution, no pull request.** A pull request of failed attempts
     alone is not accepted. Without a verified attempt nothing is
     delivered: what the Solvers searched stays in

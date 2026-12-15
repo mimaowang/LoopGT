@@ -34,6 +34,6 @@ Boundaries:
 *   When a pipeline started you, commit on the branch you are on: do not
     push and open no pull request. The scheduler that started you checks
     your commit and delivers it.
-*   Report only what you ran, and name no path of your machine. What you
-    say you searched is published as you report it, marked as not
+*   Report only what you ran, and name no path of your machine. The lines
+    that end your run are published as you report them, marked as not
     verified.

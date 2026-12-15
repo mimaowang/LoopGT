@@ -19,8 +19,8 @@ Lean (``challenges``), and ``draft`` while it has none. A challenge's history
 of bounds lists its baselines, then each solution of it that is verified
 (``solutions``), with the day of its seal.
 
-A challenge also lists what Solvers said they searched without success
-(``loopgt.records.searched``): the entries that its solutions brought along,
+A challenge also lists what Solvers reported of their attempts
+(``loopgt.records.reported``): the entries that its solutions brought along,
 ``results/<id>/searched.json``, and those of the records of papers. They are
 reported, never verified, and the site says so.
 
@@ -52,10 +52,9 @@ from loopgt.core import settled as settled_lib
 from loopgt.pipelines import recheck as recheck_lib
 from loopgt.records import frontier
 from loopgt.records import ledger
-from loopgt.records import paper_runs
 from loopgt.records import questions as register_lib
+from loopgt.records import reported as reported_lib
 from loopgt.records import run_files
-from loopgt.records import searched as searched_lib
 from loopgt.records import sources
 from loopgt.records import statement
 from loopgt.records import unit_runs
@@ -195,10 +194,9 @@ class Challenge:
             known.
         stale: Why its seal is stale, each reason once (``ledger.stale``);
             empty if it is not.
-        searched: What Solvers said they searched without success, each an
-            entry of ``loopgt.records.searched`` with where it is kept:
-            ``result``, the solution that brought it, or ``paper``, the
-            branch of the paper whose record keeps it.
+        searched: What Solvers reported of their attempts, each an entry of
+            ``loopgt.records.searched`` with where it is kept
+            (``loopgt.records.reported``).
         recheck: Its last recheck, or None if it has none.
         baselines: The value of each side's baseline as its Lean file
             defines it, ``<side>Baseline``, on one line; a side whose
@@ -544,37 +542,6 @@ def _solved(root: pathlib.Path, unit: str,
     return sorted(found, key=lambda bound: (bound.day, bound.result_id))
 
 
-def _searched(root: pathlib.Path, domain: str, unit: str) -> tuple[dict, ...]:
-    """Returns what Solvers said they searched without success on a
-    challenge (module docstring), each entry once."""
-    found = []
-    for file in sorted(
-        (root / paths.RESULTS_DIR).glob(f'*/{searched_lib.FILE_NAME}')):
-        try:
-            record = json.loads(
-                (file.parent / ledger.RECORD_NAME).read_text(encoding='utf-8'))
-        except (OSError, ValueError):
-            continue
-        solves = record.get('solves') if isinstance(record, dict) else None
-        if isinstance(solves, dict) and solves.get('challenge') == unit:
-            found += [{
-                **entry, 'result': file.parent.name,
-                'paper': ''
-            } for entry in searched_lib.load(file)]
-    for record in paper_records(root, domain):
-        found += [{
-            **entry, 'result': '',
-            'paper': record['branch']
-        } for entry in record.get('searched', [])]
-    kept, seen = [], set()
-    for entry in found:
-        key = (entry['run_id'], entry['side'], entry['text'])
-        if entry['challenge'] == unit and key not in seen:
-            seen.add(key)
-            kept.append(entry)
-    return tuple(kept)
-
-
 def _no_author(file: str) -> str:
     """Names nobody: the author of files when no history is at hand."""
     del file  # Unused.
@@ -688,7 +655,8 @@ def _challenge(root: pathlib.Path,
                       namespace=challenges.namespace(domain.name, question),
                       uncalibrated=reason or '',
                       stale=tuple(ledger.stale(root, unit)),
-                      searched=_searched(root, domain.name, unit),
+                      searched=reported_lib.on_challenge(
+                          root, domain.name, unit),
                       recheck=_recheck(root, recheck_lib.CHALLENGE, unit,
                                        changed))
     try:
@@ -754,18 +722,6 @@ def _dedent(content: str) -> str:
 def _read(root: pathlib.Path, name: str, file: str) -> str:
     found = root / path(name, file)
     return found.read_text(encoding='utf-8') if found.is_file() else ''
-
-
-def paper_records(root: pathlib.Path, name: str) -> tuple[dict, ...]:
-    """The records of a model's papers that have their form, newest first."""
-    found = []
-    for file in sorted(
-        (root / paths.DOMAINS_DIR / name / paper_runs.DIR_NAME).glob('*.json')):
-        record = paper_runs.load(file)
-        if record and not paper_runs.problems(record):
-            found.append(record)
-    return tuple(
-        sorted(found, key=lambda record: record['recorded'], reverse=True))
 
 
 def kept_statements(root: pathlib.Path,
@@ -853,6 +809,6 @@ def load(
                      (run_id, tuple(names))
                      for run_id, names in run_files.published(
                          root, f'{paths.DOMAINS_DIR}/{name}').items()),
-                 papers=paper_records(root, name),
+                 papers=reported_lib.papers(root, name),
                  statements=kept_statements(root, name),
                  recheck=_recheck(root, recheck_lib.MODEL, name, changed))
