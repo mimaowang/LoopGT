@@ -1,0 +1,15 @@
+I've written the plan to `plan.json` in the run directory. The scheduler's own parser accepts it, and no tracked file changed. I kept the 2 refutation / 1 proof split.
+
+**Why this plan:** I found what looks like a counterexample to the conjecture. This is numerical evidence only: nothing is proved in Lean or checked by anyone else.
+- **Game:** two players, two actions, recall 1, `δ = 2/3`. At action profiles 00, 01, 10 and 11 the payoffs are `u¹ = (−7, 21, 14, 0)` and `u² = (111, 90, 63, 0)`, which is an exact potential game.
+- **Equilibrium:** in state 00 both players mix half-half. States 01 and 11 play 01, and state 10 plays 10.
+- **Stability:** the two cross derivatives in state 00 are −50.4 and 14.4. Their opposite signs make the leading spectrum purely imaginary and nonzero.
+- **Rest points:** I found rest points approaching the equilibrium as τ shrinks from 2 to 0.2. For τ = 2, 1 and 1/2, every eigenvalue of the full (SBRD) Jacobian has negative real part. At τ = 0.2 the state-00 weight is about 10⁻²⁰, too small for the eigenvalue calculation to show the sign.
+- **Regularity:** scans found nine equilibria, three pure and six mixed, none singular. This is the least certain part, because a root scan could miss an equilibrium.
+
+The earlier attempts' stable points had non-regular limits; this one appears not to. The search scripts are in `scratch/` in the run directory. The routes run longer than the suggested five sentences because each one has to carry the candidate's numbers.
+
+**Routes:**
+- `refutation`, "explicit recall-1 counterexample, equilibria enumerated": the candidate has integer values and few equilibria, so a direct Lean proof looks within reach.
+- `refutation`, "generic payoffs (Sard) around a recall-1 counterexample": it uses the same mechanism but gets regularity by perturbing the payoffs, so it doesn't depend on the equilibrium list being complete.
+- `proof`, "exact test of a counterexample, then zero-trace block argument": it rechecks the candidate independently and stops if it holds. Otherwise it starts from the block structure of the Jacobian.

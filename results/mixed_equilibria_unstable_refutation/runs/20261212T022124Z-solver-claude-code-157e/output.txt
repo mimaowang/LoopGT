@@ -1,0 +1,25 @@
+I didn't find a refutation of `algorithmic_collusion@mixed_equilibria_unstable`, so there is no commit. The branch has no changes; the `uv.lock` file my test runs created is deleted.
+
+**Where the conjecture holds for certain.** Two cases can't give a counterexample, from the definitions in the Setup:
+- **Recall `m = 0`:** the discount and entropy terms add the same amount to every action's value, so they drop out of the smoothed best response. That leaves classical logit dynamics.
+- **Discount `δ = 0`, any recall:** each state's action values depend only on that state, and the Jacobian at a rest point splits into one block per state, each `Γ(s)` times the classical Jacobian.
+
+In both cases the potential is linear in each player's own strategy, so its Hessian on the support has zero diagonal blocks. If the equilibrium is regular, that Hessian is nonzero and so has a positive direction. That gives an eigenvalue of about `λ/τ − 1 > 0`, so every nearby rest point is unstable. A counterexample therefore needs `δ > 0` and `m ≥ 1`, where the question is genuinely open.
+
+**Numerical search (scratch only, not checked by any machine).**
+- **Search:** 60 random 2×2 exact potential games (`u_i = φ + g_i(a_{-i})`), recall 1, `δ ∈ {0.5, 0.9}`, rest points of (SBRD) found from random starts at `τ = 0.05` and followed down to `τ = 0.01`.
+- **Candidates:** two cases, both at `δ = 0.9`, gave interior rest points that stay close to a fully mixed limit and stay stable (largest real part ≈ −0.005 and −0.016) as `τ` goes down to 0.001.
+- **Why they fail:** `τ·J` tends to a matrix whose spectrum is purely imaginary and includes about four zero eigenvalues. So the limit equilibrium is degenerate: those games are not regular and are not counterexamples.
+- **Coordination game:** at the profile with every probability 1/2, the largest eigenvalue is unaffected by `δ` (1 at `τ = 0.1`, 6 at `τ = 0.02`), so it is unstable.
+
+**What blocks a Lean proof.** Even with a good numerical candidate, `¬ stmt` would need:
+1. `IsRegularGame`, which means classifying every recall-1 subgame perfect equilibrium of a repeated game with `δ > 0`, a large semi-algebraic system involving matrix inverses;
+2. rest points of a transcendental system close to the equilibrium for arbitrarily small `τ`;
+3. a proof that no derivative of the field has an unstable eigenvalue, which goes through the derivative of the stationary distribution.
+
+None of this has a closed form.
+
+ATTEMPT: failed
+METHOD: Showed by hand that the conjecture holds for recall 0 and for discount 0, then searched numerically for stable rest points near mixed equilibria in repeated potential games with recall 1 and discount above 0.
+OBSTACLE: A counterexample needs discount above 0 and recall at least 1, and proving such a game regular means classifying all of its recall-1 subgame perfect equilibria; the stable rest points found so far have degenerate limits (purely imaginary leading spectrum with zero eigenvalues), so the next attempt should look for a regular game with nonzero purely imaginary leading spectrum that has an explicit symmetric rest point.
+SEARCHED: 60 random 2x2 exact potential games, recall 1, discount 0.5 and 0.9, tau 0.05 down to 0.001; numerical root finding and finite-difference Jacobians; the stable mixed rest points found all have non-regular limits, and the half-half profile of the coordination game stays unstable for every discount

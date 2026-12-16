@@ -1,0 +1,33 @@
+{
+  "run_id": "20261212T022124Z-solver-claude-code-157e",
+  "status": "completed",
+  "role": "solver",
+  "backend": "claude-code",
+  "backend_version": "2.1.346",
+  "model": "claude-opus-5-5",
+  "reported_model": "claude-opus-5-5",
+  "effort": "high",
+  "protocol": null,
+  "headless": true,
+  "permission": "auto",
+  "identity": null,
+  "base_commit": "22ec493f7f73279dd664575c4b7cd95cd1875d58",
+  "started": "2026-12-12T02:21:24+00:00",
+  "finished": "2026-12-12T02:26:13+00:00",
+  "exit_code": 0,
+  "stopped_because": null,
+  "parent_run": null,
+  "reviewed_unit": null,
+  "review_kind": null,
+  "reviewed_files": null,
+  "reviewed_imports": null,
+  "review_sha256": null,
+  "frozen_violations": [],
+  "user_config_loaded": [],
+  "token_usage": {
+    "input_tokens": 36,
+    "output_tokens": 23993,
+    "cache_read_input_tokens": 1168904,
+    "cache_creation_input_tokens": 78346
+  }
+}

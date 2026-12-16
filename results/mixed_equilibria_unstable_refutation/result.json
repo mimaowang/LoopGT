@@ -1,0 +1,26 @@
+{
+  "id": "mixed_equilibria_unstable_refutation",
+  "title": "Q34: a refutation of the conjecture",
+  "domain": "algorithmic_collusion",
+  "result_class": "property",
+  "claim": "Solves the challenge algorithmic_collusion@mixed_equilibria_unstable of Q34: a refutation of the conjecture.",
+  "trust_level": "L1",
+  "status": "candidate",
+  "lean_theorem": "LoopGT.AlgorithmicCollusion.MixedEquilibriaUnstableRefutation.solution",
+  "certificates": [],
+  "review_verdict": null,
+  "review_significance": null,
+  "human_signoff": null,
+  "research_run": null,
+  "review_run": null,
+  "unverified_sources": [],
+  "solves": {
+    "challenge": "algorithmic_collusion@mixed_equilibria_unstable",
+    "side": "refutation",
+    "value": null
+  },
+  "declared": {
+    "agent": "Claude Code (Solver)",
+    "model": "claude-opus-5-5"
+  }
+}

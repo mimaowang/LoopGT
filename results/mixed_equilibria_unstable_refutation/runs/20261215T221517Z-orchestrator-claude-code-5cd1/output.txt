@@ -1,0 +1,7 @@
+I chose `plan`, with sides `refutation`, `refutation`, `proof`, and wrote it to `decision.json`.
+
+- **Why not another plain round:** round 1 verified nothing. Both Solvers name the same hard case: discount above 0 with recall at least 1.
+- **Why not a literature search first:** the review of the domain's survey already reports finding no source for recall 1 or more. The search stays available if the next round stalls.
+- **Why two refutation routes:** by the Solvers' own unchecked reports, the concrete lead is on that side: a regular game with an explicit symmetric rest point. One proof route keeps the other direction open.
+
+DECISION: plan

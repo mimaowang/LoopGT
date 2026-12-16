@@ -1,0 +1,12 @@
+I'm stopping without a solution: nothing is committed, and the work tree is unchanged.
+
+To be accepted, a proof of `stmt` would have to cover every instance in the class: every recall `m` and every discount factor `δ` in [0, 1). I don't see a way to do that.
+
+- **No shortcut through the definitions.** I checked whether the definitions make `stmt` vacuous, and they don't. Taking the two-player coordination game with recall 0 and payoff 1 for a match, working the regularity map by hand gives an injective derivative at all three of its equilibria (the two pure ones and the half-half one). So that game is in the class and has a non-pure equilibrium, and a proof has to carry the real argument.
+- **When `δ = 0` it reduces to a known result.** At a rest point the vector field's derivative is `diag(Γ)·(DB̃ − I)`. With `δ = 0` that matrix splits into one block per state, so the question becomes instability for logit dynamics in the stage game (Hofbauer–Hopkins). Even that case would be a large formalisation: derivatives of the logit response and of the stationary distribution, plus bounds on rest points as `τ → 0` that hold uniformly.
+- **When `δ > 0` and `m ≥ 1` it is genuinely open, and may be false.** Continuation values couple the states, so the blocks no longer split. Multiplying by a positive diagonal matrix (here the weights `Γ(s)`) can turn an unstable matrix into a stable one. As `τ → 0` these weights can differ by factors like `e^{-c/τ}` between states that `θ` visits and states it doesn't. So instability of `DB̃ − I` need not carry over to the field's derivative, and a counterexample may exist on that side.
+
+ATTEMPT: failed
+METHOD: Read the challenge, its calibration and the Setup by hand: looked for a definitional shortcut, then worked out the Jacobian at a rest point to see what a proof would need.
+OBSTACLE: With δ > 0 and m ≥ 1 continuation values couple the states, so the Jacobian diag(Γ)(DB̃ − I) does not split by state, and the weights Γ(s), which can differ by factors like e^{-c/τ}, can stabilise an unstable matrix; even δ = 0 needs a large formalisation of the Hofbauer–Hopkins argument, so a next attempt should first test numerically whether a mixed equilibrium with δ > 0 and recall 1 can have stable rest points nearby, which would point to refutation.
+SEARCHED: none

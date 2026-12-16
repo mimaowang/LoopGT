@@ -1,0 +1,30 @@
+I proved nothing here and committed nothing: the evidence I checked says the conjecture is false, so the direction `proof` can't succeed. I stopped there, as the Solver's procedure allows. The planner's candidate holds up as a counterexample. The refutation isn't formalised in Lean; that step belongs to the Solvers working on `refutation`.
+
+**The game.** There are 2 players with 2 actions each, recall 1 and δ = 2/3. With the action profiles in the order (00, 01, 10, 11):
+- u1 = (−7, 21, 14, 0)
+- u2 = (111, 90, 63, 0)
+- the exact potential is φ = (42, 21, 63, 0)
+
+The equilibrium θ has both players mix 1/2–1/2 in state 00. States 01 and 11 play 01, and state 10 plays 10.
+
+**Checked in exact arithmetic**
+- **θ is an SPE:** V(00) = (42, 225), and play in the other three states is strictly optimal, with the smallest gain equal to 9.
+- **There are exactly 9 SPE, 3 pure and 6 mixed:** with recall 1, every state plays the same 2×2 game Q = u + δV. Each assignment of equilibria to states therefore gives one quadratic per player.
+- **No SPE has a tie:** no player is ever indifferent against a pure action of the opponent. I ruled this out by enumeration and rational linear elimination, so all 3 pure SPE are strict and therefore regular.
+
+**Checked numerically, to 120 digits**
+- **The 6 mixed SPE are regular:** the derivative of the gains in the mixed states is nonsingular for each. At θ its off-diagonal entries are −50.4 and 14.4, with determinant 725.76.
+- **Rest points near θ are stable:** at τ = 4, 2, 1, 1/2, 1/4, 1/8 and 1/16, all 8 eigenvalues of the (SBRD) Jacobian on the tangent space have negative real part. The distance to θ falls from 0.49 at τ = 4 to 0.0012 at τ = 1/16. The complex pair, divided by Γ(00), tends to −1 ± i·c/τ; at τ = 1/16 it is −1.0 ± 107.167i.
+
+**Why this persists for every small τ (by hand, not formalised)**
+1. At a rest point each player's own strategy maximises their perturbed value, so a player's own-strategy derivatives vanish on the tangent space. The Jacobian is therefore diag(Γ)(N − I), where N has zero own-player blocks.
+2. In the pure states, the rows of N are of order e^(−c/τ)/τ. In state 00 the two cross entries are a/τ and −b/τ, with a and b having the same sign, because the slopes −50.4 and 14.4 have opposite signs.
+3. Suppose an eigenvalue λ had Re λ ≥ 0. Then |λ/Γ(s) + 1| ≥ 1 in every state, so the pure-state components of its eigenvector are exponentially small.
+4. With μ = λ/Γ(00), this leaves (μ + 1)² = −ab/τ² up to an exponentially small error. So Re μ tends to −1, a contradiction. No bound on the weights Γ is needed.
+5. Rest points near θ exist for small τ because θ is regular (Lemma 8 of the paper).
+
+ATTEMPT: failed
+METHOD: Tested the direction first: checked the planner's recall-1 candidate in exact arithmetic, enumerated all its subgame perfect equilibria exactly with ties excluded, and computed the (SBRD) Jacobian near the mixed equilibrium to 120 digits; the conjecture fails there, so no Lean proof was attempted.
+OBSTACLE: The statement appears to be false, so `proof` should not be tried again. A `refutation` should formalise the candidate: (1) with recall 1 all states share the bimatrix game Q=u+δV, so equilibria are finitely many patterns with one quadratic per player; (2) ties are excluded by linear arithmetic; (3) the own-player blocks of the derivative vanish at a rest point, so an eigenvalue with Re λ>=0 forces exponentially small pure-state components and (λ/Γ(00)+1)^2 = -ab/τ^2 + small, a contradiction for small τ, with no bound on Γ needed; (4) a rest point near θ must be shown to exist for arbitrarily small τ, by regularity or a fixed-point argument.
+CANDIDATE: 2 players, 2 actions, recall 1, discount 2/3, payoffs at (00,01,10,11) u1=(-7,21,14,0), u2=(111,90,63,0), potential (42,21,63,0); θ: state 00 both mix 1/2-1/2, states 01 and 11 play 01, state 10 plays 10. Exact: θ is an SPE with V(00)=(42,225), and there are 9 SPE, 3 pure and 6 mixed, none with a tie. Mixed SPE as (play in states 00,01,10,11; m = mixed; x*,y* = probability of action 0 of players 1,2): (10,01,10,m) x*=2-sqrt(130)/8, y*=(sqrt(13)-1)/4; (10,m,10,01) x*=(sqrt(559)-17)/8, y*=(sqrt(7)-1)/4; (10,m,10,10) x*=(3 sqrt(273)-21)/32, y*=(3 sqrt(5)-5)/4; (10,m,10,m) x*=63/74, y*=1/2; (m,01,10,01) x*=1/2, y*=1/2 (this is θ); (m,01,10,01) x*=3/10, y*=1/2. Pure SPE: (10,01,10,01), (10,01,10,10), (10,10,10,10). Numerical: the mixed blocks of all six are nonsingular (determinants about -5669, -3925, -7146, 8223768, 725.76, -622.2), and at τ=4,2,1,1/2,1/4,1/8,1/16 the rest point found by Newton's method in log-odds started from θ has all 8 tangent eigenvalues with negative real part. Not proved in Lean.
+SEARCHED: all recall-1 subgame perfect equilibria of the candidate game; exact enumeration of the 5^4 state patterns plus rational elimination for ties; exactly 9 equilibria, all regular (the mixed ones numerically), and the rest points near θ at seven values of τ from 4 to 1/16 are all linearly stable
