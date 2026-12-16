@@ -42,3 +42,13 @@ are known: regular and strict are the same for pure equilibria (Doraszelski and 
 Morris 2008), strict equilibria of one-shot games are limits of stable logit equilibria
 (Cianfanelli and Como, arXiv:2307.03507v2), and the source itself has the existence of
 the rest point and, for regular games, its stability without the weights.
+
+## Review record
+
+Written by `auto-research` from the review and the record of its run. The reasons are in [review.md](review.md).
+
+*   Round 1: `SIGNIFICANCE: INCREMENTAL`, `VERDICT: REVISE`.
+*   Review run: `20261216T114326Z-reviewer-claude-code-2af5` (backend `claude-code`, model `claude-opus-5-5`).
+*   Refutation run: `20261216T112353Z-explorer-claude-code-a662` (backend `claude-code`, model `claude-opus-5-5`): `HYPOTHESES: satisfied`, `REFUTATION: none`, in [review_refutation.md](review_refutation.md).
+*   Unverified sources:
+    *   V. S. Borkar, *Asynchronous Schemes*, in: Stochastic Approximation, Hindustan Book Agency, Gurgaon, 2008, pp. 78-87, https://doi.org/10.1007/978-93-86279-38-5_7.

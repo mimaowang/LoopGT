@@ -1,0 +1,30 @@
+The round's claim, `pure_equilibria_sbrd_stable`, is proved in Lean and committed as the single research commit `477a3852`, with nothing left uncommitted. Its review level is `draft` (trust level L1, status `candidate`), and the Setup is at level `agent`. I started no Reviewer and sealed nothing.
+
+**What is proved** for every valid instance, with no potential function and no regularity of the whole game:
+1. **Regular means strict:** a pure profile is a regular equilibrium if and only if it is strict.
+2. **A sink near each regular pure equilibrium θ:** some ball around θ, of a radius that does not depend on τ, contains exactly one rest point of (SBRD) for every small τ.
+   - This rest point is linearly stable with the weights Γ, and it tends to θ as τ → 0.
+   - Every solution that starts in the ball converges to it exponentially fast.
+3. **Weaker hypothesis:** the condition is strictly weaker than that of the source's Theorem 3.
+4. **The source's own example:** in its Prisoners' dilemma with recall 1, Nash reversion is covered for every δ in (g/(1+g), 1). The game is not regular there, so neither Theorem 3 nor Corollary 1 of the source applies.
+
+**The brief:** I found no mistake in its sketch. Both "if within reach" items are proved, and the fixed-size basin goes beyond what it asked for.
+
+**What is already known**, as `claim.md` says:
+- **Part 1:** Doraszelski and Escobar (2010).
+- **Part 4, the non-regularity:** it follows from Bhaskar, Mailath and Morris (2008).
+- **Part 2, for one-shot games:** Cianfanelli and Como (arXiv:2307.03507v2) have the analogue.
+- **Part 2, in the source itself:** it has the existence of the rest point and, for regular games, stability without the weights.
+
+I found no source with part 2 for (SBRD).
+
+**Limits:**
+- Nothing is claimed about (SFP) converging. `claim.md` names the two facts still missing before Benaïm's Theorem 7.3 would apply.
+- The claim neither repairs nor refutes Theorem 2 of the source.
+- It gives no size for the ball, the τ threshold or the rate. The rate can be exponentially small in 1/τ.
+
+**Checks:**
+- The audit reports `proved` with the standard axioms only.
+- The freeze check, ledger, Lean lint, source-record and commit-message checks pass.
+- The review gate fails, as expected, because there is no review yet.
+- Numerical checks on small games agree with the claim wherever the precision was sufficient. `evidence.md` lists the rows where it was not.

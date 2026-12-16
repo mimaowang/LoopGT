@@ -181,6 +181,22 @@
         "Michel Benaïm"
       ],
       "uses": []
+    },
+    {
+      "authors": [
+        "V. S. Borkar"
+      ],
+      "title": "Asynchronous Schemes",
+      "venue": "Stochastic Approximation, Hindustan Book Agency, Gurgaon, pages 78-87",
+      "year": 2008,
+      "doi": "10.1007/978-93-86279-38-5_7",
+      "arxiv": null,
+      "links": [
+        "https://doi.org/10.1007/978-93-86279-38-5_7"
+      ],
+      "read": "none",
+      "note": "Not read: no open copy found. Cartea et al. (2026), footnote 23, cite pp. 85-86 of the Cambridge edition of the book for the passage from the field without weights to (SBRD). It might contain the general argument that positive weights preserve stability for max-norm contractions.",
+      "uses": []
     }
   ]
 }
