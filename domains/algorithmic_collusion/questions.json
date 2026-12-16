@@ -19,5 +19,35 @@
     "listed": "2026-12-12",
     "status": "answered",
     "answered_by": "markov_potential_characterisation"
+  },
+  "sbrd_convergence_small_perturbation": {
+    "number": 36,
+    "title": "Does (SBRD) converge in repeated potential games when the perturbation is small?",
+    "listed": "2026-12-16",
+    "status": "open"
+  },
+  "patient_repeated_games_not_regular": {
+    "number": 37,
+    "title": "Is any game of the folk theorem from learning regular when players are patient?",
+    "listed": "2026-12-16",
+    "status": "open"
+  },
+  "belief_free_limit_longer_recall": {
+    "number": 38,
+    "title": "Are belief-free equilibria of the Prisoners' dilemma limits of rest points with longer recall?",
+    "listed": "2026-12-16",
+    "status": "open"
+  },
+  "sbrd_convergence_identical_interests": {
+    "number": 39,
+    "title": "Does (SBRD) converge in repeated games with identical interests?",
+    "listed": "2026-12-16",
+    "status": "open"
+  },
+  "sbrd_convergence_prisoners_dilemma": {
+    "number": 40,
+    "title": "Does (SBRD) converge in the repeated Prisoners' dilemma at every perturbation?",
+    "listed": "2026-12-16",
+    "status": "open"
   }
 }
