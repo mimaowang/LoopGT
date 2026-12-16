@@ -1,0 +1,17 @@
+{
+  "id": "pure_equilibria_sbrd_stable",
+  "title": "Near every regular pure equilibrium the learning dynamics (SBRD) have a sink",
+  "domain": "algorithmic_collusion",
+  "result_class": "property",
+  "claim": "In every repeated game of Cartea, Chang, Penalva and Waldon (2026), with any recall m and any delta in [0, 1), no potential function and no regularity of the whole game assumed, every regular pure equilibrium theta of the unperturbed game has a ball around it, of a radius that does not depend on tau, in which for all small tau > 0 the learning dynamics (SBRD) have exactly one rest point; it is linearly stable, attracts every solution that starts in the ball exponentially fast, and tends to theta as tau tends to 0. A pure profile is a regular equilibrium if and only if it is strict. The hypothesis is strictly weaker than that of the source's Theorem 3, and in its Prisoners' dilemma with recall 1 and delta > g/(1+g) it holds for Nash reversion while the game is not regular. Nothing is claimed about the stochastic process (SFP).",
+  "trust_level": "L1",
+  "status": "candidate",
+  "lean_theorem": "LoopGT.AlgorithmicCollusion.PureEquilibriaSbrdStable.pureEquilibriaSbrdStable",
+  "certificates": [],
+  "review_verdict": null,
+  "review_significance": null,
+  "human_signoff": null,
+  "research_run": "20261216T104706Z-researcher-claude-code-290f",
+  "review_run": null,
+  "unverified_sources": []
+}
