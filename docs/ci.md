@@ -237,12 +237,15 @@ else:
     review of a claim graded `SUBSTANTIVE`, `review_second.md`, with its
     run in the claim's record of runs and its published files
     (`docs/review_modes.md`, "Second review"). It changes the open
-    questions of their domain only to retire those that the solutions it
-    seals settle, which the result review checks
-    (`ci/gate/retirements.py`): each changed question was open and is now
-    `answered` by one of them, a solution of its challenge, with nothing
-    else of its record changed, and only the sections of those questions
-    leave `frontier.md`. The claims it names are
+    questions of their domain only to retire those that what it seals
+    answers, which the result review checks (`ci/gate/retirements.py`):
+    each changed question was open and is now `answered` by a solution of
+    its challenge that settles it, or by a claim whose review, as the base
+    has it, and for the grade `SUBSTANTIVE` whose second review, left by a
+    published run, say that it answers the question in full
+    (`docs/review_modes.md`, "Open questions that a claim answers"), with
+    nothing else of its record changed, and only the sections of those
+    questions leave `frontier.md`. The claims it names are
     claims that `seal-claim` sealed or solutions that `seal-solutions`
     sealed, not both: the result review reads the two by different rules
     (below, "Solutions").
@@ -753,7 +756,9 @@ its source with a link: a DOI, an arXiv id or a web address. A question
 that it answers by a solution is one that the sealed solutions of its
 challenge settle, and that solution closes its gap
 (`loopgt/core/settled.py`, `ci/gate/retirements.py`); a question answered
-by another result is its review's to judge.
+by a claim is its reviews' to judge, and a seal, or any pull request under
+the strict rules, retires only what they say a sealed claim answers in full
+(`loopgt/records/answers.py`).
 
 Under the strict rules, a pull request that changes open questions changes
 those of one domain and nothing but its `frontier.md`, its `questions.json`,
@@ -762,11 +767,11 @@ its record of runs, the agent's review of its questions,
 a survey, a question from its owner's statement
 (`auto-paper --statement`), or a literature finding that retires
 one question as `known` (`agents/prompts/join.md`). A pull request that
-touches a result changes none of them, but for the one that
-`seal-solutions` delivers under the owner's rules: it retires the questions
-that the solutions it seals settle, as a stage of seals does (above). The
-owner checks the citation of a literature finding at its source before
-merging it.
+touches a result changes none of them, but for those that
+`seal-solutions` and `seal-claim` deliver under the owner's rules: they
+retire the questions that the solutions they seal settle, or that the claim
+they seal answers in full, as a stage of seals does (above). The owner
+checks the citation of a literature finding at its source before merging it.
 
 A domain keeps the statement of a question that its owner wrote down in
 `domains/<d>/statements/<id>_statement.md` (`loopgt/records/statement.py`,

@@ -45,7 +45,8 @@ UNTAGGED = 'untagged'
 SIMILARITY = 0.6
 
 _HEADING = re.compile(r'(#+\s*|\*\*)?required changes\b', re.IGNORECASE)
-_SECTION_END = re.compile(r'#+\s|\*\*[^*]+\*\*:?$|(SIGNIFICANCE|VERDICT):')
+_SECTION_END = re.compile(
+    r'#+\s|\*\*[^*]+\*\*:?$|(ANSWERS|SIGNIFICANCE|VERDICT):')
 _ITEM = re.compile(r'(\d+)[.)]\s+(.*)')
 _TAG = re.compile(r'\[([A-Za-z]+)\]\s*(.*)')
 _BOLD_TITLE = re.compile(r'\*\*(.+?)\*\*')

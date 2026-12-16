@@ -875,12 +875,15 @@ python -m loopgt seal-claim <claim> --deliver pr
     grade: `approved` for `SUBSTANTIVE`, `verified` for `INCREMENTAL` or
     `KNOWN`, and `verified` for a claim whose second review approves it
     graded `INCREMENTAL`;
-6.  regenerates the index of the results, `results/README.md`, which agent
+6.  if the claim holds, retires the open questions that it answers in full
+    (below, "Open questions that a claim answers");
+7.  regenerates the index of the results, `results/README.md`, which agent
     pull requests leave alone (`docs/ci.md`);
-7.  with `--deliver commit` or more, commits `sealed.lock`, `result.json`
-    and the index, with the second review and its run if there is one, as
-    one commit on a `seal/` branch. That pull request changes a protected
-    path, so the owner approves and merges it.
+8.  with `--deliver commit` or more, commits `sealed.lock`, `result.json`,
+    the index and the open questions that it retired, with the second review
+    and its run if there is one, as one commit on a `seal/` branch. That
+    pull request changes a protected path, so the owner approves and merges
+    it.
 
 By hand, the same steps are:
 
@@ -898,6 +901,36 @@ different roles and that a seal names the same review run.
 `unverified_sources` lists the sources that the Reviewer of record could not
 read in full, whoever else read them: `approved` allows them, `accepted` does
 not. `sources.json` has a record of each (`docs/source_records.md`).
+
+### Open questions that a claim answers
+
+A solution answers the question of its challenge, and code decides whether
+it settles it. A claim is a theorem of its own, so whether it answers an
+open question of `domains/<d>/questions.json`, and how much of it, is the
+Reviewer's to judge, and never read off equal names. The review says it in
+lines directly before its grade (`loopgt/records/answers.py`), one for each
+open question that the theorem answers, or `ANSWERS: none`:
+
+    ANSWERS: <question id> full | part
+
+`seal-claim` marks a question `answered` by the claim, with its section taken
+out of `frontier.md`, if the review says `full` and, for a claim that it
+grades `SUBSTANTIVE`, the second review says so too. A second review of an
+earlier round, of a claim that the present review grades lower, is not read.
+Otherwise the question stays open: one answered in part, one on which the two
+reviews differ, and every question if a review has no such line, as those
+written before this rule. `seal-claim` says which and why, and a line that
+is missing or does not read in an approving review leaves an entry in
+`notes/inbox.md` when the review is recorded. The gate holds the seal to the
+same reviews: the first as the base has it, and the second as a published run
+of another model left it on the sealed content (`ci/gate/retirements.py`).
+
+Nothing else retires a question by a claim, but the owner's hand, in a pull
+request that changes the open questions alone. A survey may do it only where
+the claim's reviews say `full`; the pipeline and the gate refuse it
+otherwise. A question keeps its id only while it stays the same question
+(`agents/prompts/survey.md`), so the id in the review names what the Reviewer
+read, even after a survey has reworded the section.
 
 ### Second review
 

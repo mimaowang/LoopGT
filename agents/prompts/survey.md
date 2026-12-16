@@ -164,7 +164,13 @@ for good. For each question that the register has as `open` and your file
 no longer lists, set its `status` and say why, in the record of its id:
 
 *   `"answered"`, with `"answered_by"`: the id of our result that
-    answers it;
+    answers it. That is a sealed solution that settles the question, or a
+    sealed claim whose `review.md`, and for the grade `SUBSTANTIVE` its
+    `review_second.md` too, has the line `ANSWERS: <question id> full`.
+    The same name, or your own reading of the claim, is not enough, and the
+    pipeline and CI refuse it: keep such a question in the list, say under
+    "Our claims" what the claim gives, and propose under "Proposals" that
+    the owner retire it;
 *   `"known"`, with `"source"`: the citation that settles it, with a link:
     a DOI, an arXiv id or a web address;
 *   `"superseded"`, with `"superseded_by"`: the list of the ids that replace

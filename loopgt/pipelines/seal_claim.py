@@ -16,10 +16,17 @@ runs after the merge, outside any agent run:
     (``seal.result_stale``), it sets the status: ``approved`` for the grade
     ``SUBSTANTIVE``, ``verified`` for any other grade. The ledger refuses
     either status for a stale result.
-4.  It regenerates the index of the results, ``results/README.md``: the
+4.  If it holds, it retires the open questions that the claim answers in
+    full, as its review says and, for the grade ``SUBSTANTIVE``, its second
+    review too (``loopgt.records.answers``): the register marks each
+    ``answered`` by the claim, and its section leaves ``frontier.md``
+    (``questions.retire``). A question that a review calls answered in part,
+    or on which the two reviews differ, stays open, and the log says so.
+5.  It regenerates the index of the results, ``results/README.md``: the
     claim's row is new on ``main`` or has a new review level and status.
-5.  With delivery, it commits ``sealed.lock``, ``result.json`` and the
-    index as one commit on a ``seal/`` branch, for the owner to merge.
+6.  With delivery, it commits ``sealed.lock``, ``result.json``, the index
+    and the open questions that it changed as one commit on a ``seal/``
+    branch, for the owner to merge.
 
 A claim graded ``SUBSTANTIVE`` gets a second review first, blind and by
 another model (``second_review``), whose file and run go into the same
@@ -45,7 +52,10 @@ from loopgt.launcher import run_record
 from loopgt.pipelines import delivery
 from loopgt.pipelines import pipeline
 from loopgt.pipelines import second_review
+from loopgt.records import answers
+from loopgt.records import frontier
 from loopgt.records import ledger
+from loopgt.records import questions
 
 # Statuses that seal_claim may raise, in ascending order.
 _SEALED_STATUSES = ('candidate', 'verified', 'approved')
@@ -69,6 +79,8 @@ class SealClaimOutcome:
         delivered: What delivery did.
         second_review_run: The run of the second review, if there was one.
             If it does not agree, nothing is sealed and ``entry`` is empty.
+        retired: The open questions that the claim answers in full and that
+            were retired, by their ids.
     """
     unit: str
     review_run: str
@@ -79,6 +91,7 @@ class SealClaimOutcome:
     status: str
     delivered: delivery.Delivered = delivery.Delivered()
     second_review_run: str | None = None
+    retired: tuple[str, ...] = ()
 
 
 def _claim_holds(root: pathlib.Path, domain: domains.Domain, unit: str,
@@ -234,6 +247,38 @@ def _review_run(root: pathlib.Path, result_id: str, record: dict) -> str:
     return str(review_run)
 
 
+def _retire(root: pathlib.Path, domain: str, result_id: str, status: str,
+            log: pipeline.Log) -> tuple[str, ...]:
+    """Retires the open questions that a sealed claim answers in full
+    (module docstring), and returns their ids."""
+    if status not in answers.HOLDS:
+        log(f'{domain}:{result_id}: the status {status} retires no question')
+        return ()
+    folder = root / paths.RESULTS_DIR / result_id
+    review = (folder / seal.CLAIM_REVIEW_FILE).read_text(encoding='utf-8')
+    reviews = {seal.CLAIM_REVIEW_FILE: review}
+    if ledger.significance_in(review) == ledger.SUBSTANTIVE:
+        reviews[ledger.SECOND_REVIEW_NAME] = (
+            folder / ledger.SECOND_REVIEW_NAME).read_text(encoding='utf-8')
+    for name, text in reviews.items():
+        for problem in answers.unread(text):
+            log(f'{domain}:{result_id}: {name} {problem}. It says of no '
+                'question there that the claim answers it')
+    said = [answers.stated(text) for text in reviews.values()]
+    full = answers.in_full(review, reviews.get(ledger.SECOND_REVIEW_NAME))
+    retired = questions.retire(root, domain, {name: result_id for name in full})
+    if retired:
+        log(f'{domain}: answered by {result_id}: {", ".join(retired)}')
+    for question in dict.fromkeys(
+            name for found in said for name in found or {}):
+        if question not in retired:
+            log(f'{domain}: {question} is not retired: ' +
+                ('the register has no open question of that id' if question in
+                 full else 'its reviews do not all say that the claim answers '
+                 'it in full'))
+    return tuple(retired)
+
+
 def seal_claim(
     root: pathlib.Path,
     result_id: str,
@@ -301,15 +346,18 @@ def seal_claim(
         log(f'regenerated {ledger.INDEX_PATH}')
     return _deliver_seal(
         root,
-        SealClaimOutcome(unit=unit,
-                         review_run=review_run,
-                         entry=entry,
-                         holds=not reason,
-                         reason=reason,
-                         significance=grade,
-                         status=record['status'],
-                         second_review_run=second.run_id if second else None),
-        second, deliver, git_runner)
+        SealClaimOutcome(
+            unit=unit,
+            review_run=review_run,
+            entry=entry,
+            holds=not reason,
+            reason=reason,
+            significance=grade,
+            status=record['status'],
+            second_review_run=second.run_id if second else None,
+            retired=() if reason else _retire(root, record['domain'], result_id,
+                                              record['status'], log)), second,
+        deliver, git_runner)
 
 
 def lower_grade(second: second_review.SecondReview) -> bool:
@@ -322,19 +370,24 @@ def lower_grade(second: second_review.SecondReview) -> bool:
 def _deliver_seal(root: pathlib.Path, outcome: SealClaimOutcome,
                   second: second_review.SecondReview | None, level: str,
                   git_runner: delivery.Runner) -> SealClaimOutcome:
-    """Commits the seal, the status and the index, with the second review if
-    there is one, in one commit; pushes."""
-    result_id = outcome.unit.split(':', 1)[1]
+    """Commits the seal, the status, the index and the questions retired,
+    with the second review if there is one, in one commit; pushes."""
+    domain, result_id = outcome.unit.split(':', 1)
     message = f'Seal the claim {result_id} after the agent review'
     body = (f'Seals `{outcome.unit}` on review run `{outcome.review_run}`' +
             (f', after the second review `{second.run_id}`' if second else '') +
             f'. Review level: `{seal.AGENT}`. Significance: '
             f'`{outcome.significance}`. Status: `{outcome.status}`' +
-            (f' ({outcome.reason}).' if outcome.reason else '.') + '\n')
+            (f' ({outcome.reason}).' if outcome.reason else '.') +
+            (' It answers these open questions in full, as its review says, '
+             f'and retires them: {", ".join(outcome.retired)}.'
+             if outcome.retired else '') + '\n')
     files = [
         freeze.SEAL_NAME,
         f'{paths.RESULTS_DIR}/{result_id}/{ledger.RECORD_NAME}',
-        ledger.INDEX_PATH, *(second.files if second else ())
+        ledger.INDEX_PATH, *(second.files if second else ()),
+        *((questions.path(domain),
+           frontier.path(domain)) if outcome.retired else ())
     ]
     return dataclasses.replace(outcome,
                                delivered=_deliver(root, result_id, level,

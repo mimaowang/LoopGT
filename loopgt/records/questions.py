@@ -24,9 +24,10 @@ A survey's agent retires the questions that it drops, by setting their
 status; the survey pipeline then registers the new ones (``update``).
 ``seal_solutions`` retires a question that a sealed solution settles
 (``settled``): ``answered`` by that solution, with its section taken out of
-``frontier.md`` (``retire``). Who changes the register may change titles
-and retire questions, and nothing else: ``changes`` lists what else a
-change did.
+``frontier.md`` (``retire``); ``seal_claim`` retires one that a claim answers
+in full, as the claim's reviews say (``answers``). Who changes the register
+may change titles and retire questions, and nothing else: ``changes`` lists
+what else a change did.
 """
 
 from collections.abc import Collection, Mapping

@@ -60,6 +60,7 @@ from loopgt.pipelines import delivery
 from loopgt.pipelines import pipeline
 from loopgt.pipelines import research
 from loopgt.pipelines import survey_review
+from loopgt.records import answers
 from loopgt.records import frontier
 from loopgt.records import questions
 from loopgt.records import unit_runs
@@ -244,6 +245,7 @@ def _register_problems(root: pathlib.Path, repository: delivery.Repository,
     problems += questions.problems(
         after, pending=[question_id for _, question_id in frontier.ids(text)])
     problems += questions.mismatches(text, after)
+    problems += answers.unsupported(root, domain, before, after)
     elsewhere = {
         question_id: name for name, found in others.items()
         for question_id in found
