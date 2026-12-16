@@ -1,0 +1,19 @@
+Round 2 of `prisoners_dilemma_mixed_learnable` is committed (`2b09c85`) and the work tree is clean. The branch already held this claim, and its last review said REVISE. This round therefore makes that review's two wording changes and starts no new claim. The Lean statement and proofs are unchanged.
+
+**Required changes**
+1. **The source's question on regular games:** the result no longer claims to answer any part of it.
+   - **Reason:** no game under the claim's condition `4g(1-δ) < δ(1+g(1-δ))` is regular. The condition gives `(1-δ)g < δ`, and Theorem 1 of Bhaskar, Mailath and Morris (2008) then gives a continuum of completely mixed equilibria.
+   - **Check:** I read that theorem in the published text. I also tested 200 random games in exact arithmetic, four such equilibria each, and every incentive gap was exactly 0.
+   - **Edits:** `claim.md`, `evidence.md`, `summary.md` and `sources.json` now say this, and that the remark is argued in prose, not proved in Lean.
+2. **The survey question:** `claim.md` and `summary.md` no longer call it an open question of the domain. They now say that the survey's review had already sketched the answer and that this result proves it.
+
+I also took the review's four optional suggestions. One was to cite Geng et al., arXiv:2601.07142v2; I read its main sections but not its appendix. `response.md` answers each point of the review.
+
+**Checks**
+- **Audit:** the theorem is `proved`, with standard axioms only, so the trust level is L1.
+- **Freeze checks:** both pass, locally and against `origin/main`.
+- **`status`:** it reports one problem, that `runs.json` has no entry for this run. The pipeline writes that file, so I left it alone.
+
+**Review level:** the claim is `draft`, neither sealed nor frozen, and the domain's Setup is at level `agent`. Two sources are still not read in full: Dutta and Siconolfi (2010), and Ellison and Fudenberg (2000).
+
+I started no Reviewer and wrote no review file; `auto-research` does that next. If the claim is approved and merged, the operator's command is `python -m loopgt seal-claim prisoners_dilemma_mixed_learnable`.

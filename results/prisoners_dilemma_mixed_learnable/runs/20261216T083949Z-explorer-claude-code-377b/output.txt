@@ -1,0 +1,15 @@
+I tried to refute the claim and found no counterexample. The report is in `results/prisoners_dilemma_mixed_learnable/review_refutation.md` and ends with `HYPOTHESES: satisfied` and `REFUTATION: none`.
+
+1. **The hypotheses can be met.** At `g = 1/20`, `δ = 1/6`, `x = 3/5`, `y = 1/7`, exact arithmetic confirms condition (*). It also confirms a regular equilibrium that is not pure and mixes only after `CD`.
+2. **The condition on `δ` held up.** In the full four-state game, player 1's indifference forces `x(1-x) = g(1-δ)/(δ(1+g(1-δ)))`. This gives part 4 and the threshold, with equality at `x = 1/2`. The formula matched exactly at 3000 random rational points, and 14903 grid points showed no failure of existence.
+3. **Stability held wherever `τ` was small.** These are floating-point observations (L5), not proofs.
+   - **Near the equilibrium:** I tested 141 `(g, δ)` pairs, including near-threshold and extreme ones. At the three smallest sizes of `τ`, each had a linearly stable rest point that approached the equilibrium as `τ` shrank. Random restarts found no second rest point nearby.
+   - **Larger `τ`:** for some pairs the stability test was inconclusive, or no rest point was found near the equilibrium. The claim covers only small `τ`.
+   - **The other root, `1 - x`:** it was a saddle in all 53 cases tested, as the claim says.
+
+**Not covered:**
+- Eigenvalues with the true state weights at very small `τ` were checked only through a test that holds for any positive weights.
+- A nearby rest point that Newton's method never reaches would have been missed.
+- I did not check the claim's statements about the literature.
+
+I wrote no `conjectures.md`, because the refutation prompt asks only for the report. Scripts and outputs are in `runs/20261216T083949Z-explorer-claude-code-377b/`; nothing else in the work tree changed and nothing was committed.

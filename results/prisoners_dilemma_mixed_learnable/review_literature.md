@@ -1,108 +1,55 @@
-# Reviewer's own literature search
+# Reviewer's literature search: `prisoners_dilemma_mixed_learnable`
 
-Written before reading `evidence.md`, `sources.json`, the proof,
-`review_refutation.md` or `domains/algorithmic_collusion/frontier.md`. Read up
-to here: `claim.md`, the claim unit, the sealed Setup and the sealed challenge
-file that the statement imports.
+Written 2026-12-16, after reading only `claim.md`, the claim unit and the
+rubric, and before the evidence, the proofs, the refutation report, the
+earlier review and `domains/algorithmic_collusion/frontier.md`.
 
-## Questions searched
+## What I looked for
 
-1.  Follow-ups of [CCPW26] (citation lists of OpenAlex and Semantic Scholar,
-    and web search): has anyone settled whether mixed equilibria of a repeated
-    potential game can be learned?
-2.  The same question for the repeated Prisoners' dilemma with one-period
-    memory, under other names: memory-one strategies, Markov games, stochastic
-    games, belief-free equilibria, logit or quantal response equilibrium,
-    Boltzmann Q-learning, policy gradient, adaptive dynamics.
-3.  Stability of mixed equilibria under smooth fictitious play, perturbed best
-    response or logit dynamics, in one-shot and in stochastic games.
+The mathematical statement, under several names: a mixed (not pure)
+stationary equilibrium of a repeated game or stochastic game, with one-period
+memory, whose nearby rest points are linearly stable under logit (smoothed)
+best-response dynamics, for small noise; in particular in the repeated
+Prisoners' dilemma. Queries (web search, and OpenAlex by keyword): smooth
+fictitious play and one-period memory; logit or smoothed best-response
+dynamics in stochastic games; Boltzmann Q-learning, actor-critic, replicator
+and gradient learning with memory-one strategies; best-response dynamics in
+general-sum stochastic games; purification and regularity of one-memory mixed
+equilibria; learning mixed equilibria; the works that OpenAlex lists as citing
+the source paper (19 returned).
 
-## What was found
+## What I found
 
-Sources opened, with the part that matters:
+| Source | How read | What it has | Against the claim |
+|---|---|---|---|
+| Cartea, Chang, Penalva, Waldon, GEB 157 (2026) 1-21, doi 10.1016/j.geb.2025.11.012 | Chapter 4 of Chang's Oxford thesis (2025), which is the same text with other theorem numbers; not the journal version | Theorem 5 there: rest points near *pure* equilibria are learned. Then: "this result does not say if mixed equilibria can be learned in a regular repeated potential game. We conjecture that mixed equilibria cannot be learned ... remains an open question beyond the scope of this paper." | The question is about *regular games*. A stable mixed equilibrium in a game that is not shown to be regular is evidence against the intuition, not an answer. |
+| Hofbauer and Hopkins, GEB 52 (2005) 133-152, doi 10.1016/j.geb.2004.06.006 | authors' version, relevant theorems | Theorem 4.5: stable for rescaled zero-sum games. Theorems 4.6 and 4.9: mixed equilibria of rescaled partnership games are unstable under logit dynamics for small noise | One-shot. The sign of the product of the two cross effects decides a 2x2 block; the same linear algebra applies to one state of a repeated game once continuation values are differentiated. |
+| Doraszelski and Escobar, TE 5 (2010) 369-402, doi 10.3982/TE632 | journal version, Example 2 | A regular mixed equilibrium of the repeated PD with the same payoffs, mixing while nobody has defected | Existence and regularity of a mixed equilibrium in this game are not new. No learning. |
+| Bhaskar, Mailath, Morris, RED 11 (2008) 515-528 | Cowles discussion paper 1571, Theorems 1 and 2 | A four-dimensional manifold of completely mixed one-memory equilibria, for `δ` close to 1; not purifiable with one-period memory | So the one-memory game is not regular for patient players. No learning. |
+| Geng et al., arXiv:2601.07142 | Sections 4 and 5 | Without exploration, no asymptotically stable interior equilibrium; with exploration `η`, the Jacobian is shifted by `-η`, and a constant-sum two-state Matching Pennies converges to a mixed equilibrium | Closest dynamic result: a stable mixed equilibrium in a stochastic game, at fixed exploration, for actor-critic learning, zero-sum, by computation. Not for small noise, not a PD. |
+| Ashkenazi-Golan, Mergoni Cecchelli, Plumb, Possnig, arXiv:2411.12725v3 | Section 6 | Strict equilibria are learned; equilibria with indifference "are not natural candidates for learning algorithms" | A remark, against which the claim is a counterexample in spirit, for another rule. |
+| So and Ma, arXiv:2510.14907v2 | introduction and main results | For *normal-form* games: uniformly stable mixed equilibria can be approached by smoothed best-response dynamics, and must be weakly Pareto optimal up to strategic equivalence | Normal form only. General-sum mixed equilibria can be stable, so stability of some mixed equilibrium is not surprising by itself. Not cited by the claim; background, not a baseline. |
+| Wang and Wu, arXiv:2610.36306 | model and introduction | Equilibrium selection by hypothesis testing in Markov games with bounded recall | Another learning process; selection of pure profiles. |
+| Meylahn and Schaefer, arXiv:2607.13607; Meylahn and Janssen, arXiv:2107.13995 | first: in part; second: abstract | Q-learning with memory one in the repeated PD; pure profiles (AD, grim, WSLS) | No mixed equilibrium. |
+| Zhang, Ren, Li, arXiv:2106.00198v5 | abstract and statement list only | Gradient play in stochastic games; strict equilibria are locally stable | Another rule; Markov potential games. |
+| Menshikov et al., PLoS ONE 12(11) (2017) e0180754 | abstract, word search | A totally mixed equilibrium in memory-one strategies of the iterated PD | Existence only; no dynamics. |
+| Leslie, Perkins, Xu, JET 189 (2020); Baudin and Laraki (2022) | abstract, title | Best-response dynamics in zero-sum and identical-interest stochastic games | Not general sum; no local stability of mixed equilibria that I could see. |
+| Ellison and Fudenberg, JET 90 (2000) | abstract | Local stability of mixed equilibria under smoothed fictitious play, 2x2 and 3x3 | One-shot. Full text not reached. |
+| Dutta and Siconolfi, IJET 6 (2010) 167-187, doi 10.1111/j.1742-7363.2009.00128.x | abstract | Characterises totally mixed one-memory equilibria | Existence, not learning. The equilibrium here is not totally mixed. Full text not reached. |
 
-*   **Á. Cartea, P. Chang, J. Penalva, H. Waldon**, GEB 157 (2026) 1-21, through
-    the text of P. Chang's Oxford thesis (p. 45 there). It proves that pure
-    regular equilibria have a positive probability of being learned, says that
-    "this result does not say if mixed equilibria can be learned in a regular
-    repeated potential game", conjectures that they cannot and leaves it open.
-*   **J. Hofbauer, E. Hopkins**, GEB 52 (2005) 133-152 (read: Theorems 3.3,
-    4.5, 4.6, 4.9). Two-player one-shot games. The eigenvalues of the perturbed
-    best response dynamics at a perturbed mixed equilibrium are those of
-    `QH/ε` minus one, and those of `QH` are square roots of the eigenvalues of
-    a product `Q₁AQ₂B`. Rescaled partnership games: always a saddle. Rescaled
-    zero-sum games: always all real parts negative. For `2 × 2` blocks the
-    sign of the product of the two cross effects therefore decides. This is the
-    standard argument that a claim like this one has to be compared with.
-*   **Y. Geng, X. Chen, W. Barfuss, L. Liu, X. Wang, S. Tang, F. Fu**,
-    "Exploration stabilizes learning dynamics and promotes cooperation in
-    stochastic games", arXiv:2601.07142v2 (17 November 2026; read: abstract,
-    Sections 1, 4.2, 4.3, 5). The closest work on *stochastic* games.
-    Entropy-regularised actor-critic learning; its rest points are logit fixed
-    points of the action values, as here. Theorem 1: without exploration no
-    interior equilibrium is asymptotically stable. Proposition 1: with
-    exploration rate `η` an interior equilibrium is exponentially stable if and
-    only if the largest real part of the eigenvalues of the value-feedback
-    Jacobian is below `η`. Two examples, by computation: a constant-sum
-    two-state Matching Pennies, where a mixed equilibrium becomes stable, and a
-    Prisoner's dilemma with two exogenous environment states, where the stable
-    equilibria are a cooperative and a defective branch. It treats another
-    learning rule, no repeated game with recall, no mixed equilibrium of the
-    unperturbed Prisoner's dilemma and no limit of vanishing perturbation at
-    one. It shows that a stable mixed equilibrium of a stochastic game under
-    entropy-regularised learning is not new as a phenomenon, in a constant-sum
-    game.
-*   **U. Doraszelski, J. F. Escobar**, TE 5 (2010) 369-402 (read: Example 2).
-    The same Prisoners' dilemma payoffs, with a regular symmetric mixed
-    equilibrium of one-period memory: mix after `CC` with
-    `√(g/(δ(1+g)))`, defect otherwise. Regular, strongly stable (in the sense
-    of the payoffs) and purifiable. No learning dynamics.
-*   **V. Bhaskar, G. J. Mailath, S. Morris**, RED 11 (2008) 515-528, through
-    Cowles Discussion Paper 1571 (read: Theorem 1). A four-dimensional manifold
-    of one-memory mixed equilibria of the repeated Prisoners' dilemma, for `δ`
-    close to 1. So the game is not regular for such `δ`.
-*   **G. Ashkenazi-Golan, D. Mergoni Cecchelli, E. Plumb, C. Possnig**,
-    arXiv:2411.12725 (read: Section 6). Strategies in which a player is
-    indifferent "are not natural candidates for learning algorithms". Local
-    convergence to strict equilibria only.
-*   **C. Possnig**, "Reinforcement Learning and Collusion", version of 2024
-    (read: Theorems 1 and 2). Actor-critic learning: asymptotically stable rest
-    points are learned with positive probability, linearly unstable ones are
-    not. It concerns deterministic policies with exploration noise.
-*   **A. Giannou, K. Lotidis, P. Mertikopoulos, E.-V. Vlatakis-Gkaragkounis**,
-    arXiv:2210.08857, and **R. Zhang, Z. Ren, N. Li**, arXiv:2106.00198:
-    policy gradient in stochastic games. Local convergence to second-order
-    stationary and to strict equilibria; fully mixed equilibria of Markov
-    potential games are saddles.
-*   **J. M. Meylahn, M. Schäfer**, arXiv:2607.13607; **J. M. Meylahn, L.
-    Janssen**, arXiv:2107.13995; **Y. Usui, M. Ueda**, arXiv:2101.11861;
-    **H. Liu, Z. Xu, W. Zhao**, arXiv:2612.18408 (abstract): Q-learning in the
-    repeated Prisoners' dilemma with one-period memory. Pure strategy profiles
-    only.
-*   **H. Wang, M. Wu**, arXiv:2610.36306, cites [CCPW26]: stochastic
-    stability with belief testing; nothing on mixed equilibria.
-*   **Y. Heller**, JET 168 (2017) 261-286 (abstract): belief-free equilibria are
-    not evolutionarily stable. Evolutionary stability, not learning.
-*   **P. Dutta, P. Siconolfi**, IJET 6 (2010) 167-187: abstract only. It
-    characterises the totally mixed equilibria with one-period memory. The
-    profile of this claim is not totally mixed.
+None of the works that cite the source studies mixed equilibria, by title.
 
-Of the works that cite [CCPW26] in Semantic Scholar's list, none addresses its
-question on mixed equilibria, apart from a preprint of this project.
+## Baseline that I take into the review
 
-## Assessment before reading the Researcher's material
+1.  Outside the project: no result on the stability of a mixed equilibrium of
+    a repeated game under smooth fictitious play or (SBRD). The nearest is
+    Geng et al. (a stable mixed equilibrium of a constant-sum stochastic game,
+    with fixed exploration), and for the mechanism Hofbauer and Hopkins.
+2.  Inside the project, by the claim's own account: the sealed
+    `mixed_equilibria_unstable_refutation`, which already breaks the
+    conjecture as stated with rest points that are not linearly unstable, and
+    the survey review's sketch of exactly this equilibrium.
 
-*   No source found contains the claim: a mixed equilibrium of the repeated
-    Prisoners' dilemma that is stable under smooth fictitious play or (SBRD).
-    Two sources express the opposite expectation.
-*   Baseline to compare with: the project's own sealed
-    `mixed_equilibria_unstable_refutation`, a single numerical game. It already
-    answers the conjecture of [CCPW26]; what remains new is linear stability
-    (not only the absence of instability), the source's own game, and a range
-    of parameters. After it, the question left is not one that the literature
-    poses in this form; it is posed by the project's survey.
-*   Standard argument to test: given the equilibrium, stability in the limit
-    reduces to the sign of the product of two cross effects in the one state
-    where both players mix (Hofbauer and Hopkins' Lemma 4.4), plus a trace term
-    that must not spoil it. What that argument does not give is the equilibrium,
-    the sign there, and the control of the trace as `τ → 0`.
+So the result looks new. What has to be decided is its size: it answers no
+question that the literature poses, since the question of the source is about
+regular games, and it treats one family of off-path mixing in one game.
