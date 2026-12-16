@@ -31,6 +31,9 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
+          # As a clone of the guide has it: the tests of the site read the
+          # history of the results.
+          fetch-depth: 0
           persist-credentials: false
       # The guide asks for Python 3.10 or newer; test the oldest it allows.
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
