@@ -1,4 +1,4 @@
-"""A claim that a survey's review describes, for a round of research.
+"""A claim that the operator asks for, for a round of research.
 
 The review of a survey drops a new question that an argument answers
 (``survey_review``): the question is not open, so it gets no number and the
@@ -9,11 +9,15 @@ the review's section on it, and the round takes that answer as its one
 candidate (``agents/prompts/research_loop.md``, "An answer from the survey's
 review").
 
+With ``auto-research --brief <file>`` the operator describes the claim in a file
+of their own instead (``Brief``). The task quotes the file in full, so its
+text is published with the record of the run, and nobody has to have the file.
+
 A lead says only which new claim to develop. On a branch that already holds a
 claim the round goes on with that claim, so the same command also runs the
 later rounds, and again after a usage limit (``limit_wait``). The review is a
-sketch by one agent that nobody checked, so the claim is searched, refuted and
-reviewed like any other.
+sketch by one agent that nobody checked, and a brief is no proof either, so the
+claim is searched, refuted and reviewed like any other.
 """
 
 import dataclasses
@@ -24,13 +28,14 @@ from loopgt.pipelines import pipeline
 from loopgt.pipelines import survey_review
 from loopgt.records import frontier
 
-# The section of agents/prompts/research_loop.md for this round.
+# The sections of agents/prompts/research_loop.md for these rounds.
 _ROUND = "An answer from the survey's review"
+_BRIEF_ROUND = 'A claim that the operator describes'
 
 
 @dataclasses.dataclass(frozen=True)
 class Lead:
-    """The claim that the operator asks for.
+    """The claim that a survey's review describes.
 
     Attributes:
         question: The id of the question that the review dropped.
@@ -53,6 +58,45 @@ class Lead:
         """Returns the reason for the drop, as the task quotes it."""
         return ('Why the review dropped the question, word for word: '
                 f'"{self.reason}"')
+
+
+@dataclasses.dataclass(frozen=True)
+class Brief:
+    """A claim that the operator describes.
+
+    Attributes:
+        text: The description, as the operator wrote it.
+    """
+    text: str
+
+    def instruction(self) -> str:
+        """Returns what the Researcher's task says of the new claim."""
+        return (
+            'develop one new claim, the one that the operator describes in the '
+            f'brief quoted below. Follow "{_BRIEF_ROUND}" of step 2 in place '
+            'of choosing among three candidates')
+
+    def quotation(self) -> str:
+        """Returns the brief, as the task quotes it."""
+        quoted = '\n'.join(
+            f'> {line}' if line else '>' for line in self.text.splitlines())
+        return f'The operator\'s brief, word for word:\n\n{quoted}'
+
+
+def read_brief(path: pathlib.Path) -> Brief:
+    """Reads the file in which the operator describes a claim.
+
+    Raises:
+        PipelineError: If there is no such file, or it is no text or empty.
+    """
+    try:
+        text = path.read_text(encoding='utf-8').strip()
+    except (OSError, UnicodeDecodeError) as error:
+        raise pipeline.PipelineError(
+            f'the brief {path} cannot be read: {error}') from error
+    if not text:
+        raise pipeline.PipelineError(f'the brief {path} is empty')
+    return Brief(text)
 
 
 def read(root: pathlib.Path, domain: str, question: str) -> Lead:

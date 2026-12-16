@@ -92,9 +92,9 @@ A claim the operator asked for
 ==============================
 
 With ``lead`` the Researcher of the first round develops the answer that the
-survey's review gives to a question it dropped, not a claim of its own choice
-(``leads``). On a branch that already holds a claim the round goes on with that
-claim, as without it.
+survey's review gives to a question it dropped, or the claim that the operator
+describes in a brief, not a claim of its own choice (``leads``). On a branch
+that already holds a claim the round goes on with that claim, as without it.
 
 The round limit
 ===============
@@ -144,7 +144,7 @@ def researcher_task(domain: str,
                     re_review: str | None = None,
                     earlier: Sequence[research_outcome.ResearchOutcome] = (),
                     revise: revision.Revision | None = None,
-                    lead: leads.Lead | None = None) -> str:
+                    lead: leads.Lead | leads.Brief | None = None) -> str:
     """Returns the Researcher's task for one unattended round.
 
     Args:

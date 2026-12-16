@@ -275,9 +275,25 @@ class ReviseTest(fake_repo.TestCase):
             research_outcome.ResearchOptions(lead=leads.Lead(
                 'q', 'domains/toy/frontier_review_agent.md', 'Yes.')))
 
+    def test_a_brief_is_read_and_passed_on(self):
+        path = self.root / 'brief.md'
+        path.write_text('Strict equilibria are stable.\n')
+        code, _ = self._main('--brief', str(path))
+        self.assertEqual(code, 0)
+        self.rounds.assert_called_once_with(
+            self.root.resolve(), 'toy',
+            research_outcome.ResearchOptions(
+                lead=leads.Brief('Strict equilibria are stable.')))
+
+    def test_an_unusable_brief_is_an_error(self):
+        code, output = self._main('--brief', 'no/brief.md')
+        self.assertEqual(code, 2)
+        self.assertIn('error: the brief no/brief.md cannot be read', output)
+        self.rounds.assert_not_called()
+
     def test_it_excludes_the_other_kinds_of_first_round(self):
-        for flags in (['--survey'], ['--re-review',
-                                     'better_bound'], ['--lead', 'q']):
+        for flags in (['--survey'], ['--re-review', 'better_bound'],
+                      ['--lead', 'q'], ['--brief', 'brief.md']):
             with self.assertRaises(SystemExit):
                 self._main('--revise', 'better_bound', 'review.md', *flags)
         self.rounds.assert_not_called()

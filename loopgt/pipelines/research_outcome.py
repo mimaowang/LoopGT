@@ -67,7 +67,7 @@ class ResearchOptions:
     candidates: int = 1
     re_review: str | None = None
     revise: revision.Revision | None = None
-    lead: leads.Lead | None = None
+    lead: leads.Lead | leads.Brief | None = None
     bot: bool = False
 
 
