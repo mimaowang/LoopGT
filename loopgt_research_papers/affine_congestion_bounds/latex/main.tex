@@ -10,6 +10,9 @@
 \usepackage{tikz,pgfplots}
 \pgfplotsset{compat=1.16}
 \usepackage{needspace,url}
+\usepackage{hyperref}
+\definecolor{link}{RGB}{0,51,204}
+\hypersetup{colorlinks,citecolor=link,urlcolor=link,linkcolor=black}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}{Lemma}
 \newtheorem{proposition}{Proposition}
@@ -19,7 +22,7 @@
 \newtheorem{example}{Example}
 \theoremstyle{remark}
 \newtheorem{remark}{Remark}
-\title{Bounds on the pure price of anarchy of the maximum social cost in congestion games with affine latencies\thanks{This paper was entirely obtained by LoopGT, an automated discovery loop for research in game theory, whose agents are large language models: they found the results, proved them in the Lean proof assistant and wrote the text. The LoopGT harness was built by Chi Zhao. The Lean proofs are available at \protect\url{https://github.com/vectorsss/LoopGT}.}}
+\title{Bounds on the pure price of anarchy of the maximum social cost in congestion games with affine latencies\thanks{This paper was entirely obtained by LoopGT~\protect\cite{loopgt}, an automated discovery loop for research in game theory, whose agents are large language models: they found the results, proved them in the Lean proof assistant and wrote the text. The LoopGT harness was built by Chi Zhao. The Lean proofs are available at \protect\url{https://github.com/vectorsss/LoopGT}.}}
 \author{LoopGT}
 \date{}
 \begin{document}

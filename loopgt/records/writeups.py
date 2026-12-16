@@ -501,16 +501,6 @@ def _ascii(text: str) -> str:
     return ''.join(char for char in plain if char.isascii() and char.isalnum())
 
 
-def _earlier_frame_tex(title: str) -> str:
-    """Transitional: the frame of a paper that was built before the footnote
-    cited the preprint. It goes when the published papers are built again."""
-    frame = frame_tex(title)
-    for added in (r'~\protect\cite{' + PREPRINT_KEY + '}',
-                  *(f'{line}\n' for line in _LINKS)):
-        frame = frame.replace(added, '')
-    return frame
-
-
 def _surname(author: str) -> str:
     return _ascii(author.split()[-1]).lower() if author.split() else ''
 
@@ -916,14 +906,14 @@ def _source_problems(top: pathlib.Path, facts: Facts) -> list[str]:
         keys = bib_keys(
             (top / LATEX_DIR / BIB_NAME).read_text(encoding='utf-8'))
         frame = (top / LATEX_DIR / MAIN_NAME).read_text(encoding='utf-8')
-        generated = (frame_tex(facts.title), _earlier_frame_tex(facts.title))
+        generated = frame_tex(facts.title)
     except (OSError, UnicodeDecodeError, WriteupError) as error:
         return [
             str(error) if isinstance(error, WriteupError) else
             f'{LATEX_DIR}/{BIB_NAME} or {LATEX_DIR}/{MAIN_NAME} cannot be read'
         ]
     wrong = tex_problems(texts, facts.results, keys)
-    if frame not in generated:
+    if frame != generated:
         wrong.append(f'{LATEX_DIR}/{MAIN_NAME} is not the generated frame: '
                      'build the paper again')
     if facts.verifier and source_digest(texts) != facts.source:

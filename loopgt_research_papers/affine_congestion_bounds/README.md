@@ -5,8 +5,8 @@
 *   Author: LoopGT
 *   Domain: `affine_congestion`
 *   Licence of this folder: CC-BY-4.0. The code of the repository is Apache-2.0.
-*   `paper.pdf`: sha256 `f0c43320222206b83805eb8d8bfadaf4c2f4077d36365af25034de74bf41b052`. It is built from `latex/`.
-*   `latex/references.bib`: sha256 `2d8d5114344e333551bf341b73aa96b611fb6cbaf05dac5fd153f87fc8743264`, generated from the source records as they were at that build.
+*   `paper.pdf`: sha256 `976c394ce7aa4582462601d175a64846329139c3a336555cb2b0e5b6b09be15d`. It is built from `latex/`.
+*   `latex/references.bib`: sha256 `c203cb60b65a47f39bcfa0232e830d571cce63e5f3ebeeeb1fe9c13e76cf06ce`, generated from the source records as they were at that build.
 *   Checked: run `20261211T084848Z-reviewer-claude-code-7b42` read the source at commit `b187c22a7f7bc04c47b35158adb5ca3d9fcad25a` (sha256 of the writer's files `0da590df72909ab5556b6581192abd613e292a7efc6fe844827d33ae28a068d1`), compared each theorem with its Lean statement, and accepted the paper. It is an agent's reading, and no person's.
 *   Made by the runs: `20261211T071657Z-writer-claude-code-e506`, `20261211T071757Z-writer-claude-code-4b5a`, `20261211T072341Z-reviewer-claude-code-e036`, `20261211T081219Z-writer-claude-code-2445`, `20261211T082327Z-reviewer-claude-code-5f5d`, `20261211T082713Z-writer-claude-code-bb29`, `20261211T083058Z-reviewer-claude-code-d913`, `20261211T084739Z-writer-claude-code-c3db`, `20261211T084848Z-reviewer-claude-code-7b42`. Their records are on the machine that ran them, not in the repository.
 
