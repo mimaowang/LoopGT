@@ -3,16 +3,24 @@ commands that start agents.
 """
 
 import argparse
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
+import functools
+import pathlib
 
 from loopgt.launcher import backends
 from loopgt.launcher import profiles
 from loopgt.pipelines import budget as budget_lib
 from loopgt.pipelines import delivery
+from loopgt.pipelines import limit_wait
 from loopgt.pipelines import pipeline
 
 EXIT_FROZEN_VIOLATION = 3
 EXIT_UNFINISHED = 4
+
+Handler = Callable[[argparse.Namespace, pathlib.Path], int]
+# A command that ``--wait-on-limit`` may run again, in one session.
+SessionHandler = Callable[[argparse.Namespace, pathlib.Path, pipeline.Session],
+                          int]
 
 
 def print_problems(problems: Sequence[str], ok_message: str) -> int:
@@ -118,3 +126,29 @@ def add_merge_flag(parser: argparse.ArgumentParser) -> None:
         'that needs no person once its checks passed; wait: each is opened '
         f'with the label {delivery.HOLD_LABEL}, which keeps it for a person '
         '(default: auto; docs/ci.md, "Merging without a person")')
+
+
+def add_wait_flag(parser: argparse.ArgumentParser) -> None:
+    """Adds ``--wait-on-limit`` (``limit_wait``)."""
+    parser.add_argument(
+        '--wait-on-limit',
+        nargs='?',
+        type=float,
+        const=limit_wait.DEFAULT_HOURS,
+        default=None,
+        metavar='HOURS',
+        help='when an agent run stops on its backend\'s usage limit, wait '
+        'until the limit resets and run the command again, waiting at most '
+        f'HOURS in all (default {limit_wait.DEFAULT_HOURS:g})')
+
+
+def waiting(handler: SessionHandler) -> Handler:
+    """Runs a command with ``--wait-on-limit`` (``limit_wait``), whose
+    attempts share one session (``pipeline.Session``)."""
+
+    @functools.wraps(handler)
+    def run(args: argparse.Namespace, root: pathlib.Path) -> int:
+        return limit_wait.run(lambda session: handler(args, root, session),
+                              root, getattr(args, 'wait_on_limit', None))
+
+    return run

@@ -7,9 +7,12 @@ the work trees, the runs, the records and the gate are real.
 
 import shutil
 import unittest
+from unittest import mock
 
+from loopgt.launcher import backends
 from loopgt.launcher import run_record
 from loopgt.pipelines import auto_solve
+from loopgt.pipelines import budget
 from loopgt.pipelines import delivery
 from loopgt.pipelines import pipeline
 from loopgt.pipelines import solve
@@ -32,9 +35,8 @@ def _quiet(_):
     pass
 
 
-@unittest.skipUnless(shutil.which('git'), 'git is not installed')
-class AutoSolveTest(fake_repo.TestCase):
-    """auto-solve on the toy challenge, a bound with two sides."""
+class _Case(fake_repo.TestCase):
+    """The toy challenge, a bound with two sides, and scripted agents."""
 
     def setUp(self):
         super().setUp()
@@ -104,6 +106,83 @@ class AutoSolveTest(fake_repo.TestCase):
             ], [])
         finally:
             self.git('switch', '-q', 'main')
+
+
+@unittest.skipUnless(shutil.which('git'), 'git is not installed')
+class StartTest(_Case):
+    """What a start asks for first, and what it knows of those before."""
+
+    def test_without_a_backend_it_stops_before_its_first_step(self):
+        for options in ({}, {'orchestrator': True}, {'advisor': True}):
+            with self.subTest(options=options):
+                with self.assertRaisesRegex(backends.BackendError,
+                                            'no backend selected'):
+                    auto_solve.auto_solve(
+                        self.root,
+                        QUESTION,
+                        auto_solve.AutoSolveOptions(
+                            scheduler=solve.SolveOptions(**options)),
+                        environ={},
+                        git_runner=self.git_runner,
+                        log=_quiet)
+        self.assertFalse(
+            solve.state_path(self.root, f'toy@{QUESTION}').exists())
+
+    def test_the_budget_counts_the_runs_of_the_attempts_before(self):
+        before = ['a-run-of-the-attempt-before']
+        with mock.patch.object(budget,
+                               'spent',
+                               side_effect=lambda root, runs: 70.0
+                               if before[0] in runs else 0.0):
+            outcome = auto_solve.auto_solve(
+                self.root,
+                QUESTION,
+                auto_solve.AutoSolveOptions(scheduler=solve.SolveOptions(
+                    budget=60)),
+                environ=fake_repo.ENVIRON,
+                runner_factory=lambda env: self.lean,
+                git_runner=self.git_runner,
+                log=_quiet,
+                started=before)
+        self.assertTrue(outcome.capped)
+        self.assertEqual(outcome.attempts, 0)
+
+    def test_a_start_after_a_usage_limit_knows_what_was_delivered(self):
+        first = self.solve(
+            {
+                'lower': [{
+                    'value': '3/2'
+                }],
+                'upper': [{
+                    'value': '2',
+                    'commit': False,
+                    'limit': True
+                }]
+            },
+            rounds=2)
+        self.assertNotEqual(first.limited, '')
+        self.assertEqual([found.side for found in first.solutions], ['lower'])
+        second = self.solve(
+            {
+                'lower': [{
+                    'value': '17/12'
+                }],
+                'upper': [{
+                    'value': '2'
+                }, {
+                    'value': '9/5'
+                }]
+            },
+            rounds=2)
+        # A lower bound below the delivered one is no solution.
+        self.assertEqual([found.side for found in second.solutions], ['upper'])
+        self.assertEqual(second.before, ('worst_ratio_lower_3_over_2',))
+        self.assertEqual(second.limited, '')
+
+
+@unittest.skipUnless(shutil.which('git'), 'git is not installed')
+class AutoSolveTest(_Case):
+    """auto-solve on the toy challenge, a bound with two sides."""
 
     def test_each_verified_direction_is_a_solution_branch(self):
         outcome = self.solve({

@@ -49,12 +49,11 @@ from loopgt.launcher import run_record
 from loopgt.pipelines import pipeline
 from loopgt.pipelines import solve
 from loopgt.pipelines import solve_literature
+from loopgt.pipelines import solve_state
 from loopgt.records import searched as searched_lib
 from loopgt.records import solution_records
 from loopgt.records import unit_runs
 
-# What the attempts' file adds to the scheduler's: the runs delivered.
-_DELIVERED = 'delivered'
 # The outcomes of a run that a record of runs keeps (``unit_runs.OUTCOMES``)
 # without the voided one: nothing a voided run made may be used.
 _KEPT = (run_record.COMPLETED, run_record.FAILED)
@@ -125,7 +124,7 @@ def _state(root: pathlib.Path, unit: str) -> dict:
 
 def delivered(root: pathlib.Path, unit: str) -> list[str]:
     """Returns the runs on a challenge that a solution has taken along."""
-    return list(_state(root, unit).get(_DELIVERED, []))
+    return list(_state(root, unit).get(solve_state.DELIVERED, []))
 
 
 def note_delivered(root: pathlib.Path, unit: str,
@@ -134,8 +133,8 @@ def note_delivered(root: pathlib.Path, unit: str,
     state = _state(root, unit)
     if not state:
         return
-    state[_DELIVERED] = list(
-        dict.fromkeys([*state.get(_DELIVERED, []), *run_ids]))
+    state[solve_state.DELIVERED] = list(
+        dict.fromkeys([*state.get(solve_state.DELIVERED, []), *run_ids]))
     text = json.dumps(state, indent=2) + '\n'
     solve.state_path(root, unit).write_text(text, encoding='utf-8')
 

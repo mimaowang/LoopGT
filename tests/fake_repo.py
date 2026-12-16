@@ -48,7 +48,7 @@ BOT = github_app.AppConfig(app_id=42,
                            bot_user_id=99)
 
 _ROLES = ('modeler', 'setup_reviewer', 'reviewer', 'prover', 'researcher',
-          'explorer', 'solver')
+          'explorer', 'solver', 'orchestrator')
 # When the units that the helpers seal as given were sealed.
 SEALED_AT = '2026-12-01T00:00:00+00:00'
 _LEAN_BASE = 'lean/LoopGT/Domains'

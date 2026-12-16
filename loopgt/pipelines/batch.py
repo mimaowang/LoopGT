@@ -39,6 +39,9 @@ What does not stop the batch
 
 A question whose work cannot start or fails is set aside with the reason,
 and the batch goes on with the next; so is a seal that cannot be made.
+Two things do end it: a setting with which no agent can run, such as a
+missing backend, before its first step, and a usage limit that stopped a
+Solver, since the next question would stop on it too.
 What waits for a person gets an entry in the inbox (``inbox``): a pull
 request that the batch keeps for a person, a solution that could not be
 sealed yet because its pull request is not merged, sides that cross. The
@@ -48,9 +51,10 @@ kept with the record when it has ended, also if the work then fails.
 The record of the batch is ``runs/batch/<name>.json``, which is not
 committed: started again with the same questions, the batch goes on after
 what is done, and seals what was merged since. Not done, and so taken up
-again by a new start, is a question that the pause switch stopped, one
-whose rounds the cap ended with something left to start, and one that was
-set aside: its rounds go on where they were, and what holds is delivered.
+again by a new start, is a question that the pause switch or a usage limit
+stopped, one whose rounds the cap ended with something left to start, and
+one that was set aside: its rounds go on where they were, and what holds is
+delivered.
 A seal that the batch left on a branch is not made a second time; if its
 pull request is closed, ``seal-solutions`` makes it by hand.
 """
@@ -100,8 +104,9 @@ QUESTION = 'question'
 # it ends the batch.
 _SET_ASIDE = (pipeline.PipelineError, delivery.DeliveryError, OSError)
 # What marks the entry of a question whose work is not done: the pause
-# switch stopped it, the cap ended its rounds, or it was set aside.
-_UNFINISHED = ('paused', 'capped', 'failed')
+# switch stopped it, the cap or a usage limit ended its rounds, or it was set
+# aside.
+_UNFINISHED = ('paused', 'capped', 'limited', 'failed')
 
 
 @dataclasses.dataclass(frozen=True)
@@ -135,13 +140,16 @@ class BatchOutcome:
         tasks: What came of each question that was worked on, by question
             (``_Batch.solve``).
         left: The questions whose work is not done: not started, stopped
-            by the pause switch, cut short by the cap, or set aside.
+            by the pause switch or a usage limit, cut short by the cap, or
+            set aside.
         sealed: The solutions sealed, as claim units.
         waiting: The solutions delivered and not sealed, as claim units.
         steps: Every step of the batch.
         used: The weighted tokens that the batch has used.
         ended: Why this invocation ended.
         paused: Whether the pause switch ended it.
+        limited: The Solver's run that a usage limit stopped and that ended
+            it, or ''.
     """
     name: str
     tasks: dict[str, dict]
@@ -152,6 +160,7 @@ class BatchOutcome:
     used: float
     ended: str
     paused: bool = False
+    limited: str = ''
 
 
 def _cut(text: str, longest: int = 300) -> str:
@@ -205,6 +214,8 @@ class _Batch:
         tried: The questions that this invocation worked on and left
             unfinished, set aside or cut short by the cap: a new start
             takes them up again, this one does not.
+        limited: The Solver's run that a usage limit stopped in this
+            invocation, or '': nothing further starts.
     """
     root: pathlib.Path
     options: BatchOptions
@@ -214,6 +225,7 @@ class _Batch:
     log: pipeline.Log
     started: int = 0
     tried: set[str] = dataclasses.field(default_factory=set)
+    limited: str = ''
 
     def __post_init__(self):
         self.started = len(self.state['steps'])
@@ -295,7 +307,11 @@ class _Batch:
         return False
 
     def menu(self) -> list[actions.Offer]:
-        """The actions allowed now (module docstring, "The menu")."""
+        """The actions allowed now (module docstring, "The menu"): after a
+        usage limit the stop alone, since a seal could move ``main`` under
+        the attempts that wait to be resumed."""
+        if self.limited:
+            return [actions.Offer(actions.STOP)]
         offers = []
         left = self.left()
         if left:
@@ -318,6 +334,12 @@ class _Batch:
 
     def default(self, menu: Sequence[actions.Offer]) -> actions.Decision:
         """The order of the batch, a seal at the end, and the stop."""
+        if self.limited:
+            return actions.Decision(
+                actions.STOP.name, {},
+                f'the Solver run {self.limited} stopped on its account\'s '
+                'usage limit: run the command again once the limit has '
+                'reset, and the batch goes on')
         offer = actions.offered(menu, SOLVE.name)
         if offer is not None:
             question = offer.arguments[0].choices[0]
@@ -413,6 +435,7 @@ class _Batch:
         } for found in outcome.solutions]
         if outcome.capped:
             self.tried.add(question)
+        self.limited = outcome.limited
         self.state['tasks'][question] = {
             'challenge': outcome.challenge,
             'attempts': outcome.attempts,
@@ -426,11 +449,17 @@ class _Batch:
             **({
                 'capped': True
             } if outcome.capped else {}),
+            **({
+                'limited': outcome.limited
+            } if outcome.limited else {}),
         }
         self._count(outcome.run_ids)
         self._say(question, outcome.challenge, outcome.crossing, solutions)
         if outcome.paused:
             return f'{question}: paused, its rounds are not over'
+        if outcome.limited and not solutions:
+            return (f'{question}: a usage limit stopped the run '
+                    f'{outcome.limited}, and its rounds are not over')
         if outcome.capped and not solutions:
             return (f'{question}: the cap ended its rounds after '
                     f'{outcome.attempts} attempt(s), with more to start')
@@ -666,6 +695,26 @@ class _Batch:
         return lines
 
 
+def _context(root: pathlib.Path, options: BatchOptions, environ: Mapping[str,
+                                                                         str],
+             executor: runner.Executor, log: pipeline.Log) -> pipeline.Context:
+    """The context of the batch's own runs, once every role that it starts
+    can run: a question that could not start would only be set aside."""
+    scheduler = dataclasses.replace(options.solving.scheduler,
+                                    orchestrator=options.orchestrator)
+    roles = solve.roles(scheduler)
+    context = pipeline.make_context(root,
+                                    scheduler.permission,
+                                    scheduler.allow_unlocked,
+                                    environ=environ,
+                                    executor=executor,
+                                    log=log,
+                                    bot=scheduler.bot,
+                                    roles=roles)
+    pipeline.check_start(context, *roles)
+    return context
+
+
 def auto_batch(root: pathlib.Path,
                options: BatchOptions,
                environ: Mapping[str, str] | None = None,
@@ -694,8 +743,10 @@ def auto_batch(root: pathlib.Path,
         PipelineError: If this runs inside an agent's run, the batch names
             no question or one twice, its cap is not above 0, or HEAD is
             not on ``main``.
+        backends.BackendError: If no backend can be chosen for a role.
         run_record.RunRefusedError: If a role would run at a permission
-            level that a headless run cannot work at.
+            level that a headless run cannot work at, or the runner would
+            refuse a run (``pipeline.check_start``).
     """
     environ = os.environ if environ is None else environ
     if environ.get(run_record.RUN_DIR_ENV, '').strip():
@@ -727,21 +778,10 @@ def auto_batch(root: pathlib.Path,
             'runner_factory': runner_factory,
             'git_runner': git_runner
         }, log)
-    asker = None
-    if options.orchestrator:
-        scheduler = options.solving.scheduler
-        context = pipeline.make_context(
-            root,
-            scheduler.permission,
-            scheduler.allow_unlocked,
-            environ=environ,
-            executor=executor,
-            log=log,
-            bot=scheduler.bot,
-            roles=solve.roles(dataclasses.replace(scheduler,
-                                                  orchestrator=True)))
-        asker = orchestrator.asker(context, repository, batch.unit,
-                                   repository.git('rev-parse', 'HEAD'))
+    context = _context(root, options, environ, executor, log)
+    asker = (orchestrator.asker(context, repository, batch.unit,
+                                repository.git('rev-parse', 'HEAD'))
+             if options.orchestrator else None)
     ended = executor_lib.run(batch,
                              root,
                              cap=options.cap,
@@ -755,4 +795,5 @@ def auto_batch(root: pathlib.Path,
                         steps=tuple(batch.state['steps']),
                         used=batch.used(),
                         ended=ended.why,
-                        paused=ended.paused)
+                        paused=ended.paused,
+                        limited=batch.limited)

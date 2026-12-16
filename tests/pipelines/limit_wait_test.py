@@ -120,6 +120,33 @@ class RunTest(unittest.TestCase):
         self.assertEqual(len(script.slept), 2)
         self.assertEqual(script.attempts, 3)
 
+    def test_the_run_that_the_command_names_is_the_one_read(self):
+        said = ['parallel-run', '']
+        reset = _NOW + datetime.timedelta(hours=1)
+        script = _Script([1, 0], [])
+        read = []
+
+        def attempt(session):
+            session.limited = said.pop(0)
+            return script.attempt(session)
+
+        def limit_of(root, run_id):
+            del root  # Unused.
+            read.append(run_id)
+            return _limit(reset)
+
+        code = limit_wait.run(attempt,
+                              pathlib.Path('.'),
+                              limit_wait.DEFAULT_HOURS,
+                              log=script.lines.append,
+                              sleep=script.sleep,
+                              clock=lambda: script.now,
+                              find=script.find,
+                              read=limit_of)
+        # Its last runs are not looked at: ``find`` has no limit to give.
+        self.assertEqual((code, read), (0, ['parallel-run']))
+        self.assertEqual(script.slept, [62 * 60])
+
     def test_the_attempts_share_one_session(self):
         script = _Script([1, 0], [_limit(None), None])
         script.run()

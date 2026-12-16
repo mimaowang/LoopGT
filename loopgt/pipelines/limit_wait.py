@@ -1,8 +1,9 @@
 """``--wait-on-limit``: wait out a backend's usage limit and run again.
 
 The unattended commands (``auto-paper``, ``auto-setup``, ``auto-challenge``,
-``auto-research``, ``calibrate``) go on from the state of the repository
-when they are run again. When an agent run stops on its account's usage
+``auto-solve``, ``auto-batch``, ``auto-research``, ``calibrate``) go on from
+the state of the repository, or from their record in ``runs/``, when they are
+run again. When an agent run stops on its account's usage
 limit, the command stops, and running it again once the limit has reset
 goes on where it stopped. With ``--wait-on-limit``, the command does that
 itself:
@@ -13,7 +14,10 @@ itself:
     (``loopgt.launcher.usage_limits``), it waits until the limit
     resets, and two minutes more, or for ``UNKNOWN_WAIT`` if no evidence
     says when, then runs again. Whatever the command printed, returned or
-    raised is set aside.
+    raised is set aside. A command whose agents run in parallel says
+    itself which run stopped on a limit, or that none holds it up
+    (``pipeline.Session.limited``): the last run to end may have stopped on
+    none while an earlier one did.
 3.  Otherwise, or once the next wait would take the waits past the hours
     the flag allows (``DEFAULT_HOURS`` by default, so that a limit of days
     does not hold a terminal for days), it ends as that run ended.
@@ -51,15 +55,15 @@ def _utc_now() -> datetime.datetime:
     return datetime.datetime.now(datetime.timezone.utc)
 
 
-def run(
-    attempt: Callable[[pipeline.Session], _T],
-    root,
-    hours: float | None,
-    log: pipeline.Log = pipeline.log_to_stderr,
-    sleep: Callable[[float], None] = time.sleep,
-    clock: Clock = _utc_now,
-    find: Callable[...,
-                   usage_limits.Limit | None] = usage_limits.last_of) -> _T:
+def run(attempt: Callable[[pipeline.Session], _T],
+        root,
+        hours: float | None,
+        log: pipeline.Log = pipeline.log_to_stderr,
+        sleep: Callable[[float], None] = time.sleep,
+        clock: Clock = _utc_now,
+        find: Callable[..., usage_limits.Limit | None] = usage_limits.last_of,
+        read: Callable[...,
+                       usage_limits.Limit | None] = usage_limits.find) -> _T:
     """Runs a command, and again after each usage limit (module docstring).
 
     Args:
@@ -72,6 +76,8 @@ def run(
         clock: Returns the time in UTC; tests replace it.
         find: Returns the limit of the last runs that ``runs/`` did not
             hold before (``usage_limits.last_of``); tests replace it.
+        read: Returns the limit of the run that the command names
+            (``usage_limits.find``); tests replace it.
 
     Returns:
         What the last run of the command returned.
@@ -82,18 +88,19 @@ def run(
     session = pipeline.Session()
     if hours is None:
         return attempt(session)
-    allowed = datetime.timedelta(hours=hours)
-    waited = datetime.timedelta(0)
+    left = datetime.timedelta(hours=hours)
     while True:
         before = usage_limits.run_ids(root)
+        session.limited = None
         result, error = _once(lambda: attempt(session))
-        limit = None if session.moved else find(root, before)
+        limit = _limit(session, lambda: find(root, before),
+                       lambda run_id: read(root, run_id))
         if limit is None:
             return _end(result, error)
         wait = _wait(limit, clock())
-        if waited + wait > allowed:
+        if wait > left:
             log(f'{_stopped(limit)}, and waiting {_hours(wait)} more would '
-                f'pass the {_hours(allowed)} that --wait-on-limit allows: '
+                f'pass the {hours:.1f} h that --wait-on-limit allows: '
                 'stopping')
             return _end(result, error)
         log(f'{_stopped(limit)}; waiting until '
@@ -101,7 +108,18 @@ def run(
             ('' if limit.until else ', as no evidence says when it resets') +
             ', then running the command again')
         sleep(wait.total_seconds())
-        waited += wait
+        left -= wait
+
+
+def _limit(
+    session: pipeline.Session, last: Callable[[], usage_limits.Limit | None],
+    named: Callable[[str],
+                    usage_limits.Limit | None]) -> usage_limits.Limit | None:
+    """The limit that an attempt stopped on, and that it waits for: of the
+    run that it names, else of its last runs."""
+    if session.moved or session.limited == '':
+        return None
+    return named(session.limited) if session.limited else last()
 
 
 def _once(attempt: Callable[[], _T]) -> tuple[_T | None, Exception | None]:

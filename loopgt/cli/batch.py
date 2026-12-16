@@ -42,7 +42,8 @@ def _estimate(args: argparse.Namespace, root: pathlib.Path) -> int:
     return 0
 
 
-def _cmd_auto_batch(args: argparse.Namespace, root: pathlib.Path) -> int:
+def _cmd_auto_batch(args: argparse.Namespace, root: pathlib.Path,
+                    session: pipeline.Session) -> int:
     if args.estimate:
         return _estimate(args, root)
     if args.orchestrator and args.budget is None:
@@ -67,6 +68,7 @@ def _cmd_auto_batch(args: argparse.Namespace, root: pathlib.Path) -> int:
                            orchestrator=args.orchestrator,
                            seal=args.seal,
                            name=args.name or ''))
+    session.limited = outcome.limited
     print(json.dumps(dataclasses.asdict(outcome), indent=2))
     words = [
         f'{len(outcome.tasks)} of {len(args.questions)} question(s) worked '
@@ -158,4 +160,5 @@ def add_commands(commands) -> None:
         help='how far each solution is delivered, as auto-solve --deliver '
         '(default: commit)')
     common.add_merge_flag(parser)
-    parser.set_defaults(run=_cmd_auto_batch)
+    common.add_wait_flag(parser)
+    parser.set_defaults(run=common.waiting(_cmd_auto_batch))

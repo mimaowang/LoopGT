@@ -1561,15 +1561,22 @@ runs it, never an agent from inside its run.
     brought up to date. What waits for a person is an entry in
     `notes/inbox.md`: a pull request that is kept for a person, sides
     that cross, a merged solution that does not pass the audit, solutions
-    that were not merged when the batch sealed. Two things end it: a work
-    tree that is not clean when it starts, and a seal that failed half-way
-    and left changes that are not committed, which a person looks at.
+    that were not merged when the batch sealed.
+*   **What ends it.** Before its first step, a work tree that is not clean
+    and a setting with which one of its roles cannot run, for example no
+    backend: it exits with an error and writes no record. Later, a seal
+    that failed half-way and left changes that are not committed, which a
+    person looks at, and a usage limit that stopped a Solver, since the
+    next question would stop on it too: the batch then seals nothing and
+    goes on when it is started again, which `--wait-on-limit` does by
+    itself ("Usage limits").
 *   **Started again**, with the same questions or the same `--name`, the
     batch goes on from its record, `runs/batch/<name>.json`: it works on
     what is not done and seals what was merged since. Not done is a
-    question that was not started, one that the pause switch stopped, one
-    whose rounds the cap ended with more to start, and one that was set
-    aside: its rounds go on where they were, and what holds is delivered.
+    question that was not started, one that the pause switch or a usage
+    limit stopped, one whose rounds the cap ended with more to start, and
+    one that was set aside: its rounds go on where they were, and what
+    holds is delivered.
     The batch does not wait for a merge and it does not rebase a pull
     request that fell behind `main`: that one needs `python -m loopgt
     redeliver <branch>`. A seal that it left on a branch is not made a
@@ -1580,7 +1587,8 @@ runs it, never an agent from inside its run.
     its record stays in `runs/` on the operator's machine, and the step
     with its reason in the record of the batch.
 *   **Exit.** 0 once the work on every question is done; 1 while one is
-    not, set aside ones among them, or the pause switch ended it.
+    not, set aside ones among them, or the pause switch or a usage limit
+    ended it.
 
 ### A paper about results
 
@@ -2064,14 +2072,21 @@ A subscription allows so much use in a window of hours or days. A run that
 reaches the limit of its account fails, and the command stops; run again
 once the limit has reset, the command goes on from the state of the
 repository. With `--wait-on-limit`, `auto-paper`, `auto-setup`,
-`auto-challenge`, `auto-research` and `calibrate` do that themselves
-(`loopgt/pipelines/limit_wait.py`):
+`auto-challenge`, `auto-research`, `calibrate`, `auto-solve` and
+`auto-batch` do that themselves (`loopgt/pipelines/limit_wait.py`):
 
 *   After each run of the command, they look at the agent runs that it
     started, the runs that `runs/` did not hold before. If those that ended
     last stopped on a usage limit, they print when the limit resets, wait
     until then and two minutes more, and run the command again. What the
     stopped run printed or raised is set aside.
+*   `auto-solve` and `auto-batch` run Solvers in parallel, so the run that
+    ended last need not be the one that stopped: they name it themselves.
+    They wait only while something is left to do: not once every direction
+    is settled, and not once `--budget` is spent, which counts the runs of
+    every attempt. Let `main` stay where it is while they wait: an attempt
+    is resumed from the commit that it started on. `auto-solve --informal`
+    does not wait.
 *   A limit whose reset no evidence gives is retried every 30 minutes and
     two.
 *   They wait at most `HOURS` in all, 12 by default
@@ -2180,8 +2195,9 @@ anything else (the action `resume`), and its round counts once none of
 its attempts waits. An attempt that stops a third time is closed as not
 verified. A run that was to resume an attempt and did not start counts as
 a stop, and the attempt waits on; once it is closed that way, its snapshot
-stays. A usage limit ends the command; run it again once the limit has
-reset, and it resumes the attempts first. A command that is stopped or
+stays. A usage limit ends the command, also if the run left nothing to
+resume; run it again once the limit has reset, or let `--wait-on-limit` do
+so, and it resumes the attempts first. A command that is stopped or
 killed while Solvers run leaves their work trees, and the record lists the
 runs in flight; the next start of the scheduler settles them before it
 does anything else. An attempt that still waits when the base has moved

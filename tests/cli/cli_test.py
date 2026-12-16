@@ -9,6 +9,7 @@ import unittest
 from unittest import mock
 
 from loopgt import cli
+from loopgt.cli import informal
 from loopgt.core import lean_audit
 from loopgt.pipelines import auto_informal
 from loopgt.pipelines import auto_solve
@@ -100,7 +101,8 @@ class WaitOnLimitTest(fake_repo.TestCase):
     _COMMANDS = (('auto-paper', 'toy'), ('auto-setup', 'toy', '--source',
                                          'a paper'), ('auto-challenge', 'toy',
                                                       'worst_ratio'),
-                 ('auto-research', 'toy'), ('calibrate',))
+                 ('auto-research', 'toy'), ('calibrate',),
+                 ('auto-solve', 'worst_ratio'), ('auto-batch', 'worst_ratio'))
 
     def _hours(self, argv):
         """Returns the hours that the command hands to ``limit_wait``."""
@@ -128,6 +130,17 @@ class WaitOnLimitTest(fake_repo.TestCase):
                                  limit_wait.DEFAULT_HOURS)
                 self.assertEqual(
                     self._hours((*command, '--wait-on-limit', '3.5')), 3.5)
+
+    def test_informal_provers_wait_for_no_limit(self):
+        with mock.patch.dict(os.environ, {'LOOPGT_ROOT': str(self.root)}), \
+                mock.patch.object(limit_wait, 'run') as waits, \
+                mock.patch.object(informal, 'auto_solve',
+                                  return_value=0) as solves:
+            code = cli.main(
+                ['auto-solve', 'worst_ratio', '--informal', '--wait-on-limit'])
+        self.assertEqual(code, 0)
+        solves.assert_called_once()
+        waits.assert_not_called()
 
 
 class AutoResearchReportTest(fake_repo.TestCase):

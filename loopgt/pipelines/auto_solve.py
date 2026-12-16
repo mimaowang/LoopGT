@@ -26,6 +26,11 @@ Nothing is delivered without a verified attempt, since a pull request of
 failed attempts alone is not accepted: what the Solvers reported then stays
 in the attempts' file, and the outcome lists it.
 
+A setting with which one of its roles cannot run, such as a missing backend,
+ends the command before its first step (``solve.start``). A usage limit that
+stopped a Solver ends it after the delivery of what holds, and the outcome
+names the run, for ``--wait-on-limit`` (``limit_wait``).
+
 ``deliver``: ``none`` leaves each verified attempt on its scheduler's
 branch; ``commit`` writes the solutions' branches; ``push`` also pushes
 each; ``pr`` also opens a pull request of each against ``main``.
@@ -37,7 +42,7 @@ person"). ``wait`` opens each pull request with the label ``hold``, which
 keeps it for a person; nothing that a start says can make one merge.
 """
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 import dataclasses
 import json
 import os
@@ -121,6 +126,10 @@ class AutoSolveOutcome:
         ended: Why the rounds of this invocation ended.
         paused: Whether the pause switch ended them: they are not over.
         capped: Whether the cap ended them, with something left to start.
+        limited: The Solver's run that a usage limit stopped and that ended
+            them, if they go on once it has reset, or '' (``solve``).
+        before: The claims of the solutions that earlier starts delivered
+            from the same commit of ``main``.
     """
     challenge: str
     attempts: int
@@ -132,6 +141,8 @@ class AutoSolveOutcome:
     ended: str = ''
     paused: bool = False
     capped: bool = False
+    limited: str = ''
+    before: tuple[str, ...] = ()
 
 
 def _subject(question: str, best: Mapping[str, str | None]) -> str:
@@ -245,6 +256,17 @@ class _Delivery:
             f'Agent: {declared.get("agent") or "-"}',
             f'Model: {declared.get("model") or "-"}'
         ]) + '\n'
+
+
+def _before(outcome: solve.SolveOutcome, delivered: Sequence[str],
+            base: str) -> tuple[str, ...]:
+    """The claims that earlier starts delivered from a base, whose runs are
+    among those delivered."""
+    return tuple(
+        attempt['claim']
+        for attempt in outcome.attempts
+        if attempt['outcome'] == solve.VERIFIED and
+        attempt.get('run_id') in delivered and attempt.get('base') == base)
 
 
 def _domain(root: pathlib.Path, question: str, environ: Mapping[str,
@@ -369,7 +391,8 @@ def auto_solve(root: pathlib.Path,
         git_runner: Replaces git and gh in tests.
         log: Receives progress lines.
         started: A list that takes each run of this invocation when it
-            has ended (``solve.solve``).
+            has ended, and whose runs count toward the budget
+            (``solve.solve``).
 
     Returns:
         The outcome (module docstring).
@@ -390,6 +413,7 @@ def auto_solve(root: pathlib.Path,
         raise pipeline.PipelineError(
             f'start auto-solve on {delivery.DEFAULT_BRANCH}, up to date with '
             'the repository\'s: its solutions are pull requests against it')
+    earlier = solve_delivery.delivered(root, f'{domain}@{question}')
     outcome = solve.solve(root,
                           domain,
                           question,
@@ -403,19 +427,20 @@ def auto_solve(root: pathlib.Path,
     found, delivered = _Delivery(
         root, repository, outcome.challenge, question, options.deliver, log,
         options.merge == delivery.MERGE_WAIT).every(outcome)
-    left = [
-        attempt for attempt in outcome.attempts
-        if attempt.get('run_id') and attempt['run_id'] not in delivered
-    ]
     return AutoSolveOutcome(
         challenge=outcome.challenge,
         attempts=len(outcome.attempts),
         crossing=outcome.crossing,
         best=outcome.best,
         solutions=tuple(found),
-        not_delivered=tuple(searched_lib.from_attempts(outcome.challenge,
-                                                       left)),
+        not_delivered=tuple(
+            searched_lib.from_attempts(outcome.challenge, [
+                attempt for attempt in outcome.attempts
+                if attempt.get('run_id') and attempt['run_id'] not in delivered
+            ])),
         run_ids=outcome.run_ids,
         ended=outcome.ended,
         paused=outcome.paused,
-        capped=outcome.capped)
+        capped=outcome.capped,
+        limited=outcome.limited,
+        before=_before(outcome, earlier, repository.git('rev-parse', 'HEAD')))

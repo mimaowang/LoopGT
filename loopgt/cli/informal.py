@@ -47,7 +47,8 @@ def add_solve_flags(parser: argparse.ArgumentParser) -> None:
         'result, which Lean has not read (docs/review_modes.md, "Informal '
         'results"); --solvers is then how many provers run at once, no '
         'planner gives them routes and no Advisor notes, whatever --planning '
-        'and --advisor say')
+        'and --advisor say, and no usage limit is waited for, whatever '
+        '--wait-on-limit says')
     parser.add_argument(
         '--side',
         action='append',
