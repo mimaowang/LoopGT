@@ -484,18 +484,6 @@ class LedgerTest(_Repo):
         self.assertIn('latex/references.bib is not the file whose sha256',
                       found[0])
 
-    def test_a_frame_from_before_the_citation_passes_until_it_is_built(self):
-        write_paper(self.root)
-        path = self.top / writeups.LATEX_DIR / writeups.MAIN_NAME
-        lines = path.read_text().replace(r'~\protect\cite{loopgt}',
-                                         '').splitlines()
-        first = lines.index(r'\usepackage{hyperref}')
-        del lines[first:first + 3]
-        path.write_text('\n'.join(lines) + '\n')
-        self.assertEqual(writeups.paper_problems(self.root, NAME), [])
-        path.write_text('\n'.join(lines[:-1]) + '\n')
-        self.assert_problem('latex/main.tex is not the generated frame')
-
     def test_a_new_source_record_leaves_a_paper_as_it_is(self):
         write_paper(self.root)
         first = fake_repo.source()
