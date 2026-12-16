@@ -38,9 +38,12 @@ Cartea et al.~\cite{cartea2026} call the repetition of an exact potential game a
 repeated potential game. They state that every such game with bounded recall is a
 \emph{Markov potential game} (their Lemma~1): some function $\Phi_s(\theta)$ of the state
 and the profile changes, whenever one player changes strategy, by exactly the change in
-that player's continuation value. The same statement is in Chang's thesis~\cite{chang2025}. In a
-Markov potential game a perturbed potential is a strict Lyapunov function of \SBRD{}
-(their Proposition~1), and on this they build two theorems: the learning process converges with
+that player's continuation value. The same statement is in Chang's thesis~\cite{chang2025}. This
+potential belongs to the game without perturbation. The dynamics belong to the perturbed game, in which
+each player is also paid for the entropy of their own mixed actions. Cartea et al.\ state that
+the perturbed game then has a potential as well (their Lemma~2), and that this perturbed potential yields a
+strict Lyapunov function of \SBRD{}, a function that increases along every solution that is not at rest
+(their Proposition~1). On these statements they build two theorems: the learning process converges with
 probability one in repeated potential games (their Theorem~2), and, if moreover all
 equilibria are regular, it converges with positive probability to a rest point near any
 given pure equilibrium (their Theorem~3). Here an equilibrium is \emph{regular} if the
@@ -68,17 +71,24 @@ open question; Chang~\cite{chang2025} repeats it.
 
 \paragraph{What we prove.}
 Theorem~\ref{res:markov_potential_characterisation} characterises the repeated potential
-games that are Markov potential games. They are those with $m=0$, those with $\delta=0$, and
+games that are Markov potential games when payoffs are not perturbed. They are those with $m=0$, those with $\delta=0$, and
 those with
 \begin{equation*}
 u^i(a)-u^j(a)\ \text{ the same at every action profile $a$, for all players $i$ and $j$,}
 \end{equation*}
 where $u^i$ is the stage payoff of player $i$. In the Prisoners' dilemma in which a defector
 gains $g>0$, with $0<\delta<1$ and $m\ge1$, there is thus no potential, which contradicts Lemma~1
-of~\cite{cartea2026}. The Lyapunov function is hence not available in general.
+of~\cite{cartea2026}.
 
-Theorem~\ref{res:sbrd_convergence_repeated_potential_refutation} shows that this is more than
-a gap in a method. There are a repeated potential game and a perturbation $\tau>0$ for which a
+A potential of the unperturbed game is not yet one of the perturbed game. With recall, a player's action today can
+determine whether another player mixes tomorrow. It then changes the entropy that the other player is paid for, but not
+the player's own. Our Proposition~\ref{prop:perturbed} turns this remark into a short proof that, for $m\ge1$, $\delta>0$ and at least two
+actions, no repeated potential game has a potential once payoffs are perturbed, not even if all players have the same stage
+payoff. The perturbed potential from which Cartea et al.\ obtain their Lyapunov function thus exists only without recall or without
+weight on the future, and in these two cases it does increase along the dynamics.
+
+Theorem~\ref{res:sbrd_convergence_repeated_potential_refutation} shows that without a potential convergence itself
+can fail. There are a repeated potential game and a perturbation $\tau>0$ for which a
 solution of \SBRD{} does not converge to the set of rest points. Our example has three players,
 two actions, $m=1$ and $\delta=\tau=\frac12$.
 
@@ -141,7 +151,7 @@ to~\ref{res:prisoners_dilemma_mixed_learnable} were formally verified in the Lea
 
 \paragraph{Organisation.}
 Section~\ref{sec:model} defines the repeated game, its equilibria and the dynamics.
-Section~\ref{sec:potential} characterises Markov potential games, and Section~\ref{sec:cycle} gives the game in
+Section~\ref{sec:potential} characterises Markov potential games and compares the unperturbed with the perturbed game, and Section~\ref{sec:cycle} gives the game in
 which a solution does not converge to rest points. Section~\ref{sec:pure} treats pure equilibria. Section~\ref{sec:mixed}
 develops a criterion for equilibria that mix in one state and applies it to the conjecture, and
 Section~\ref{sec:pd} applies it to the Prisoners' dilemma. Section~\ref{sec:conclusion} collects what is known now
@@ -276,7 +286,8 @@ the strategy profile, one for each state $s$, with
 \label{eq:markov-potential}
 \Phi_s(\theta)-\Phi_s(\theta'^i,\theta^{-i})=V^i_s(0;\theta)-V^i_s(0;\theta'^i,\theta^{-i})
 \end{equation}
-for all $i$, $s$, $\theta$ and $\theta'^i$. This is Definition~2 of~\cite{cartea2026}.
+for all $i$, $s$, $\theta$ and $\theta'^i$. This is Definition~2 of~\cite{cartea2026}. For $\tau>0$ we say that the
+perturbed game $\G(\tau)$ is a Markov potential game if the same holds with $V^i_s(\tau;\cdot)$ in place of $V^i_s(0;\cdot)$.
 
 \subsection{The dynamics}
 \label{sec:dynamics}
@@ -363,6 +374,7 @@ so $\NR$ is not a rest point of \SBRD{}. We will see in Section~\ref{sec:pure} t
 \section{When is the repeated game a Markov potential game?}
 \label{sec:potential}
 
+We begin with the unperturbed game $\G(0)$, and turn to the perturbed game at the end of the section.
 Suppose that the stage game has an exact potential $\varphi$. One might hope that the discounted sum of $\varphi$ is a potential
 of the repeated game. The payoff of player $i$ differs from $\varphi$ by a term that player $i$ cannot influence
 within the period. With recall, however, the action of player $i$ today influences the actions of the others
@@ -449,15 +461,70 @@ action of player $i$ instead, which exists as $n\ge2$. So $d^i$ does not change 
 holds for every $i$, so $u^i-u^j=d^i-d^j$ is constant for all $i$ and $j$.
 \end{proof}
 
-Under condition (c) the players have, up to constants, a common interest, and the Lyapunov function of Cartea et al.\ is available. Outside the three cases of the
-theorem, conclusions about \SBRD{} that rest on a potential of the repeated game need another argument, or they may fail. The next section shows
-that they can fail.
+\subsection{The perturbed game}
+\label{sec:perturbed}
+
+Theorem~\ref{res:markov_potential_characterisation} is about $\G(0)$. The dynamics \SBRD{} belong to the perturbed game $\G(\tau)$ with
+$\tau>0$, in which every player is also paid for the entropy of their own mixed actions. We now ask whether a potential survives the
+perturbation, and what it says about the dynamics.
+
+Without recall or without weight on the future it does. Let $m=0$ or $\delta=0$, let $\varphi$ be an exact potential of the stage game, and put
+\begin{equation}
+\label{eq:perturbed-potential}
+F_s(\theta)=E_{\theta_s}[\varphi]-\sum_{j}C(\tau;\theta^j_s).
+\end{equation}
+In both cases $V^i_s(\tau;\theta)=\bigl(E_{\theta_s}[u^i]-C(\tau;\theta^i_s)\bigr)/(1-\delta)$. Since $u^i-\varphi$ does not depend on the
+action of player $i$, a change of $\theta^i$ changes $V^i_s(\tau;\theta)$ and $F_s(\theta)/(1-\delta)$ by the same amount. So the functions
+$F_s/(1-\delta)$ are potentials of $\G(\tau)$. They also increase along \SBRD{}. Indeed, as a function of $\theta^i_s$ alone, $F_s$ is strictly
+concave. In both cases the continuation adds the same number to all action values of a player in a state, so the maximiser of this function is the smoothed best response $\BR^i_s(\tau;\theta)$. The
+dynamics move $\theta^i_s$ straight towards this maximiser with a positive weight. At times $t>0$ all probabilities are positive and $F_s$ is
+differentiable, so the movement of each player contributes a positive amount to the derivative of $F_s$ in time, unless $\theta^i_s$ equals its smoothed
+best response. Hence $\sum_sF_s$ is a continuous function on the compact set of strategy profiles that increases strictly along every solution
+that is not at rest, and by LaSalle's invariance principle every solution converges to the set of rest points.
+
+With recall and $\delta>0$ the situation is different, even under condition~(c). There $\G(0)$ has the potential $V^1_s(0;\cdot)$. But a player who can
+influence the next state can influence how much another player mixes, and only the other player is paid for that.
+
+\begin{proposition}
+\label{prop:perturbed}
+Let the stage game have an exact potential and at least two actions, and let $m\ge1$, $0<\delta<1$ and $\tau>0$. Then the perturbed game
+$\G(\tau)$ is not a Markov potential game.
+\end{proposition}
+
+\begin{proof}
+Suppose that $\G(\tau)$ has the potentials $\Phi_s$. Pure strategies have no entropy cost, so $V^i_s(\tau;\theta)=V^i_s(0;\theta)$ for every pure profile
+$\theta$. The proof of necessity in Theorem~\ref{res:markov_potential_characterisation} uses pure profiles only. It therefore applies to the functions $\Phi_s$ and shows
+that condition (c) holds, that is, $u^i=u^1+c_i$ with constants $c_i$.
+
+Choose two actions $0$ and $1$, and let $s_0$ be the state in which everybody played $0$ in all $m$ periods. The players other than $1$ and $2$ always play $0$. Player~$1$ either
+plays $0$ always or plays $1$ always. Player~$2$ either plays $0$ always or \emph{mixes in reaction}, which means to play $0$ if player~$1$ played $0$ in the last period, and to play $0$ and $1$ with
+probability $\frac12$ each otherwise. Define $\square$ for these four profiles as in the proof of Theorem~\ref{res:markov_potential_characterisation}, with player~$1$ in the role of $i$ and player~$2$ in that of $k$.
+As there, the potential property gives $\square V^1_{s_0}=\square\Phi_{s_0}=\square V^2_{s_0}$, where the values are those at $\tau$.
+
+On the other hand, the value $V^2_{s_0}$ is $V^1_{s_0}$ plus the constant $c_2/(1-\delta)$ plus the discounted entropy payments to player~$2$, because player~$1$ never mixes. The constant
+cancels in $\square$. Player~$2$ mixes only if player~$1$ plays $1$ always and player~$2$ mixes in reaction. In period $0$ the state $s_0$ shows the action $0$ of player~$1$, so that player~$2$ plays $0$. From
+period $1$ on player~$2$ mixes with probabilities $\frac12$ and receives $-C(\tau;(\frac12,\frac12))=\tau\ln2$ in every period. Hence
+\begin{equation*}
+\square V^2_{s_0}-\square V^1_{s_0}=\sum_{t\ge1}\delta^t\,\tau\ln2=\frac{\delta\,\tau\ln2}{1-\delta}>0,
+\end{equation*}
+which is a contradiction.
+\end{proof}
+
+For example, if all stage payoffs are $0$ and $\delta=\tau=\frac12$, then $\square V^1_{s_0}=0$ and $\square V^2_{s_0}=\frac12\ln2\approx0.347$. The proof uses profiles with probabilities
+equal to $0$, but this is not essential. The values are continuous in the profile, so the two numbers remain different when the four strategies are replaced by nearby ones with
+positive probabilities.
+
+Cartea et al.~\cite[Lemma~2]{cartea2026} state that $\G(\tau)$ inherits a potential from $\G(0)$, and their Proposition~1 takes the Lyapunov function of \SBRD{} from it. By our
+Proposition~\ref{prop:perturbed} above, this argument does not apply to games with $m\ge1$ and $\delta>0$, and common interests are no exception. A Lyapunov function of another
+form may still exist there. Whether all solutions of \SBRD{} converge to the set of rest points under condition~(c) is an open question, to which we return in
+Section~\ref{sec:conclusion}. Outside the three cases of Theorem~\ref{res:markov_potential_characterisation}, convergence can fail, as the next section shows.
 
 \section{A solution that does not converge to rest points}
 \label{sec:cycle}
 
-In a Markov potential game \SBRD{} has a strict Lyapunov function, by Proposition~1 of Cartea et al.~\cite{cartea2026}, and every solution converges to the set of rest points. For repeated potential games
-their Lemma~1 would give the same conclusion. The following theorem shows that the conclusion does not hold for this class.
+Cartea et al.~\cite{cartea2026} assert, through their Lemmas~1 and~2 and their Proposition~1, that \SBRD{} has a strict Lyapunov function in every repeated potential game.
+Every solution would then converge to the set of rest points. Section~\ref{sec:potential} has shown that the potentials on which this argument relies are missing when $m\ge1$ and $\delta>0$, unless interests
+are common, and that the perturbed game has none even then. This leaves open whether the conclusion is true for another reason. The following theorem shows that it is not true for the whole class.
 
 \begin{theorem}
 \label{res:sbrd_convergence_repeated_potential_refutation}
@@ -647,9 +714,9 @@ Prisoners' dilemma with $g=1$, $m=1$ and $\delta=\frac34$ has a regular pure equ
 $\delta=0$. Its only equilibrium is to defect in every state, which is strict.
 
 Several parts of the theorem have predecessors. Part (i) is contained in Proposition~1 of Doraszelski and Escobar~\cite{doraszelski2010}, who show for stochastic games that strict equilibria are regular and that regular equilibria are
-quasistrict; for pure profiles, quasistrict means strict. In the setting of part (ii), Cartea et al.\ show in their Lemmas~8 and~10 that a rest point exists near every regular equilibrium, and that, near a pure equilibrium of a regular game, the eigenvalues of the
-derivative of $\BR(\tau;\theta)-\theta$ have negative real parts. This is linear stability for the field without the weights $\Gamma$. To pass to \SBRD{} they refer to Borkar~\cite{borkar2008} and to the Lyapunov function, which is not available in
-general by Theorem~\ref{res:markov_potential_characterisation}. That rest points are $\eps$-subgame perfect for small $\tau$ is part of their Proposition~2.
+quasistrict, which means that every action that is a best reply is played with positive probability. In a pure equilibrium only one action is played in each state, so quasistrict means strict there. In the setting of part (ii), Cartea et al.\ show in their Lemmas~8 and~10 that a rest point exists near every regular equilibrium, and that, near a pure equilibrium of a regular game, the eigenvalues of the
+derivative of $\BR(\tau;\theta)-\theta$ have negative real parts. This is linear stability for the field without the weights $\Gamma$. To pass to \SBRD{} they refer to Borkar~\cite{borkar2008} and to the Lyapunov function of their Proposition~1. This function comes from a potential of the perturbed game, and
+by our Proposition~\ref{prop:perturbed} there is none if $m\ge1$, $\delta>0$ and $n\ge2$. That rest points are $\eps$-subgame perfect for small $\tau$ is part of their Proposition~2.
 
 For one-shot population games, Cianfanelli and Como~\cite[Theorem~1]{cianfanelli2024} prove that strict equilibria are limits of asymptotically stable rest points of the logit dynamics. Their Lemma~3 contains more. It gives a neighbourhood of the equilibrium, the same for all small perturbations, that
 the logit response maps into itself, and it extends the logit response to a continuously differentiable map that includes the perturbation zero, where its derivative in the profile vanishes. In the one-shot case, the uniqueness of the rest point and a basin of fixed size follow from this. In their setting
@@ -1262,8 +1329,8 @@ $x>\frac12$ the second effect is the stronger one. Player~$1$ cooperates more if
 \section{Conclusion}
 \label{sec:conclusion}
 
-An exact potential of the stage game says less about learning in the repeated game than it does about learning without recall. With recall and $\delta>0$, it extends to a potential of the repeated game only if the payoffs of the players agree up to constants
-(Theorem~\ref{res:markov_potential_characterisation}). Without such an extension, solutions of the smoothed best response dynamics need not converge to rest points (Theorem~\ref{res:sbrd_convergence_repeated_potential_refutation}). Near strict equilibria, no potential is needed: for small perturbations each has a rest point that attracts a ball
+An exact potential of the stage game says less about learning in the repeated game than it does about learning without recall. With recall and $\delta>0$, it extends to a potential of the unperturbed repeated game only if the payoffs of the players agree up to constants
+(Theorem~\ref{res:markov_potential_characterisation}), and to one of the perturbed game not even then (Proposition~\ref{prop:perturbed}). Without common interests, solutions of the smoothed best response dynamics need not converge to rest points (Theorem~\ref{res:sbrd_convergence_repeated_potential_refutation}). Near strict equilibria, no potential is needed: for small perturbations each has a rest point that attracts a ball
 of fixed radius (Theorem~\ref{res:pure_equilibria_sbrd_stable}). Near mixed equilibria the potential does not decide between stability and instability, because continuation values can reverse the effect that one player's behaviour has on the other's incentives (Theorems~\ref{res:mixed_equilibria_unstable_refutation}
 and~\ref{res:prisoners_dilemma_mixed_learnable}).
 
@@ -1274,5 +1341,6 @@ follows the equation closely enough. By Theorem~\ref{res:pure_equilibria_sbrd_st
 The same gap between the equation and the process remains for mixed equilibria. Theorem~\ref{res:mixed_equilibria_unstable_refutation} refutes the conjecture of Cartea et al.\ in its form for the linear stability of \SBRD{}. Can the learning process itself converge, with positive probability, to a rest point near a mixed equilibrium, in the
 game of Theorem~\ref{res:mixed_equilibria_unstable_refutation} or in the Prisoners' dilemma of Theorem~\ref{res:prisoners_dilemma_mixed_learnable}? A theorem like Possnig's for smooth fictitious play would turn the linear stability in Theorem~\ref{res:prisoners_dilemma_mixed_learnable} into a statement about learned behaviour.
 
-Other questions concern the dynamics. The example of Section~\ref{sec:cycle} has three players and one value of $\tau$. Are there two-player repeated potential games with a solution that does not converge to rest points, and can this happen for arbitrarily small $\tau$? For mixed equilibria, Proposition~\ref{prop:one-state} decides the case of one mixing state when the
+Other questions concern the dynamics. Do all solutions of \SBRD{} converge to the set of rest points when the players have the same stage payoff, with $m\ge1$ and $\delta>0$? The unperturbed game then has a potential and the perturbed game has none, so
+an answer needs either a Lyapunov function that is not a potential or an example like that of Section~\ref{sec:cycle}. The example of Section~\ref{sec:cycle} has three players and one value of $\tau$. Are there two-player repeated potential games with a solution that does not converge to rest points, and can this happen for arbitrarily small $\tau$? For mixed equilibria, Proposition~\ref{prop:one-state} decides the case of one mixing state when the
 slopes have opposite signs. It would be of interest to have a criterion for equilibria that mix in several states, for recall $m\ge2$, and for more than two players or actions, and to know whether there is a natural class of repeated potential games in which all mixed equilibria are unstable after all.
