@@ -5,7 +5,8 @@
 The equilibrium and the argument are sketched in the section
 `prisoners_dilemma_mixed_learnable` of
 `domains/algorithmic_collusion/frontier_review_agent.md`, by the agent that
-reviewed the last survey. Nobody had checked it. Changes made here:
+reviewed the last survey and dropped the question there as answered yes. This
+result proves that answer. Changes made here:
 
 *   the exact condition (*) in place of the sufficient `1/(1-δ) > 2 + 3g`, from
     the form `-g + δ(L+g) x(1-x)` of the second equation below, and the converse
@@ -56,6 +57,34 @@ imaginary part of an eigenvector gives a negative real part.
 differentiable map whose derivative at the equilibrium is invertible
 (`exists_restSys`); conversely a rest point near the equilibrium at small `τ`
 solves it, with values near those of the equilibrium (`restSys_of_isRestPoint`).
+
+## No game under (*) is regular (not part of the Lean theorem)
+
+This is an argument in prose with one published theorem, not machine-checked.
+
+1.  (*) is `g(1-δ)(4-δ) < δ`. Since `4 - δ > 1`, it gives `(1-δ)g < δ`.
+2.  Bhaskar, Mailath and Morris (2008), Theorem 1, with their loss equal to `g`:
+    for each player, all `0 < W_CD <= W_CC <= 1` with
+    `(1-δ)g <= δ W_CD` and `(1-δ)g/δ + δ W_CD <= (1-δ)g + W_CC` give an
+    equilibrium with one-period memory in which both players are indifferent in
+    every state. By step 1 the interval from `(1-δ)g/δ` to 1 is not empty. For
+    `W_CD` inside it and `W_CC` strictly between `W_CD` and 1, both inequalities
+    are strict: the second one follows from
+    `(1-δ)g/δ - (1-δ)g = (1-δ) · (1-δ)g/δ < (1-δ) W_CD`. So there is a continuum
+    of these equilibria, all completely mixed, and different values `W` belong to
+    different equilibria.
+3.  At each of them the map `M` of [CCPW26], Definition 4, is 0 for every choice
+    of reference actions, because every player is indifferent in every state. So
+    each is a zero of `M` that is not isolated. A map with an injective
+    derivative at a zero, in finite dimension, has no other zeros near it.
+    Hence these equilibria are not regular, and the game is not ([CCPW26],
+    Definition 5).
+
+Check in exact arithmetic (`not_regular.py` in
+`runs/20261216T083623Z-researcher-claude-code-b199/scratch/`, not committed): at
+200 random rational `(g, δ)` under (*), `g` from `1/400` to 400, four such profiles
+each. All 800 have probabilities strictly between 0 and 1, and the difference of
+the two action values, from the Bellman equations, is exactly 0 in every state.
 
 ## Computations (L5: evidence, not part of the proof)
 

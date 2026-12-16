@@ -21,9 +21,13 @@ of strategy profiles are those of the sealed challenge
 
 `Stmt_prisonersDilemmaMixedLearnable` in
 `lean/LoopGT/Domains/AlgorithmicCollusion/Claims/PrisonersDilemmaMixedLearnable.lean`.
-Hypotheses: `g > 0`, `0 <= δ < 1`, recall exactly 1, and
+Hypotheses of every part: `g > 0`, `0 <= δ < 1` and recall exactly 1. Parts 1 and
+3 also assume
 
     (*)   4 g (1 - δ) < δ (1 + g (1 - δ)).
+
+Part 2 takes `δ` close to 1 instead, and part 4 does not assume (*): it concludes
+it, up to equality.
 
 For every `g > 0`, (*) holds for all `δ` close enough to 1; `δ > (1+3g)/(2+3g)`
 suffices. At `g = 1` it is `δ > 3 - √5 = 0.763...`.
@@ -35,11 +39,13 @@ suffices. At `g = 1` it is `δ > 3 - √5 = 0.763...`.
         `τ ∈ (0, τ₀)` (SBRD) has a rest point within `r` of `θ`; and
     *   there are `r > 0` and `τ₀ > 0` such that for every `τ ∈ (0, τ₀)`
         *every* rest point within `r` of `θ` is linearly stable.
-2.  **The question, answered yes.** For every `g > 0` there is a `δ₀ < 1` such
+2.  **Patient players.** For every `g > 0` there is a `δ₀ < 1` such
     that for every `δ ∈ (δ₀, 1)` the game has an equilibrium that is not pure
     and that has, for every `r > 0`, a `τ₀ > 0` such that for every
     `τ ∈ (0, τ₀)` some rest point within `r` of it is linearly stable. This is
-    the question `prisoners_dilemma_mixed_learnable` of the domain's survey.
+    the affirmative answer to `prisoners_dilemma_mixed_learnable`, a question
+    that the domain's survey proposed and its review dropped as already answered
+    (below, "The question").
 3.  **Its form.** The equilibrium of part 1 is `mixAfterCD g δ x y`: both
     players play `C` after `CC` and `D` after `DC` and `DD`; after `CD` player 0
     (who played `C`) plays `C` with a probability `x ∈ (1/2, 1)` and player 1
@@ -50,14 +56,22 @@ suffices. At `g = 1` it is `δ > 3 - √5 = 0.763...`.
 
 ## What it does not say
 
-*   **Not the conjecture of [CCPW26] for regular games.** They conjecture
-    (Section 4.3) that mixed equilibria cannot be learned in a *regular*
-    repeated potential game. The equilibrium here is regular, and the stage game
-    has an exact potential, but the claim does not say that the game is regular
-    (that all its equilibria are). For `δ` close to 1 it is not: it has a
-    continuum of equilibria (Bhaskar, Mailath and Morris 2008, Theorem 1), and a
-    regular game has finitely many ([CCPW26], Lemma 9). The conjecture as stated
-    is refuted by `mixed_equilibria_unstable_refutation`, in another game.
+*   **No part of the question of [CCPW26] on regular games.** They ask (Section
+    4.3) whether mixed equilibria can be learned in a *regular* repeated
+    potential game, one in which every equilibrium is regular, and conjecture
+    that they cannot. The equilibrium here is regular and the stage game has an
+    exact potential, but the game is not regular at *any* `(g, δ)` that satisfies
+    (*), so the claim settles no case of their question. The reason: (*) says
+    `g(1-δ)(4-δ) < δ`, and `4 - δ > 1`, so `(1-δ)g < δ`. Then Theorem 1 of
+    Bhaskar, Mailath and Morris (2008), with their loss equal to `g`, gives a
+    continuum of completely mixed equilibria with one-period memory, and an
+    equilibrium that is not isolated from others of this kind is not regular
+    (`evidence.md`). This remark is an argument in prose; it is not part of the
+    Lean theorem. The conjecture as stated is refuted by
+    `mixed_equilibria_unstable_refutation`, in another game.
+*   **No new outcome from `CC`.** The equilibrium mixes after `CD` only. From `CC`
+    the players cooperate for ever, as they do under Nash reversion, with the
+    same payoffs; the mixing is off that path.
 *   **Nothing about the stochastic process.** The claim is about rest points of
     (SBRD). That smooth fictitious play (SFP) then converges to such a rest
     point with positive probability is the usual conclusion from linear
@@ -78,8 +92,15 @@ suffices. At `g = 1` it is `δ > 3 - √5 = 0.763...`.
     say if mixed equilibria can be learned in a regular repeated potential
     game", conjecture that they cannot, and leave it as "an open question beyond
     the scope of this paper". P. Chang's thesis (Oxford 2025, p. 45) repeats it.
-    The survey of this domain asked the version for the source's own example,
-    the Prisoners' dilemma with patient players.
+    That question is not answered here (above). The first version of this
+    domain's survey proposed another one, for the source's own example: can a
+    mixed equilibrium of the Prisoners' dilemma with patient players be stable?
+    The review of that survey had already sketched the answer, yes, with this
+    equilibrium and the `2 × 2` Jacobian after `CD`
+    (`domains/algorithmic_collusion/frontier_review_agent.md`), and dropped the
+    question, which is not on the domain's list of open questions. This result
+    proves that answer, with the exact condition (*), its converse (part 4),
+    regularity, and stability of every rest point near the equilibrium.
 *   **Nearest result, of this project.** `mixed_equilibria_unstable_refutation`
     (sealed, review level `agent`): in one asymmetric two-player potential game
     with numerical payoffs, `m = 1` and `δ = 1/2`, rest points near one mixed
@@ -95,11 +116,20 @@ suffices. At `g = 1` it is `δ > 3 - √5 = 0.763...`.
     Stable mixed equilibria are known for other one-shot games (their Theorem
     4.5 for rescaled zero-sum games), so stability of a mixed equilibrium is not
     new in itself.
+*   **Nor is it new in stochastic games.** Y. Geng, X. Chen, W. Barfuss, L. Liu,
+    X. Wang, S. Tang and F. Fu, arXiv:2601.07142v2, study actor-critic learning
+    with entropy regularisation. Their Proposition 1 is a criterion for the
+    stability of an interior equilibrium at a given exploration rate, and in
+    their computations a constant-sum, two-state Matching Pennies game converges
+    to a mixed equilibrium with exploration and not without. Another learning
+    rule, and no mixed equilibrium of a repeated Prisoners' dilemma.
 *   **Mixed equilibria of this very game.** U. Doraszelski and J. F. Escobar,
     Theoretical Economics 5 (2010) 369-402, Example 2, already have a regular
     mixed equilibrium of the repeated Prisoners' dilemma with the same payoffs:
     both players mix after `CC`, with probability `√(g/(δ(1+g)))` on `C`, and
-    defect otherwise. So a regular mixed equilibrium with one-period memory is
+    defect otherwise. They prove it regular in a game with two states (`on`
+    while every past profile was `CC`, `off` afterwards), not with the four states
+    used here. So a regular mixed equilibrium with one-period memory is
     not new. They do not study learning, and in our computations that
     equilibrium is a saddle of (SBRD) (`evidence.md`, L5). V. Bhaskar, G. J.
     Mailath and S. Morris, Review of Economic Dynamics 11 (2008) 515-528,

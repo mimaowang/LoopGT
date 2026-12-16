@@ -10,6 +10,12 @@ stable. Both players play `C` after `CC`, `D` after `DC` and `DD`, and mix after
 `CD`. For every `g > 0` the condition holds once `δ` is close enough to 1, and an
 equilibrium of this form needs it up to equality.
 
+**Where the question comes from.** The first version of the domain's survey
+proposed it, as `prisoners_dilemma_mixed_learnable`. The survey's review had
+already sketched the answer, yes, with this equilibrium, and dropped the question,
+so it is not on the domain's list of open questions. This result proves that
+answer, with the exact condition, its converse and regularity added.
+
 **Trust level.** L1: `prisonersDilemmaMixedLearnable` is proved in Lean against
 the sealed Setup, with the standard axioms only.
 
@@ -20,23 +26,28 @@ LoopGT.AlgorithmicCollusion.PrisonersDilemmaMixedLearnable.prisonersDilemmaMixed
 **Review level.** `draft`: the claim unit is not yet sealed or frozen. The
 Setup is at level `agent`.
 
-**Why it matters.** The source proves that pure equilibria can be learned, says
-that it does not know whether mixed ones can, and conjectures that they cannot in
-regular repeated potential games, because they cannot in one-shot potential
-games (Hofbauer and Hopkins 2005). In the source's own example, with patient
-players, one mixed equilibrium passes the test that the source uses for pure
-ones: its rest points are linearly stable. The reason is recall: the
+**Why it matters.** In one-shot potential games mixed equilibria are unstable
+under this kind of learning (Hofbauer and Hopkins 2005). The source proves that
+regular pure equilibria of repeated potential games can be learned, and
+conjectures that in regular games mixed ones cannot. In the source's own example,
+with patient players, one mixed equilibrium passes the test that the source uses
+for pure ones: its rest points are linearly stable. The reason is recall: the
 continuation values move with the beliefs and reverse the sign of one player's
-incentive. This answers the domain's open question
-`prisoners_dilemma_mixed_learnable` with yes.
+incentive.
 
-**Limits.** The equilibrium is regular, but the game is not for `δ` near 1
-(Bhaskar, Mailath and Morris 2008), so the conjecture for regular games is not
-what this refutes. The claim is about (SBRD), not about convergence of the
+**Limits.** The equilibrium is regular, but the game is not, at any `g` and `δ` that
+satisfy the condition: the condition gives `(1-δ)g < δ`, and then the game has a
+continuum of completely mixed equilibria (Bhaskar, Mailath and Morris 2008,
+Theorem 1). So the result answers no part of the source's question, which is about
+regular games. This remark is argued in `evidence.md` and is not part of the Lean
+theorem. The equilibrium mixes only after `CD`, so from `CC` play and payoffs are
+those of Nash reversion. The claim is about (SBRD), not about convergence of the
 stochastic process (SFP); it gives no size for the basin, and covers recall 1
-only. A regular mixed equilibrium of this game was known (Doraszelski and Escobar
-2010, Example 2), a different one, and not its stability under learning. Within
-this project, `mixed_equilibria_unstable_refutation` had one asymmetric game at
+only. A different mixed equilibrium of this game was known, regular in a game with
+two states (Doraszelski and Escobar 2010, Example 2), and not its stability under
+learning. Stable mixed equilibria under entropy-regularised learning are known in a
+constant-sum stochastic game, by computation (Geng et al., arXiv:2601.07142v2).
+Within this project, `mixed_equilibria_unstable_refutation` had one asymmetric game at
 `δ = 1/2` with rest points that are not linearly unstable.
 
 ## Review record

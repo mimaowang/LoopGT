@@ -16,7 +16,7 @@
         "https://doi.org/10.1016/j.geb.2025.11.012"
       ],
       "read": "full",
-      "note": "Read in the owner's copy of the published version. Section 4.3 says that Theorem 3 does not say if mixed equilibria can be learned in a regular repeated potential game, conjectures that they cannot, and leaves it as an open question. The result answers it for one equilibrium of the Prisoners' dilemma of Appendix B, as linear stability under (SBRD); it does not show that the game is regular, so it does not refute the conjecture.",
+      "note": "Read in the owner's copy of the published version. Section 4.3 asks if mixed equilibria can be learned in a regular repeated potential game, conjectures that they cannot, and leaves it open. The result does not answer this question, not even in part: no game that it covers is regular (evidence.md).",
       "full_names": [
         "Álvaro Cartea",
         "Patrick Chang",
@@ -28,12 +28,6 @@
           "role": "model",
           "place": "Sections 2-4, Definition 4, Appendix B",
           "value": null
-        },
-        {
-          "role": "poses_question",
-          "place": "Section 4.3, after Theorem 3",
-          "value": null,
-          "answered": "part"
         }
       ]
     },
@@ -50,15 +44,8 @@
         "https://ora.ox.ac.uk/objects/uuid:c8a7e461-02ac-41f0-940e-c6830632c58f"
       ],
       "read": "full",
-      "note": "Read in the chapter with the same model only; page 45 repeats the conjecture on mixed equilibria and calls it open.",
-      "uses": [
-        {
-          "role": "poses_question",
-          "place": "p. 45",
-          "value": null,
-          "answered": "part"
-        }
-      ]
+      "note": "Read in the chapter with the same model only; page 45 repeats the question and the conjecture on mixed equilibria of regular repeated potential games and calls it open. Cited for that; the result does not answer it, because no game that it covers is regular.",
+      "uses": []
     },
     {
       "authors": [
@@ -121,7 +108,7 @@
         "https://doi.org/10.1016/j.red.2007.10.004"
       ],
       "read": "full",
-      "note": "Theorem 1 gives a four-dimensional manifold of completely mixed equilibria with one-period memory for discount factors close to 1, so the game of the result is not regular there. Theorem 2: for generic shocks these are not limits of equilibria with one-period memory of the perturbed game. The equilibrium of the result mixes in one state only and is not among them.",
+      "note": "Theorem 1 gives a four-dimensional manifold of equilibria with one-period memory under two inequalities, which have a continuum of completely mixed solutions at every g and delta that the result covers, so no game of the result is regular (evidence.md). Theorem 2: for generic shocks these are not limits of equilibria with one-period memory of the perturbed game. The equilibrium of the result mixes in one state only and is not among them.",
       "full_names": [
         "V. Bhaskar",
         "George J. Mailath",
@@ -221,6 +208,37 @@
       "full_names": [
         "Glenn Ellison",
         "Drew Fudenberg"
+      ],
+      "uses": []
+    },
+    {
+      "authors": [
+        "Y. Geng",
+        "X. Chen",
+        "W. Barfuss",
+        "L. Liu",
+        "X. Wang",
+        "S. Tang",
+        "F. Fu"
+      ],
+      "title": "Exploration stabilizes learning dynamics and promotes cooperation in stochastic games",
+      "venue": "arXiv preprint",
+      "year": 2026,
+      "doi": null,
+      "arxiv": "2601.07142v2",
+      "links": [
+        "https://arxiv.org/abs/2601.07142v2"
+      ],
+      "read": "full",
+      "note": "Read in the abstract, Section 1, Theorem 1, Proposition 1 and Section 5; the appendix with the proofs was not read. Entropy-regularised actor-critic learning: a criterion for the stability of an interior equilibrium, and by computation convergence to a mixed equilibrium of a constant-sum two-state Matching Pennies game. Cited because it shows that a stable mixed equilibrium of a stochastic game is not new as a phenomenon; it has none of a repeated Prisoners' dilemma.",
+      "full_names": [
+        "Yuxin Geng",
+        "Xingru Chen",
+        "Wolfram Barfuss",
+        "Longzhao Liu",
+        "Xin Wang",
+        "Shaoting Tang",
+        "Feng Fu"
       ],
       "uses": []
     }
