@@ -117,6 +117,33 @@ def blind(text: str) -> str:
                               frontier.FIRST_LINE)
 
 
+def _entries(text: str) -> tuple[list[dict], str | None]:
+    """Returns the entries of a review's order, or what is wrong with it."""
+    section = claim_review.section(text, ORDER_HEADING)
+    block = _BLOCK.search(section + '\n') if section else None
+    if block is None:
+        return [], (f'the review has no section "## {ORDER_HEADING}" with a '
+                    'fenced block')
+    try:
+        entries = json.loads(block.group(1))
+    except ValueError as error:
+        return [], f'its order is not JSON: {error}'
+    if not isinstance(entries, list) or not all(
+            isinstance(entry, dict) and isinstance(entry.get('id'), str)
+            for entry in entries):
+        return [], 'its order is not a list of objects with an "id"'
+    return entries, None
+
+
+def drops(text: str) -> dict[str, str]:
+    """Returns the questions that a review drops, each with its reason."""
+    return {
+        entry['id']: str(entry.get('reason', '')).strip()
+        for entry in _entries(text)[0]
+        if entry.get('verdict') == DROP
+    }
+
+
 def parse(text: str, listed: list[str],
           registered: set[str]) -> tuple[list[dict], list[str]]:
     """Reads the order of a review.
@@ -130,21 +157,9 @@ def parse(text: str, listed: list[str],
         The entries of its section ``ORDER_HEADING``, in order, and what is
         wrong with them.
     """
-    section = claim_review.section(text, ORDER_HEADING)
-    block = _BLOCK.search(section + '\n') if section else None
-    if block is None:
-        return [], [
-            f'the review has no section "## {ORDER_HEADING}" with a fenced '
-            'block'
-        ]
-    try:
-        entries = json.loads(block.group(1))
-    except ValueError as error:
-        return [], [f'its order is not JSON: {error}']
-    if not isinstance(entries, list) or not all(
-            isinstance(entry, dict) and isinstance(entry.get('id'), str)
-            for entry in entries):
-        return [], ['its order is not a list of objects with an "id"']
+    entries, problem = _entries(text)
+    if problem:
+        return [], [problem]
     problems = []
     seen = set()
     for entry in entries:
