@@ -13,14 +13,15 @@ Two runs of TeX that share nothing but a PDF:
 
 1.  ``build_text`` copies the plain ``.tex`` and ``.bib`` files of
     ``latex/`` into a temporary directory and typesets the paper there:
-    ``pdflatex``, ``bibtex`` if it has a list of references, then
+    ``pdflatex``, ``bibtex`` for its list of references, then
     ``pdflatex`` twice. It returns the PDF and the number of each result's
     theorem, which the labels of the source give
     (``writeups.LABEL_PREFIX``): a number, or the build fails.
 2.  ``assemble`` typesets, in another temporary directory, a source that
     code alone wrote: the pages of that PDF, taken in as pages. The
     writer's TeX does not run here, so it cannot change the PDF's author
-    or what the PDF does when it is opened.
+    or what the PDF does when it is opened. The pages keep the colour of
+    the links, and not the links.
 
 The source was written by an agent. So TeX runs without the shell
 (``-no-shell-escape``), may read and write no file outside its directory
@@ -369,12 +370,14 @@ def text_problems(pages: Sequence[str], title: str) -> list[str]:
         title: The paper's title.
     """
     first = _letters(pages[0]) if pages else ''
+    # The footnote cites the preprint by its number in the references.
+    note = '[0-9]{1,3}'.join(_letters(part) for part in writeups.NOTE)
     return [
         f'the first page of the PDF does not hold the {what}, whole and as '
         'generated'
-        for what, text in (('title', title), ('footnote of the title',
-                                              writeups.NOTE))
-        if _letters(text) not in first
+        for what, pattern in (('title', _letters(title)),
+                              ('footnote of the title', note))
+        if not re.search(pattern, first)
     ]
 
 
@@ -452,7 +455,7 @@ def prepare(top: pathlib.Path, root: pathlib.Path, title: str, domain: str,
         writeups.WriteupError: If the title is not in its form.
     """
     bib, keys = writeups.bibliography(writeups.records(root, domain, results))
-    frame = writeups.frame_tex(title, bool(keys))
+    frame = writeups.frame_tex(title)
     latex = top / writeups.LATEX_DIR
     latex.mkdir(parents=True, exist_ok=True)
     (latex / writeups.BIB_NAME).write_text(bib, encoding='utf-8')

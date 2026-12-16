@@ -60,11 +60,13 @@ long, which they read with `\input{<file>}`:
 The frame sets the title with its footnote, the author and the list of
 references, and reads your files. It has the packages `amsmath`,
 `amssymb`, `amsthm`, `mathtools`, `bm`, `array`, `booktabs`, `multirow`,
-`caption`, `enumitem`, `tikz`, `pgfplots`, `needspace` and `url`, and the
-environments `theorem`, `lemma`, `proposition`, `corollary`, `definition`,
-`example` and `remark`, each numbered by itself from 1, and `proof`. Your
-files hold no `\documentclass`, `\title`, `\author`, `\date`, `\thanks`,
-`\maketitle`, `\bibliography`, `document` or `abstract`.
+`caption`, `enumitem`, `tikz`, `pgfplots`, `needspace`, `url` and
+`hyperref`, and the environments `theorem`, `lemma`, `proposition`,
+`corollary`, `definition`, `example` and `remark`, each numbered by itself
+from 1, and `proof`. It also sets the colour of citations and addresses.
+Your files hold no `\documentclass`, `\title`, `\author`, `\date`,
+`\thanks`, `\maketitle`, `\bibliography`, `\hypersetup`, `document` or
+`abstract`.
 
 *   One theorem for each result of the task, in the environment
     `theorem`, with the label `res:<result id>`: once for each result, and

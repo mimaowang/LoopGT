@@ -10,6 +10,7 @@ import os
 import pathlib
 import re
 import time
+import unicodedata
 import unittest
 from unittest import mock
 
@@ -21,6 +22,8 @@ from tests.records import writeups_test
 RESULT = writeups_test.RESULT
 NAME = writeups_test.NAME
 TITLE = writeups_test.TITLE
+# The footnote as a paper prints it, with the number of the preprint.
+NOTE = ' [12]'.join(writeups.NOTE)
 # The files of the source of the test's paper.
 SOURCE = [
     'abstract.tex', 'body.tex', 'macros.tex', 'main.tex', 'references.bib'
@@ -103,8 +106,8 @@ class Tools:
         # What the first page prints: the frame without its commands.
         frame = cwd / writeups.MAIN_NAME
         if frame.is_file():
-            self._printed = re.sub(r'\\[A-Za-z]+', '',
-                                   frame.read_text()) + '\fA paper.\n'
+            cited = re.sub(r'\\cite\{[^}]*\}', '[1]', frame.read_text())
+            self._printed = re.sub(r'\\[A-Za-z]+', '', cited) + '\fA paper.\n'
         return 0, 'Output written on main.pdf\n'
 
     def _paper(self, cwd: pathlib.Path):
@@ -306,21 +309,21 @@ class TextTest(_Paper):
 
     def test_a_paper_that_prints_it(self):
         self.assertEqual(
-            self.problems(f'{TITLE}*\nLoopGT\n* {writeups.NOTE}\n', 'More.\n'),
-            [])
+            self.problems(f'{TITLE}*\nLoopGT\n* {NOTE}\n', 'More.\n'), [])
 
     def test_line_breaks_hyphens_and_ligatures_do_not_matter(self):
-        note = writeups.NOTE.replace('entirely', 'en-\ntirely')
+        note = NOTE.replace('entirely', 'en-\ntirely')
         title = TITLE.replace(' ', '\n')
         self.assertEqual(self.problems(f'{title}\n{note}'), [])
         self.assertEqual(
-            writeup_build.text_problems(['A classiﬁcation' + writeups.NOTE],
+            writeup_build.text_problems(['A classiﬁcation' + NOTE],
                                         'A classification'), [])
 
     def test_the_footnote_is_on_the_first_page_and_whole(self):
-        for pages in ((TITLE, writeups.NOTE),
-                      (TITLE + writeups.NOTE.replace('Chi Zhao', 'nobody'),),
-                      (TITLE + writeups.NOTE[:200], writeups.NOTE[200:])):
+        for pages in ((TITLE,
+                       NOTE), (TITLE + NOTE.replace('Chi Zhao', 'nobody'),),
+                      (TITLE + NOTE[:200],
+                       NOTE[200:]), (TITLE + ''.join(writeups.NOTE),)):
             with self.subTest(pages=pages):
                 found, = self.problems(*pages)
                 self.assertIn(
@@ -328,7 +331,7 @@ class TextTest(_Paper):
                     'the title', found)
 
     def test_the_title_is_the_papers(self):
-        found, = self.problems('Another title' + writeups.NOTE)
+        found, = self.problems('Another title' + NOTE)
         self.assertIn('the first page of the PDF does not hold the title',
                       found)
         self.assertEqual(len(self.problems()), 2)
@@ -486,9 +489,27 @@ class RealBuildTest(_Paper):
         self.assertIn('The LoopGT harness was built by Chi Zhao',
                       ' '.join(pages[0].split()))
         self.assertIn('A. Smith', pages[0])
+        # The footnote cites the preprint, which is in the references.
+        self.assertIn('obtained by LoopGT [2], an', ' '.join(pages[0].split()))
+        self.assertIn('[2] Chi Zhao. LoopGT: A Discovery Loop',
+                      ' '.join(pages[0].split()))
         # The same source and the same records give the same PDF.
         again = writeup_build.write(self.root, writeups_test.facts())
         self.assertEqual(again.sha256, written.sha256)
+
+    def test_a_name_that_begins_with_an_accent_is_sorted_by_its_surname(self):
+        records = [
+            fake_repo.source(authors=[name], title=f'On {number}')
+            for number, name in enumerate(('B. Brown', 'Álvaro Cartea',
+                                           'D. Dunn'))
+        ]
+        text, keys = writeups.bibliography(records)
+        (self.latex / writeups.BIB_NAME).write_text(text)
+        self.change(r'\cite{smith2010}', r'\cite{' + ','.join(keys) + '}')
+        _, pages = self.read(self.build().pdf)
+        said = unicodedata.normalize('NFC', ' '.join(pages[0].split()))
+        self.assertIn('[2] Álvaro Cartea', said)
+        self.assertIn('[3] D. Dunn', said)
 
     def test_what_a_pdf_says_of_itself_is_not_the_texts_to_change(self):
         self.change(

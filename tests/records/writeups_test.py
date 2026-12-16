@@ -147,8 +147,8 @@ class GeneratedTest(_Repo):
         # abstract says anything else of how the paper was made.
         self.assertTrue(
             title.startswith(r'\title{A better bound for the toy model\thanks{'
-                             'This paper was entirely obtained by LoopGT, '),
-            title)
+                             'This paper was entirely obtained by LoopGT'
+                             r'~\protect\cite{loopgt}, an automated '), title)
         self.assertTrue(
             title.endswith('The LoopGT harness was built by Chi Zhao. The '
                            r'Lean proofs are available at \protect\url{https://'
@@ -165,8 +165,11 @@ class GeneratedTest(_Repo):
         # Nothing of the writer's is read before the title is typeset.
         self.assertNotIn('input', ' '.join(lines[:start]))
 
-    def test_a_frame_without_references(self):
-        self.assertNotIn('bibliography', writeups.frame_tex(TITLE, cites=False))
+    def test_citations_and_addresses_have_a_colour_and_references_none(self):
+        self.assertIn(
+            r'\hypersetup{colorlinks,citecolor=link,urlcolor=link,'
+            'linkcolor=black}',
+            writeups.frame_tex(TITLE).splitlines())
 
     def test_a_number_is_a_number(self):
         for number in ('1', '2.3', 'A.1', '12'):
@@ -198,6 +201,38 @@ class GeneratedTest(_Repo):
         self.assertEqual(keys, [KEY])
         self.assertIn('@misc{smith2010,', text)
         self.assertIn('title = {{A bound}}', text)
+
+    def test_the_preprint_is_the_frames_to_cite(self):
+        for listed in ([], writeups.records(self.root, 'toy', [RESULT])):
+            with self.subTest(listed=len(listed)):
+                text, keys = writeups.bibliography(listed)
+                self.assertIn('@misc{loopgt,\n  author = {Chi Zhao},', text)
+                self.assertIn('note = {arXiv:2612.20956},', text)
+                self.assertNotIn('loopgt', keys)
+                self.assertEqual(writeups.bib_keys(text), keys)
+
+    def test_a_symbol_in_the_title_of_a_source_is_one(self):
+        for title, said in (('On $Q$-learning', 'On $Q$-learning'),
+                            ('From $5 to $6 & more',
+                             r'From \$5 to \$6 \& more')):
+            with self.subTest(title=title):
+                text, _ = writeups.bibliography([fake_repo.source(title=title)])
+                self.assertIn(f'title = {{{{{said}}}}},', text)
+
+    def test_bibtex_reads_the_accents_of_a_name(self):
+        for name, said in (
+            ('Álvaro Cartea', r"{\'{A}}lvaro Cartea"),
+                # The same name with its accent as a mark of its own.
+            ('A\u0301lvaro Cartea', r"{\'{A}}lvaro Cartea"),
+            ('Michel Benaïm', r'Michel Bena{\"{i}}m'),
+            ('Paul Erdős', r'Paul Erd{\H{o}}s'),
+            ('Søren Łukasz', r'S{\o}ren {\L}ukasz'),
+            ('A. Smith & Co', r'A. Smith \& Co'),
+        ):
+            with self.subTest(name=name):
+                text, _ = writeups.bibliography(
+                    [fake_repo.source(authors=[name])])
+                self.assertIn(f'author = {{{said}}},', text)
 
     def test_two_records_of_one_author_and_year(self):
         first = fake_repo.source(title='Zeta bounds')
@@ -271,6 +306,8 @@ class FormTest(unittest.TestCase):
             (r'\write 18{ls}', 'may not hold \\write18'),
             (r'\bibliographystyle{alpha}', '\\bibliographystyle is not for'),
             (r'\bibliography{mine}', '\\bibliography is not for'),
+            (r'\hypersetup{citecolor=white}', '\\hypersetup is not for'),
+            (r'\cite{loopgt}', 'the key loopgt is cited'),
             (r'\makeatletter', 'may not hold \\makeatletter'),
             (r'\scantokens{x}', 'may not hold \\scantokens'),
             ('\\begin {filecontents}[overwrite]{biber.conf}',
@@ -446,6 +483,18 @@ class LedgerTest(_Repo):
         found = writeups.paper_problems(self.root, NAME)
         self.assertIn('latex/references.bib is not the file whose sha256',
                       found[0])
+
+    def test_a_frame_from_before_the_citation_passes_until_it_is_built(self):
+        write_paper(self.root)
+        path = self.top / writeups.LATEX_DIR / writeups.MAIN_NAME
+        lines = path.read_text().replace(r'~\protect\cite{loopgt}',
+                                         '').splitlines()
+        first = lines.index(r'\usepackage{hyperref}')
+        del lines[first:first + 3]
+        path.write_text('\n'.join(lines) + '\n')
+        self.assertEqual(writeups.paper_problems(self.root, NAME), [])
+        path.write_text('\n'.join(lines[:-1]) + '\n')
+        self.assert_problem('latex/main.tex is not the generated frame')
 
     def test_a_new_source_record_leaves_a_paper_as_it_is(self):
         write_paper(self.root)

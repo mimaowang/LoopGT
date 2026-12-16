@@ -16,8 +16,9 @@ The paper and its README
 
 The PDF is an article for the readers of its field, such as a referee who
 has never seen this repository. It says what is proved and how, and one
-footnote of its title says that LoopGT made it (``NOTE``). It names no
-trust level and no review level.
+footnote of its title says that LoopGT made it (``NOTE``) and cites the
+preprint on LoopGT (``PREPRINT``). It names no trust level and no review
+level.
 
 What a reader of the repository relies on is in the README, which code
 writes from the records: for each result that the paper covers, the number
@@ -29,16 +30,16 @@ README as out of date until the paper is built again.
 So the writer's files hold prose alone:
 
 *   The frame sets the title, the author "LoopGT", the footnote, the
-    packages and the theorem environments, each numbered by itself, the
-    same for every paper. It reads the writer's files only once the title
-    is typeset, its footnote included, so that none of their commands says
-    how.
+    packages, the colour of citations and addresses and the theorem
+    environments, each numbered by itself, the same for every paper. It
+    reads the writer's files only once the title is typeset, its footnote
+    included, so that none of their commands says how.
 *   The text gives each covered result a theorem with
     ``\\label{res:<result id>}``: the number in the README is that label's.
 *   ``references.bib`` holds one entry for each source record of the
     paper's domain, results and challenges (``loopgt.records.sources``),
     as they were when the paper was built, and the text cites no other
-    key.
+    key. Its last entry is the preprint, which the frame alone cites.
 
 No code can keep the writer's text from saying something false in prose.
 The check of its form (``tex_problems``) is a check of what a paper has
@@ -113,12 +114,33 @@ MOST_BYTES = 1 << 20
 _TRUST = 'L1'
 _REVIEW = (seal.AGENT, seal.HUMAN)
 REPOSITORY_URL = 'https://github.com/vectorsss/LoopGT'
-# The footnote of every paper's title, before the address of the proofs.
-NOTE = ('This paper was entirely obtained by LoopGT, an automated discovery '
-        'loop for research in game theory, whose agents are large language '
-        'models: they found the results, proved them in the Lean proof '
-        'assistant and wrote the text. The LoopGT harness was built by Chi '
-        'Zhao. The Lean proofs are available at')
+# The footnote of every paper's title, before the address of the proofs: the
+# preprint on LoopGT (``PREPRINT``) is cited between its two parts.
+NOTE = ('This paper was entirely obtained by LoopGT',
+        ', an automated discovery loop for research in game theory, whose '
+        'agents are large language models: they found the results, proved them '
+        'in the Lean proof assistant and wrote the text. The LoopGT harness '
+        'was built by Chi Zhao. The Lean proofs are available at')
+# The preprint on LoopGT, as CITATION.cff gives it: its key, which no source
+# record can have, since those end with a year, and its entry in
+# ``references.bib``. The frame alone cites it.
+PREPRINT_KEY = 'loopgt'
+PREPRINT = (
+    f'@misc{{{PREPRINT_KEY},',
+    '  author = {Chi Zhao},',
+    '  title = {{LoopGT: A Discovery Loop for Game Theory Research}},',
+    '  year = {2026},',
+    '  howpublished = {arXiv preprint},',
+    '  note = {arXiv:2612.20956},',
+    '}',
+)
+# What cites and what gives an address is in the colour of the links of the
+# preprint; a reference inside a paper stays black.
+_LINKS = (
+    r'\usepackage{hyperref}',
+    r'\definecolor{link}{RGB}{0,51,204}',
+    r'\hypersetup{colorlinks,citecolor=link,urlcolor=link,linkcolor=black}',
+)
 # The frame of a paper (``frame_tex``): what comes before its title, its
 # text, after the title is typeset, and its list of references.
 _PREAMBLE = (
@@ -134,6 +156,7 @@ _PREAMBLE = (
     r'\usepackage{tikz,pgfplots}',
     r'\pgfplotsset{compat=1.16}',
     r'\usepackage{needspace,url}',
+    *_LINKS,
     r'\newtheorem{theorem}{Theorem}',
     r'\newtheorem{lemma}{Lemma}',
     r'\newtheorem{proposition}{Proposition}',
@@ -179,6 +202,36 @@ _TEX_SPECIAL = {
     '~': r'\textasciitilde{}',
     '^': r'\textasciicircum{}',
 }
+# The command of an accent, by its combining mark, and of a letter that is
+# no letter with an accent (``_name``).
+_ACCENTS = {
+    '\u0300': r'\`',
+    '\u0301': r"\'",
+    '\u0302': r'\^',
+    '\u0303': r'\~',
+    '\u0304': r'\=',
+    '\u0306': r'\u',
+    '\u0307': r'\.',
+    '\u0308': r'\"',
+    '\u030a': r'\r',
+    '\u030b': r'\H',
+    '\u030c': r'\v',
+    '\u0327': r'\c',
+    '\u0328': r'\k',
+}
+_LETTERS = {
+    'ø': r'{\o}',
+    'Ø': r'{\O}',
+    'ł': r'{\l}',
+    'Ł': r'{\L}',
+    'ß': r'{\ss}',
+    'æ': r'{\ae}',
+    'Æ': r'{\AE}',
+    'œ': r'{\oe}',
+    'Œ': r'{\OE}',
+}
+# A symbol in the title of a source, as $Q$: TeX sets it as one.
+_SYMBOL = re.compile(r'(\$[A-Za-z0-9]+\$)')
 # A comment: a percent sign that an even number of backslashes precedes.
 _COMMENT = re.compile(r'(?<!\\)((?:\\\\)*)%.*')
 _CITE = re.compile(
@@ -202,7 +255,8 @@ def _environment(name: str) -> tuple[str, re.Pattern]:
 # What the frame holds, so the writer's files do not.
 _FRAME = (*(_command(name)
             for name in ('documentclass', 'title', 'author', 'date', 'thanks',
-                         'maketitle', 'bibliography', 'bibliographystyle')),
+                         'maketitle', 'bibliography', 'bibliographystyle',
+                         'hypersetup')),
           *(_environment(name) for name in ('document', 'abstract')))
 # What a paper has no use for, comments included: a picture from a file,
 # since a figure is TikZ; what reads, writes or runs something; what builds
@@ -395,13 +449,35 @@ def tex(text: str) -> str:
     return ''.join(_TEX_SPECIAL.get(char, char) for char in text)
 
 
-def frame_tex(title: str, cites: bool = True) -> str:
+def _name(author: str) -> str:
+    """Returns an author's name for ``references.bib``.
+
+    BibTeX knows a letter with an accent only as a command in braces. It
+    skips the bytes of any other, so it reads the first name "Álvaro" as
+    "lvaro": a word in lower case, which it takes for the "von" of a
+    surname and sorts by.
+    """
+    letters: list[str] = []
+    for char in unicodedata.normalize('NFC', author):
+        plain, *marks = unicodedata.normalize('NFD', char)
+        if len(marks) == 1 and marks[0] in _ACCENTS and plain.isascii():
+            letters.append('{' + _ACCENTS[marks[0]] + '{' + plain + '}}')
+        else:
+            letters.append(_LETTERS.get(char) or tex(char))
+    return ''.join(letters)
+
+
+def _heading(title: str) -> str:
+    """Returns the title of a source for ``references.bib``."""
+    return ''.join(part if _SYMBOL.fullmatch(part) else tex(part)
+                   for part in _SYMBOL.split(title))
+
+
+def frame_tex(title: str) -> str:
     """Returns ``latex/main.tex``, the frame of a paper (module docstring).
 
     Args:
         title: The paper's title.
-        cites: Whether the paper has a list of references: the records hold
-            a source that it may cite.
 
     Raises:
         WriteupError: If the title is not in its form.
@@ -409,11 +485,13 @@ def frame_tex(title: str, cites: bool = True) -> str:
     why = title_problem(title)
     if why:
         raise WriteupError(why)
-    note = tex(NOTE) + r' \protect\url{' + REPOSITORY_URL + '}.'
+    before, after = NOTE
+    note = (tex(before) + r'~\protect\cite{' + PREPRINT_KEY + '}' + tex(after) +
+            r' \protect\url{' + REPOSITORY_URL + '}.')
     return '\n'.join([
         *_PREAMBLE, r'\title{' + tex(title) + r'\thanks{' + note + '}}',
-        r'\author{' + AUTHOR + '}', r'\date{}', *_TEXT,
-        *(_REFERENCES if cites else ()), r'\end{document}'
+        r'\author{' + AUTHOR + '}', r'\date{}', *_TEXT, *_REFERENCES,
+        r'\end{document}'
     ]) + '\n'
 
 
@@ -421,6 +499,16 @@ def _ascii(text: str) -> str:
     """A text without accents, in ASCII letters and digits."""
     plain = unicodedata.normalize('NFKD', text)
     return ''.join(char for char in plain if char.isascii() and char.isalnum())
+
+
+def _earlier_frame_tex(title: str) -> str:
+    """Transitional: the frame of a paper that was built before the footnote
+    cited the preprint. It goes when the published papers are built again."""
+    frame = frame_tex(title)
+    for added in (r'~\protect\cite{' + PREPRINT_KEY + '}',
+                  *(f'{line}\n' for line in _LINKS)):
+        frame = frame.replace(added, '')
+    return frame
 
 
 def _surname(author: str) -> str:
@@ -482,8 +570,8 @@ def keyed(listed: Sequence[sources.Record]) -> dict[str, sources.Record]:
 
 
 def bibliography(listed: Sequence[sources.Record]) -> tuple[str, list[str]]:
-    """Returns the content of ``latex/references.bib`` and its keys
-    (``keyed``).
+    """Returns the content of ``latex/references.bib`` and the keys of it
+    that the text may cite (``keyed``).
 
     Args:
         listed: The source records (``records``).
@@ -496,8 +584,8 @@ def bibliography(listed: Sequence[sources.Record]) -> tuple[str, list[str]]:
     ]
     for key, record in entries.items():
         people = record.get(sources.FULL_NAMES) or record['authors']
-        fields = [('author', ' and '.join(tex(str(name)) for name in people)),
-                  ('title', '{' + tex(record['title']) + '}'),
+        fields = [('author', ' and '.join(_name(str(name)) for name in people)),
+                  ('title', '{' + _heading(record['title']) + '}'),
                   ('year', tex(str(record.get('year'))))]
         if isinstance(record.get('venue'), str) and record['venue']:
             fields.append(('howpublished', tex(record['venue'])))
@@ -508,7 +596,7 @@ def bibliography(listed: Sequence[sources.Record]) -> tuple[str, list[str]]:
         lines += ['', f'@misc{{{key},']
         lines += [f'  {name} = {{{value}}},' for name, value in fields]
         lines.append('}')
-    return '\n'.join(lines) + '\n', list(entries)
+    return '\n'.join([*lines, '', *PREPRINT]) + '\n', list(entries)
 
 
 def _uncommented(text: str) -> str:
@@ -776,8 +864,9 @@ def is_source_name(name: str) -> bool:
 
 
 def bib_keys(text: str) -> list[str]:
-    """Returns the keys of a generated ``references.bib``."""
-    return _BIB_KEY.findall(text)
+    """Returns the keys of a generated ``references.bib`` that the text may
+    cite: those of the source records."""
+    return [key for key in _BIB_KEY.findall(text) if key != PREPRINT_KEY]
 
 
 def _file_problems(top: pathlib.Path) -> list[str]:
@@ -827,14 +916,14 @@ def _source_problems(top: pathlib.Path, facts: Facts) -> list[str]:
         keys = bib_keys(
             (top / LATEX_DIR / BIB_NAME).read_text(encoding='utf-8'))
         frame = (top / LATEX_DIR / MAIN_NAME).read_text(encoding='utf-8')
-        generated = frame_tex(facts.title, bool(keys))
+        generated = (frame_tex(facts.title), _earlier_frame_tex(facts.title))
     except (OSError, UnicodeDecodeError, WriteupError) as error:
         return [
             str(error) if isinstance(error, WriteupError) else
             f'{LATEX_DIR}/{BIB_NAME} or {LATEX_DIR}/{MAIN_NAME} cannot be read'
         ]
     wrong = tex_problems(texts, facts.results, keys)
-    if frame != generated:
+    if frame not in generated:
         wrong.append(f'{LATEX_DIR}/{MAIN_NAME} is not the generated frame: '
                      'build the paper again')
     if facts.verifier and source_digest(texts) != facts.source:
