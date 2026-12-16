@@ -11,7 +11,8 @@ in ``REVIEW_NAME`` beside it. It is not part of the sealed Setup unit
 A survey run writes it (``survey``), following
 ``agents/prompts/survey.md``, which defines its form for agents; besides,
 ``seal_solutions`` takes out the section of a question that a sealed
-solution settles (``without_questions``), and nothing else. The Researcher
+solution settles, and ``seal_claim`` that of one that a sealed claim answers
+in full (``without_questions``), and nothing else. The Researcher
 reads it to choose a question
 (``agents/prompts/research_loop.md``). A claim's pull request must not
 change it (``ci/gate/review_gate.py``), and the Reviewer never takes its

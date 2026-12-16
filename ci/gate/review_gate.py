@@ -33,7 +33,7 @@ touched result:
     ``SIGNIFICANCE: SUBSTANTIVE``. Once a record has ``review_verdict`` or
     ``review_significance``, they equal the verdict and the grade in
     ``review.md``. A record that the pull request raises to ``approved``
-    also needs a second review by another model (``second_review_problems``,
+    also needs a second review by another model (``second_reviews``,
     ``loopgt.pipelines.second_review``): ``results/<id>/review_second.md``
     with ``SIGNIFICANCE: SUBSTANTIVE`` and ``VERDICT: APPROVE``, left by a
     published run that, as a seal asks of its review run
@@ -96,17 +96,19 @@ order of its commits is well defined. It must not change a domain's open
 questions, ``domains/<d>/frontier.md``, or their register,
 ``domains/<d>/questions.json``: a claim does not edit the list it was chosen
 from, and a survey writes those files, in a pull request of its own
-(``loopgt.pipelines.survey``). The one exception is ``seal-solutions``,
-under the owner's rules: it retires the questions that the solutions it
-seals settle, and changes nothing else of them
-(``retirements``). Nor does it change a challenge
+(``loopgt.pipelines.survey``). The exceptions are ``seal-solutions`` and
+``seal-claim``, under the owner's rules: they retire the questions that the
+solutions they seal settle, or that the claim they seal answers in full, and
+change nothing else of them, whether or not the pull request touches a
+result besides the seal (``retirements``). Nor does it change a challenge
 (``challenge_drafts``).
 
 Any pull request that changes a register keeps every id and number it held:
 it may add questions, change titles and retire questions, and the ids and
 numbers stay unique across all domains (``questions``). A question that it
-answers by a solution is one that solution settles
-(``retirements.answer_problems``). Every question of a
+answers by a solution is one that solution settles, and under the strict
+rules one that it answers by a claim is one that the claim's reviews say it
+answers in full (``retirements.answer_problems``). Every question of a
 ``frontier.md`` it changes must be open in the register, and every open one
 listed. Under the strict rules, such a pull request changes nothing but one
 domain's ``frontier.md``, its register, its record of runs, the agent's
@@ -150,7 +152,7 @@ Usage::
 """
 
 import argparse
-from collections.abc import Callable, Sequence
+from collections.abc import Sequence
 import dataclasses
 import json
 import pathlib
@@ -173,6 +175,7 @@ from ci.gate import corrections
 from ci.gate import maintainers
 from ci.gate import retirements
 from ci.gate import seal_checks
+from ci.gate import second_reviews
 from ci.gate import solution_rules
 from ci.gate import source_records
 from ci.gate import stages
@@ -483,81 +486,6 @@ def _check_record(result_id: str, record: dict, verdict: str | None,
             f'"{recorded_grade}" but {review_path} says "{grade}"')
 
 
-def second_review_problems(root: pathlib.Path, result_id: str, unit_name: str,
-                           entry: dict) -> list[str]:
-    """Checks the second review of a claim raised to ``approved`` (rule 3).
-
-    Args:
-        root: The pull request's tree.
-        result_id: The result.
-        unit_name: Its claim unit, ``<domain>:<claim>``.
-        entry: The claim's seal in ``sealed.lock``.
-
-    Returns:
-        One message per problem.
-    """
-    name = f'{paths.RESULTS_DIR}/{result_id}/{ledger.SECOND_REVIEW_NAME}'
-    where = f'{result_id}: the status "approved"'
-    path = root / name
-    if not path.is_file():
-        return [
-            f'{where} needs a second review by another model, {name} '
-            '(docs/review_modes.md, "Second review")'
-        ]
-    problems = []
-    if (seal.verdict(path) != seal.APPROVE or
-            ledger.significance(path) != ledger.SUBSTANTIVE):
-        problems.append(f'{where} needs {name} to end with "SIGNIFICANCE: '
-                        f'{ledger.SUBSTANTIVE}" and "VERDICT: {seal.APPROVE}" '
-                        f'(found: {ledger.significance(path)}, '
-                        f'{seal.verdict(path)})')
-    first_id = str(_mapping(entry, 'review').get('run_id'))
-    reader = seal_checks.published_reader(root, unit_name)
-    digest = freeze.digest(path)
-    left = _second_run(root, result_id, reader, first_id, digest)
-    if left is None:
-        return problems + [
-            f'{where}: no run published in '
-            f'{run_files.directory(f"{paths.RESULTS_DIR}/{result_id}")}/ left '
-            f'{name}; the second review comes with the published record of '
-            'its run'
-        ]
-    run_id, run = left
-    problems += [
-        f'{where}: second review: {problem}'
-        for problem in seal.content_review_problems(
-            root, seal.parse_unit(unit_name), run_id, run,
-            _mapping(entry, 'files'), _mapping(entry, 'imports'), digest)
-    ]
-    first = reader(first_id) or _mapping(entry, 'review')
-    if unit_runs.same_model(first, run.get('backend'), unit_runs.model_of(run)):
-        problems.append(
-            f'{where}: the second review run {run_id} ran on '
-            f'{run.get("backend")} with {unit_runs.model_of(run)}, and the '
-            f'review run {first_id} on {first.get("backend")} with '
-            f'{unit_runs.model_of(first)}: a second review is by another '
-            'model')
-    return problems
-
-
-def _mapping(entry: dict, key: str) -> dict:
-    """A field of a seal entry that is a mapping, or an empty one."""
-    found = entry.get(key)
-    return found if isinstance(found, dict) else {}
-
-
-def _second_run(root: pathlib.Path, result_id: str,
-                reader: Callable[[str], dict | None], first_id: str,
-                digest: str) -> tuple[str, dict] | None:
-    """Finds the published run, other than the seal's review run, that left
-    the second review with this digest."""
-    for run_id in run_files.published(root, f'{paths.RESULTS_DIR}/{result_id}'):
-        record = reader(run_id) if run_id != first_id else None
-        if record is not None and record.get('review_sha256') == digest:
-            return run_id, record
-    return None
-
-
 def _check_second_review(root: pathlib.Path, base: str, result_id: str,
                          report: Report) -> None:
     """Applies rule 3 to a record that the pull request raises to
@@ -578,7 +506,7 @@ def _check_second_review(root: pathlib.Path, base: str, result_id: str,
         return  # The lock rules report it.
     if isinstance(entry, dict):  # The ledger refuses an approved draft.
         report.problems.extend(
-            second_review_problems(root, result_id, unit_name, entry))
+            second_reviews.problems(root, result_id, unit_name, entry))
 
 
 def _check_strict_shape(commits: Sequence[str], changes: Sequence[Change],
@@ -720,8 +648,20 @@ def _check_frontier(changed: Sequence[str], report: Report) -> None:
                 'of its own (docs/domain_packs.md, "Challenges")')
 
 
+def _check_retirements(root: pathlib.Path, base: str, head: str,
+                       changed: Sequence[str], solved: Sequence[str],
+                       strict: bool, report: Report) -> None:
+    """Lets a pull request that touches results or seals claims change the
+    open questions only as ``retirements`` allows, and no challenge."""
+    retiring = retirements.retiring(root, base, head, solved, strict)
+    report.problems.extend(retirements.problems(root, base, head, retiring))
+    _check_frontier(
+        [path for path in changed if not retirements.checked(path, retiring)],
+        report)
+
+
 def _check_questions(root: pathlib.Path, base: str, changed: Sequence[str],
-                     report: Report) -> None:
+                     strict: bool, report: Report) -> None:
     """Keeps the ids and numbers of the open questions for good."""
     domains_changed = sorted({
         path.split('/')[1]
@@ -750,7 +690,7 @@ def _check_questions(root: pathlib.Path, base: str, changed: Sequence[str],
                  questions.mismatches(text, after, complete=True))
         report.problems.extend(f'{name}: {problem}' for problem in found)
         report.problems.extend(
-            retirements.answer_problems(root, domain, before, after))
+            retirements.answer_problems(root, domain, before, after, strict))
     report.problems.extend(questions.collisions(registers))
 
 
@@ -872,7 +812,7 @@ def check(root: pathlib.Path,
         for result_id in (result_of(path, claim_lean) for path in changed)
         if result_id is not None
     }
-    _check_questions(root, base, changed, report)
+    _check_questions(root, base, changed, strict, report)
     if strict:
         report.problems.extend(statement_rules.problems(root, base, changed))
     report.problems.extend(
@@ -883,6 +823,11 @@ def check(root: pathlib.Path,
             _check_strict_questions(changed, report)
             report.problems.extend(
                 challenge_drafts.check_strict(root, base, changed))
+        listed = [
+            path for path in changed if retirements.is_question_file(path)
+        ]
+        if listed and retirements.sealing(root, base, head):
+            _check_retirements(root, base, head, listed, (), strict, report)
         _check_seals(root, base, touched, report)
         return report
     solved = sorted(result_id for result_id in touched
@@ -890,12 +835,9 @@ def check(root: pathlib.Path,
     # The challenge of a reduction's new hypothesis, which solution_rules
     # checks, is the one challenge that such a pull request may add.
     hypotheses = solution_rules.hypothesis_files(root, base, head, solved)
-    retiring = retirements.retiring(root, base, head, touched, solved, strict)
-    report.problems.extend(retirements.problems(root, base, head, retiring))
-    _check_frontier([
-        path for path in changed
-        if path not in hypotheses and not retirements.checked(path, retiring)
-    ], report)
+    _check_retirements(root, base, head,
+                       [path for path in changed if path not in hypotheses],
+                       solved, strict, report)
     if solved:
         if set(solved) != touched:
             report.problems.append(

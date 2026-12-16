@@ -334,6 +334,20 @@ class SurveyProblemsTest(_SurveyTestCase):
         self._not_delivered(ScriptedSurveyor(),
                             'question "dropped_gap" left the list but is open')
 
+    def test_a_claim_answers_only_what_its_reviews_say(self):
+        self._listed()
+        retired = {
+            **_LISTED, 'dropped_gap':
+                _record(3,
+                        'A dropped gap',
+                        questions.ANSWERED,
+                        answered_by='dropped_gap')
+        }
+        self._not_delivered(
+            ScriptedSurveyor(contents={_REGISTER: questions.dump(retired)},
+                             commits=((_FILE, _REGISTER),)),
+            'question "dropped_gap" is answered by dropped_gap, and no sealed')
+
     def test_the_agent_registers_no_question(self):
         before = {
             key: value for key, value in _LISTED.items() if key != 'another_gap'

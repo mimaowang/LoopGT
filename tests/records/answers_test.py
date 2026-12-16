@@ -34,9 +34,28 @@ class StatedTest(unittest.TestCase):
 
     def test_a_line_of_another_form_names_no_question(self):
         for line in ('first_one', 'first_one fully', 'first_one full | part',
-                     'First-One full', 'first_one full, I think'):
+                     'First-One full', 'first_one full, I think',
+                     'a full, b part'):
             with self.subTest(line=line):
-                self.assertEqual(answers.stated(f'ANSWERS: {line}\n{_END}'), {})
+                text = f'ANSWERS: {line}\n{_END}'
+                self.assertEqual(answers.stated(text), {})
+                self.assertEqual(
+                    answers.unread(text),
+                    [f'has a line that does not read: ANSWERS: {line}'])
+
+    def test_small_differences_of_form_read(self):
+        for line in ('first_one full.', 'first_one: full', 'first_one FULL',
+                     '`first_one`: Full'):
+            with self.subTest(line=line):
+                text = f'ANSWERS: {line}\n{_END}'
+                self.assertEqual(answers.stated(text), {'first_one': 'full'})
+                self.assertEqual(answers.unread(text), [])
+
+    def test_a_missing_line_is_told(self):
+        self.assertEqual(answers.unread(f'ANSWERS: none\n{_END}'), [])
+        for text in (_END, f'ANSWERS: none\n\nFine.\n\n{_END}'):
+            self.assertEqual(answers.unread(text),
+                             ['has no ANSWERS: line directly before its grade'])
 
     def test_lines_that_differ_on_a_question_say_part(self):
         for lines in (('full', 'part'), ('part', 'full')):
@@ -50,11 +69,16 @@ class InFullTest(unittest.TestCase):
     def test_every_review_says_full(self):
         first = f'ANSWERS: a full\nANSWERS: b full\nANSWERS: c part\n{_END}'
         second = f'ANSWERS: b full\nANSWERS: c full\nANSWERS: a part\n{_END}'
-        self.assertEqual(answers.in_full([first]), ['a', 'b'])
-        self.assertEqual(answers.in_full([first, second]), ['b'])
-        self.assertEqual(answers.in_full([first, _END]), [])
-        self.assertEqual(answers.in_full([_END]), [])
-        self.assertEqual(answers.in_full([]), [])
+        self.assertEqual(answers.in_full(first, second), ['b'])
+        for other in (None, '', _END):
+            self.assertEqual(answers.in_full(first, other), [])
+        self.assertEqual(answers.in_full(_END, first), [])
+
+    def test_a_lower_grade_rests_on_its_review_alone(self):
+        first = ('ANSWERS: a full\nANSWERS: b part\n'
+                 'SIGNIFICANCE: INCREMENTAL\nVERDICT: APPROVE\n')
+        for second in (None, f'ANSWERS: a part\n{_END}'):
+            self.assertEqual(answers.in_full(first, second), ['a'])
 
 
 if __name__ == '__main__':

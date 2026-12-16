@@ -17,9 +17,9 @@ runs after the merge, outside any agent run:
     ``SUBSTANTIVE``, ``verified`` for any other grade. The ledger refuses
     either status for a stale result.
 4.  If it holds, it retires the open questions that the claim answers in
-    full, as its review says and its second review, if it has one, agrees
-    (``loopgt.records.answers``): the register marks each ``answered`` by
-    the claim, and its section leaves ``frontier.md``
+    full, as its review says and, for the grade ``SUBSTANTIVE``, its second
+    review too (``loopgt.records.answers``): the register marks each
+    ``answered`` by the claim, and its section leaves ``frontier.md``
     (``questions.retire``). A question that a review calls answered in part,
     or on which the two reviews differ, stays open, and the log says so.
 5.  It regenerates the index of the results, ``results/README.md``: the
@@ -247,20 +247,25 @@ def _review_run(root: pathlib.Path, result_id: str, record: dict) -> str:
     return str(review_run)
 
 
-def _retire(root: pathlib.Path, domain: str, result_id: str,
+def _retire(root: pathlib.Path, domain: str, result_id: str, status: str,
             log: pipeline.Log) -> tuple[str, ...]:
     """Retires the open questions that a sealed claim answers in full
     (module docstring), and returns their ids."""
+    if status not in answers.HOLDS:
+        log(f'{domain}:{result_id}: the status {status} retires no question')
+        return ()
     folder = root / paths.RESULTS_DIR / result_id
-    reviews = [(folder / name).read_text(encoding='utf-8')
-               for name in (seal.CLAIM_REVIEW_FILE, ledger.SECOND_REVIEW_NAME)
-               if (folder / name).is_file()]
-    said = [answers.stated(review) for review in reviews]
-    if None in said:
-        log(f'{domain}:{result_id}: a review has no {answers.PREFIX} line, so '
-            'it does not say which open questions the claim answers: none is '
-            'retired')
-    full = answers.in_full(reviews)
+    review = (folder / seal.CLAIM_REVIEW_FILE).read_text(encoding='utf-8')
+    reviews = {seal.CLAIM_REVIEW_FILE: review}
+    if ledger.significance_in(review) == ledger.SUBSTANTIVE:
+        reviews[ledger.SECOND_REVIEW_NAME] = (
+            folder / ledger.SECOND_REVIEW_NAME).read_text(encoding='utf-8')
+    for name, text in reviews.items():
+        for problem in answers.unread(text):
+            log(f'{domain}:{result_id}: {name} {problem}. It says of no '
+                'question there that the claim answers it')
+    said = [answers.stated(text) for text in reviews.values()]
+    full = answers.in_full(review, reviews.get(ledger.SECOND_REVIEW_NAME))
     retired = questions.retire(root, domain, {name: result_id for name in full})
     if retired:
         log(f'{domain}: answered by {result_id}: {", ".join(retired)}')
@@ -341,16 +346,17 @@ def seal_claim(
         log(f'regenerated {ledger.INDEX_PATH}')
     return _deliver_seal(
         root,
-        SealClaimOutcome(unit=unit,
-                         review_run=review_run,
-                         entry=entry,
-                         holds=not reason,
-                         reason=reason,
-                         significance=grade,
-                         status=record['status'],
-                         second_review_run=second.run_id if second else None,
-                         retired=() if reason else _retire(
-                             root, record['domain'], result_id, log)), second,
+        SealClaimOutcome(
+            unit=unit,
+            review_run=review_run,
+            entry=entry,
+            holds=not reason,
+            reason=reason,
+            significance=grade,
+            status=record['status'],
+            second_review_run=second.run_id if second else None,
+            retired=() if reason else _retire(root, record['domain'], result_id,
+                                              record['status'], log)), second,
         deliver, git_runner)
 
 

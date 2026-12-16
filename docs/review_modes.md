@@ -908,18 +908,29 @@ A solution answers the question of its challenge, and code decides whether
 it settles it. A claim is a theorem of its own, so whether it answers an
 open question of `domains/<d>/questions.json`, and how much of it, is the
 Reviewer's to judge, and never read off equal names. The review says it in
-lines just before its grade (`loopgt/records/answers.py`), one for each open
-question that the theorem answers, or `ANSWERS: none`:
+lines directly before its grade (`loopgt/records/answers.py`), one for each
+open question that the theorem answers, or `ANSWERS: none`:
 
     ANSWERS: <question id> full | part
 
 `seal-claim` marks a question `answered` by the claim, with its section taken
-out of `frontier.md`, if the review says `full` and the second review, where
-the claim has one, says so too. Otherwise the question stays open: one
-answered in part, one on which the two reviews differ, and every question if
-a review has no such line, as those written before this rule. `seal-claim`
-says which and why. The owner can then retire one by hand, in a pull request
-that changes the open questions alone.
+out of `frontier.md`, if the review says `full` and, for a claim that it
+grades `SUBSTANTIVE`, the second review says so too. A second review of an
+earlier round, of a claim that the present review grades lower, is not read.
+Otherwise the question stays open: one answered in part, one on which the two
+reviews differ, and every question if a review has no such line, as those
+written before this rule. `seal-claim` says which and why, and a line that
+is missing or does not read in an approving review leaves an entry in
+`notes/inbox.md` when the review is recorded. The gate holds the seal to the
+same reviews: the first as the base has it, and the second as a published run
+of another model left it on the sealed content (`ci/gate/retirements.py`).
+
+Nothing else retires a question by a claim, but the owner's hand, in a pull
+request that changes the open questions alone. A survey may do it only where
+the claim's reviews say `full`; the pipeline and the gate refuse it
+otherwise. A question keeps its id only while it stays the same question
+(`agents/prompts/survey.md`), so the id in the review names what the Reviewer
+read, even after a survey has reworded the section.
 
 ### Second review
 

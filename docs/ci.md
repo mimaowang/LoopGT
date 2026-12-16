@@ -240,8 +240,9 @@ else:
     questions of their domain only to retire those that what it seals
     answers, which the result review checks (`ci/gate/retirements.py`):
     each changed question was open and is now `answered` by a solution of
-    its challenge that settles it, or by a claim whose review, and second
-    review if it has one, say that it answers the question in full
+    its challenge that settles it, or by a claim whose review, as the base
+    has it, and for the grade `SUBSTANTIVE` whose second review, left by a
+    published run, say that it answers the question in full
     (`docs/review_modes.md`, "Open questions that a claim answers"), with
     nothing else of its record changed, and only the sections of those
     questions leave `frontier.md`. The claims it names are
@@ -755,8 +756,9 @@ its source with a link: a DOI, an arXiv id or a web address. A question
 that it answers by a solution is one that the sealed solutions of its
 challenge settle, and that solution closes its gap
 (`loopgt/core/settled.py`, `ci/gate/retirements.py`); a question answered
-by another result is its review's to judge, and the seal of a claim retires
-only what that review says the claim answers in full.
+by a claim is its reviews' to judge, and a seal, or any pull request under
+the strict rules, retires only what they say a sealed claim answers in full
+(`loopgt/records/answers.py`).
 
 Under the strict rules, a pull request that changes open questions changes
 those of one domain and nothing but its `frontier.md`, its `questions.json`,

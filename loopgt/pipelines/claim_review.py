@@ -94,9 +94,11 @@ from loopgt.core import solutions
 from loopgt.launcher import backends
 from loopgt.launcher import run_record
 from loopgt.pipelines import delivery
+from loopgt.pipelines import inbox
 from loopgt.pipelines import pipeline
 from loopgt.pipelines import seal_solutions
 from loopgt.pipelines import stall
+from loopgt.records import answers
 from loopgt.records import ledger
 from loopgt.records import review_sources
 from loopgt.records import run_files
@@ -263,8 +265,8 @@ def _section_span(lines: list[str], title: str) -> tuple[int, int] | None:
     level, start = min(found)
     for end in range(start + 1, len(lines)):
         other = _HEADING.match(lines[end])
-        if ((other and len(other.group(1)) <= level) or
-                lines[end].startswith(_GRADE_PREFIX)):
+        if ((other and len(other.group(1)) <= level) or lines[end].startswith(
+            (answers.PREFIX, _GRADE_PREFIX))):
             return start, end
     return start, len(lines)
 
@@ -274,7 +276,7 @@ def section(text: str, title: str) -> str | None:
 
     The section starts at a heading with this title, of any level and in any
     case; of several, at the first of the highest level. It ends at the next
-    heading of the same or a higher level, or at the grade of a review.
+    heading of the same or a higher level, or at the lines that end a review.
 
     Args:
         text: The file's content.
@@ -979,6 +981,12 @@ def _record(context: pipeline.Context, repository: delivery.Repository,
             [f'{paths.RESULTS_DIR}/{directory.name}/{name}' for name in names])
     problems = recorded.problems + _attention(directory.name, refutation,
                                               seal.verdict(path) or '')
+    if seal.verdict(path) == seal.APPROVE and answers.unread(review):
+        inbox.add(
+            context.root, directory.name,
+            f'The approving review {" and ".join(answers.unread(review))}.',
+            'Which open questions the claim answers in full, if any.',
+            'Its seal retires none that the review does not name.')
     if unverified_sources(review) is None:
         problems += (
             f'{directory.name}: {path.name} has no section '

@@ -396,6 +396,22 @@ class AnsweredQuestionTest(SealClaimCase):
                               fake_repo.PROVED_FILE)
                 shutil.rmtree(self.root / 'runs' / outcome.second_review_run)
 
+    def test_the_second_review_of_an_earlier_round_is_not_read(self):
+        (self.root / _RESULT / 'review_second.md').write_text(
+            'Old.\n\nANSWERS: how_bad part\nSIGNIFICANCE: SUBSTANTIVE\n'
+            'VERDICT: REVISE\n')
+        self._review('INCREMENTAL', body=f'Right.\n\n{self._FULL}')
+        self.assertEqual(self._seal_claim().retired, ('how_bad',))
+
+    def test_a_status_that_the_seal_does_not_raise_retires_nothing(self):
+        self._review('INCREMENTAL', body=f'Right.\n\n{self._FULL}')
+        path = self.root / _RESULT / 'result.json'
+        path.write_text(path.read_text().replace('"candidate"', '"evidence"'))
+        outcome = self._seal_claim()
+        self.assertEqual(outcome.status, 'evidence')
+        self.assertEqual(outcome.retired, ())
+        self.assertEqual(self._open(), ['how_bad', 'other'])
+
     def test_a_claim_that_does_not_hold_answers_nothing(self):
         (self.root / fake_repo.PROVED_FILE).write_text('')
         self._review('INCREMENTAL', body=f'Right.\n\n{self._FULL}')

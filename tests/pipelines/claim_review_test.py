@@ -12,6 +12,7 @@ import unittest
 from loopgt.launcher import run_record
 from loopgt.pipelines import claim_review
 from loopgt.pipelines import delivery
+from loopgt.pipelines import inbox
 from loopgt.pipelines import pipeline
 from loopgt.pipelines import research
 from loopgt.pipelines import research_outcome
@@ -325,6 +326,21 @@ class RoundTest(fake_research.ReviewTestCase):
         self.assertEqual(len(outcome.problems), 1, outcome.problems)
         self.assertIn('no section "Unverified sources"', outcome.problems[0])
         self.assertFalse(research_outcome.goes_on(outcome))
+
+    def test_an_approval_that_names_no_answers_leaves_an_inbox_entry(self):
+        outcome = self.research_one(fake_research.ScriptedResearcher('APPROVE'))
+        self.assertEqual(outcome.problems, ())
+        self.assertEqual(len(inbox.entries(self.root)), 1)
+        self.assertIn('has no ANSWERS: line',
+                      (self.root / inbox.PATH).read_text())
+
+    def test_an_approval_that_names_its_answers_leaves_none(self):
+        body = f'{fake_research.REVIEW_BODY}\n\nANSWERS: none'
+        outcome = self.research_one(
+            fake_research.ScriptedResearcher('APPROVE', review_body=body))
+        self.assertEqual(outcome.problems, ())
+        self.assertEqual(self.record()['unverified_sources'], [])
+        self.assertEqual(inbox.entries(self.root), [])
 
     def test_reject_sets_the_status(self):
         outcome = self.research_one(fake_research.ScriptedResearcher('REJECT'))

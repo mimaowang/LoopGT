@@ -136,13 +136,15 @@ Procedure (the order matters):
     per record of `sources.json`: the source, whether you read the text, and
     "right" or what is wrong), a section **Suggestions**, a section
     **Unverified sources** and a section **Source records** (both in the
-    format below), each under a Markdown heading with exactly that title.
-    Then comes one line for each open question of step 6, by its id, or
-    `ANSWERS: none`:
+    format below), each under a Markdown heading with exactly that title,
+    and whatever else this file asks for. After all of it come the closing
+    lines, with no other text between or after them: one line for each open
+    question of step 6, with its id and one of the two words and nothing
+    more, or the single line `ANSWERS: none`:
 
         ANSWERS: <question id> full | part
 
-    and the review ends with exactly these two lines, in this order:
+    and then exactly these two lines, in this order:
 
         SIGNIFICANCE: SUBSTANTIVE | INCREMENTAL | KNOWN
         VERDICT: APPROVE | REVISE | REJECT

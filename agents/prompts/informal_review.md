@@ -29,7 +29,9 @@ with these changes:
     `review_refutation.md` (an attempt to refute the English statement).
 *   Steps 4 and 5. Parts A and B below stand in their place. There is no
     audit to run: Lean proves nothing here.
-*   Step 6. As there, with one more section (part C).
+*   Step 6. Leave it out, and write no `ANSWERS:` line: an informal result
+    is not sealed and retires no question.
+*   Step 7. As there, with one more section (part C).
 
 The checks are evidence for you, not verdicts that you repeat. Each says
 what it tried; you judge whether that was enough.

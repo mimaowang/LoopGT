@@ -40,6 +40,12 @@ class NegativeExampleTest(unittest.TestCase):
         self.assertEqual(research_outcome.negative_example(review),
                          '*   **Claim:** y.')
 
+    def test_section_ends_at_the_answers(self):
+        review = ('## Negative example\n\n*   **Claim:** y.\n\n'
+                  'ANSWERS: none\nSIGNIFICANCE: KNOWN\nVERDICT: APPROVE\n')
+        self.assertEqual(research_outcome.negative_example(review),
+                         '*   **Claim:** y.')
+
     def test_missing_or_empty_section(self):
         self.assertIsNone(
             research_outcome.negative_example('## Summary\n\nx\n'))
