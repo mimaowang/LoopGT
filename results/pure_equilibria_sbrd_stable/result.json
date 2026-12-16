@@ -8,11 +8,11 @@
   "status": "candidate",
   "lean_theorem": "LoopGT.AlgorithmicCollusion.PureEquilibriaSbrdStable.pureEquilibriaSbrdStable",
   "certificates": [],
-  "review_verdict": null,
-  "review_significance": null,
+  "review_verdict": "APPROVE",
+  "review_significance": "INCREMENTAL",
   "human_signoff": null,
   "research_run": "20261216T115848Z-researcher-claude-code-cc10",
-  "review_run": null,
+  "review_run": "20261216T123747Z-reviewer-claude-code-c400",
   "unverified_sources": [
     "V. S. Borkar, *Asynchronous Schemes*, in: Stochastic Approximation, Hindustan Book Agency, Gurgaon, 2008, pp. 78-87, https://doi.org/10.1007/978-93-86279-38-5_7."
   ]

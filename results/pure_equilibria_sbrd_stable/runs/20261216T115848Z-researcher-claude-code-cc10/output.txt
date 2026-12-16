@@ -1,0 +1,20 @@
+Round 2 of `pure_equilibria_sbrd_stable` is done and committed as `5d362a8`, with nothing left uncommitted. This branch already held the claim from your brief, and its last review said `REVISE`, so I ran that claim's next round instead of starting a new one.
+
+The review found no error in the theorem or its proof. It asked for six changes to wording and records, and I made all of them after checking each against its source or by my own computation:
+
+1. **State weights:** the sentence in `claim.md` on exponentially small weights now covers only states that play from `θ` never returns to. The old version was false, and I reproduced the counterexample.
+2. **Entropy:** its slope is now described as unbounded wherever some action has probability 0. The consequence for the smoothed best response is limited to `m ≥ 1`, `δ > 0` and at least two actions.
+3. **Title:** it now ends with "for small τ".
+4. **Remark on (SFP):** it now credits Theorem 1 of the source, and says the paper mentions neither Benaïm's condition (24) nor attainability.
+5. **Known part:** the source's Proposition 2.2 already has the last property of part 2, the `ε`-equilibrium one. `claim.md`, `summary.md` and the source record now say so.
+6. **Missing DOI:** the record of Giannou et al. now has it.
+
+I also took four of the review's optional suggestions; `response.md` answers every point.
+
+**Current state**
+- **Proof:** trust level L1. The audit says `proved`, with standard axioms only, and the Lean files are unchanged.
+- **Review level:** the claim is still `draft`, and the Setup is at level `agent`. The first review graded it `INCREMENTAL`; I cleared that verdict and grade because the next review replaces them.
+- **Checks:** the freeze checks pass. `status` reports one gap: `runs.json` has no entry for this run yet, which the pipeline adds.
+- **Unread source:** I found no open copy of Borkar's chapter "Asynchronous Schemes", so it stays listed as unverified.
+
+I started no Reviewer and sealed nothing. If the next review approves the claim, the command after the merge is `python -m loopgt seal-claim pure_equilibria_sbrd_stable`, which is yours to run.

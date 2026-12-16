@@ -1,90 +1,68 @@
-# Independent literature search: `pure_equilibria_sbrd_stable`
+# Literature search of the Reviewer: `pure_equilibria_sbrd_stable`
 
-Written by the Reviewer after reading only `claim.md`, the claim's JSON and its statement file, and
-before opening the evidence, the proof, the refutation report or `frontier.md`. Searches of
-2026-12-16 (web and arXiv); "read" says how far each text was read.
+Written after reading only `claim.md`, the claim unit and the sealed Setup, and before reading the evidence, the
+earlier review, the response, the refutation report, the source records, the proof or
+`domains/algorithmic_collusion/frontier.md`. It replaces the search of the earlier round. Date: 2026-12-16.
 
-## The question searched
+## What was searched
 
-Is it known that near a strict (= regular and pure) stationary equilibrium of a repeated or
-stochastic game the logit / smooth-fictitious-play ODE with state weights has, for small noise, one
-rest point, that it is linearly and exponentially stable, and that its basin contains a ball whose
-size does not shrink with the noise?
+Web searches (standard and extended) for: the source and its follow-ups; strict equilibria under logit or
+smoothed best-response dynamics; smooth fictitious play in repeated and stochastic games; entropy-regularised
+Markov games near strict equilibria; Markov quantal response equilibrium and its limit; learning and collusion with
+finite recall; regular and strict Markov perfect equilibria; the mixed equilibria of the repeated Prisoners'
+dilemma. Texts were opened where a hit could contain part 2, or is cited by `claim.md`.
 
-Searched under these names: smooth fictitious play with finite recall; state-dependent smoothed best
-response; logit dynamics near strict equilibria; perturbed best response; Markov (logit) quantal
-response equilibrium near strict Markov perfect equilibria; entropy-regularised Markov games near
-deterministic policies; stochastic games and best-response dynamics; asynchronous stochastic
-approximation with max-norm contractions; learning and algorithmic collusion, 2022 to 2026.
+## The source
 
-## The closest results
+Á. Cartea, P. Chang, J. Penalva, H. Waldon, GEB 157 (2026) 1-21, doi 10.1016/j.geb.2025.11.012 (read: Sections
+4.2 to 5.1, Appendix A.2 and A.3).
 
-1.  **Cartea, Chang, Penalva, Waldon, GEB 157 (2026) 1-21** (read: Sections 3 to 5, Appendices A
-    and B). Lemma 8: near every *regular equilibrium* there is a rest point for small `τ`. Lemma 10:
-    at a rest point near a pure equilibrium the Jacobian of `B̃ - θ` tends to `-Id`, so by Gershgorin
-    its eigenvalues have negative real parts. Lemma 10 assumes a regular game, but its proof uses
-    only the one equilibrium. Footnote 23 carries this to (SBRD) by Proposition 1, the Lyapunov
-    function of a Markov potential game, and "see for example Borkar, 2008, pp. 85-86". The proof of
-    Theorem 3 says that the rest point is "isolated and asymptotically stable". No radius, no
-    uniqueness in a ball that is uniform in `τ`, no rate.
-2.  **Cianfanelli and Como, arXiv:2307.03507v2** (read: Section III, Lemma 3 and Theorem 1). One-shot
-    population games with differentiable rewards independent of the noise: each strict equilibrium
-    is the limit of asymptotically stable logit equilibria. Lemma 3 shows more than the theorem
-    says: the logit map, extended by the constant `x*` at noise zero, is continuously differentiable
-    on a fixed neighbourhood of `x*`, and maps that neighbourhood into itself for all small noise.
-    That gives a uniform contraction, so for one-shot games uniqueness and a basin of fixed size are
-    a short step from the published proof. This is the template for the claim's part 2.
-3.  **Ashkenazi-Golan, Mergoni Cecchelli, Plumb, Possnig, arXiv:2411.12725v3** (read: Sections 3 to
-    5). Theorems 4.1 and 5.2: Q-learning and q-replicator dynamics converge locally, with high
-    probability, to (essentially) strict subgame perfect equilibria of finite recall, in general
-    repeated games, without a potential. Other learning rules; a stronger kind of conclusion, since
-    it is about the stochastic process.
-4.  **Giannou, Lotidis, Mertikopoulos, Vlatakis-Gkaragkounis, NeurIPS 2022, arXiv:2210.08857** (read:
-    Section 4). Theorem 3: lazy policy gradient converges to deterministic Nash policies in generic
-    stochastic games, locally and with high probability. No entropy and no logit.
-5.  **Doraszelski and Escobar, TE 5 (2010) 369-402** (read: Section 5.1). Proposition 1: strict implies
-    regular, regular implies quasistrict. For a pure profile this is the claim's part 1.
-6.  **Possnig, Reinforcement Learning and Collusion** (Waterloo working paper; statements read).
-    Proposition 1 and Corollary 1: for an actor-critic rule, asymptotically stable rest points of a
-    (smoothed) best-response ODE attract the rule with positive probability. Continuous actions;
-    stability is a hypothesis there, checked in examples, and not derived from strictness.
-7.  **Baudin and Laraki, arXiv:2207.03109** (statements read). Smooth fictitious play in stochastic games:
-    global convergence for identical-interest and zero-sum games only. Nothing local at strict
-    equilibria.
-8.  **"How Learning Selects Equilibria and When It Leads to Collusion", arXiv:2610.36306** (scanned). Bounded
-    recall, entropy-regularised best responses to stationary beliefs, and it cites item 1. Beliefs
-    live on a finite grid and selection is by stochastic stability; no ODE and no local stability of
-    a strict equilibrium under (SBRD).
-9.  **Meylahn and Schäfer, arXiv:2607.13607** (scanned). Epsilon-greedy Q-learning in the repeated Prisoners'
-    dilemma with one-period memory. Another rule.
-10. **Eibelshäuser and Poensgen, VfS 2019** (abstract only). Logit Markov quantal response equilibria exist
-    and their limit points are Markov perfect equilibria. Statics only, no dynamics.
-11. **Alós-Ferrer and Netzer, logit-response and strict equilibria** (abstract and introduction read). A
-    discrete stochastic revision process in normal-form games; another object.
-12. **Benaïm and Hirsch, GEB 29 (1999) 36-72; Benaïm 1999 (Séminaire XXXIII)**. The one-shot route from
-    an attractor of the ODE to positive probability of convergence of the process.
+*   Lemma 8: for small `τ` a rest point of (SBRD) near every **regular equilibrium**. No potential, and only the
+    regularity of that equilibrium, is used.
+*   Lemma 10: at a rest point near a pure equilibrium "of the regular unperturbed game" the Jacobian of
+    `B̃(θ) - θ` tends to `-Id`, so by Gershgorin its eigenvalues have negative real parts. The proof uses Lemma 8 and
+    strictness (condition C5), not the regularity of the other equilibria and not a potential.
+*   Proposition 2.2: rest points are `ε`-SPE of the unperturbed game for small `τ`.
+*   Proof of Theorem 3 and footnote 23: the passage to (SBRD) with the weights `Γ` goes through Proposition 1
+    (Lyapunov function, potential game). "Isolated" comes from Corollary 4 (regular game).
+*   Not in the source: a neighbourhood that does not shrink with `τ`, a rate, or a stability statement for (SBRD)
+    without a potential.
 
-No source found states the claim's part 2 for (SBRD) or for another logit ODE in repeated or
-stochastic games.
+## Closest results found
 
-## Does a standard argument give it?
+| Result | What it has | What it lacks against part 2 |
+|---|---|---|
+| The source, Lemmas 8 and 10 | existence, closeness, eigenvalues without `Γ`, in the same model | `Γ`, the fixed ball, the rate |
+| Cianfanelli and Como, arXiv:2307.03507v2, Theorem 1 and Lemma 3 (read) | every strict equilibrium of a population game is the limit of a curve of asymptotically stable logit equilibria; the logit map sends a fixed neighbourhood into itself and its derivative vanishes as the noise does | one-shot, payoffs independent of the noise, no state weights |
+| A. Satpathy, *Coarse Learning in Markov Decision Problems*, arXiv:2612.17088v1 (10 Dec 2026), Theorem 2 (read: introduction, Section 3.2) | logit choice with discounted continuation in a finite MDP; a fixed neighbourhood `U` of a strict equilibrium valuation contains, for every large sensitivity, exactly one smooth equilibrium, and it is locally exponentially stable for the learning ODE | one decision maker; the state variable is a vector of valuations, not a strategy profile; no entropy in the continuation values |
+| Ashkenazi-Golan, Mergoni Cecchelli, Plumb, Possnig, arXiv:2411.12725v3, Theorems 4.1, 5.2 (read) | local convergence with high probability to strict finite-recall SPE in general repeated games, for the stochastic process | Q-learning and `q`-replicator, not logit fictitious play |
+| Giannou et al., arXiv:2210.08857, Theorem 3 (read) | local convergence with high probability to deterministic Nash policies of stochastic games | lazy policy gradient |
+| R. Zhang, Z. Ren, N. Li, arXiv:2106.00198v5, Theorem 2 (read) | strict Nash equilibria of discounted stochastic games attract gradient play from an **explicit** radius in finitely many steps | gradient play, no noise parameter |
+| C. Possnig, working paper (20 Mar 2026), Theorem 1 (read) | positive probability of convergence to asymptotically stable rest points of the limiting ODE of actor-critic learners, with diagonal weights | stability is a hypothesis there |
+| L. Baudin, R. Laraki, arXiv:2207.03109, Theorems 3.1, 3.2 (read: Section 3) | smooth fictitious play with logit in ergodic discounted stochastic games, global convergence | identical-interest and zero-sum only; nothing local about strict equilibria |
+| H. Wang, M. Wu, arXiv:2610.36306v1 (26 Oct 2026) (read: introduction, results list) | entropy-regularised best responses in repeated games with bounded public recall | selection by hypothesis testing and exploration (stochastic stability), no mean dynamics, no sinks |
+| J. Hofbauer, *Selection* 1 (2000) 81-88 (read) | smoothed best-response dynamics, interior ESS and potential games | one-shot; does not state the strict case |
+| J. Meylahn, M. Schäfer, arXiv:2607.13607 (read: introduction) | stability in the repeated Prisoners' dilemma with recall 1 | `ε`-greedy Q-learning, numerical boundary |
 
-*   **Existence and linear stability: nearly.** Item 1 has both for `B̃ - θ`. At a rest point the
-    derivative of `Γ(s)(B̃ - θ)` is the derivative of `B̃ - θ` with its rows multiplied by
-    `Γ(s) > 0`. Positive row weights preserve strict row diagonal dominance with negative diagonal,
-    so Gershgorin gives stability at once. Neither Proposition 1 nor a potential is needed. This is
-    the known argument of asynchronous schemes for max-norm contractions.
-*   **Unique rest point and a basin of fixed size: by a short argument of known type, with one real
-    obstacle.** At a strict profile the action gaps are bounded below on a fixed ball for small `τ`,
-    so `B̃(τ; ·)` sends the whole ball to within `exp(-c/τ)` of the profile. The obstacle is the
-    entropy in the action values, whose derivative is unbounded at the boundary of the simplex, so
-    that the uniform `C¹` extension of item 2, Lemma 3 is not available. It is overcome because the
-    values of `B̃` have entries at least `exp(-C/τ)`, so that `τ log` stays bounded along them.
-*   Hence the increment over the strongest baseline is: the weights, the uniform radius, uniqueness in
-    the ball and the exponential bound, for a dynamic whose payoffs contain the entropy; and a
-    hypothesis on one equilibrium instead of on the whole game.
+## Parts 1 and 4
+
+*   Doraszelski and Escobar, TE 5 (2010), Proposition 1 (read): "Every strict equilibrium is regular. Every regular
+    equilibrium is quasistrict." For a pure profile this is part 1.
+*   Bhaskar, Mailath, Morris, Theorem 1 (read in Cowles discussion paper 1571): a manifold of mixed equilibria with
+    one-period memory. With `ℓ = g` its conditions (9), (10) can be met whenever `g(1-δ)/δ < 1`, that is for every
+    `δ > g/(1+g)`; so non-regularity in part 4 follows from it on the whole range.
 
 ## Baseline for the grade
 
-Item 1, Lemmas 8 and 10, together with the row-scaling remark, for part 2 without the uniform ball;
-item 2, Lemma 3 and Theorem 1, for the uniform ball in one-shot games; item 5 for part 1.
+The strongest baseline is the source's own Lemmas 8 and 10 together with the one-shot theorem of Cianfanelli and
+Como. From them, two elementary steps lead to part 2:
+
+1.  positive row weights keep a strictly row-dominant matrix with negative diagonal stable (so footnote 23 needs no
+    Lyapunov function, and Lemmas 8 and 10 need only the regularity of `θ`);
+2.  a bound that is uniform on a fixed ball. Payoff differences are bounded away from 0 there, so the logit factor
+    `exp(-α/τ)/τ` beats every Lipschitz constant. The one new obstacle is the entropy of future play, whose derivative
+    is unbounded at the boundary. A secant bound handles it: `|x ln x - y ln y| <= (1 + ln(1/y)) |x - y|`, up to a
+    constant, with only `y` (the rest point, `y >= exp(-C/τ)`) bounded below.
+
+No text found contains the result. Both steps are short, and the second is the part that goes beyond the
+literature.

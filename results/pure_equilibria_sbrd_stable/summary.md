@@ -49,8 +49,8 @@ small `τ` every rest point is an `ε`-equilibrium (Proposition 2.2).
 
 Written by `auto-research` from the review and the record of its run. The reasons are in [review.md](review.md).
 
-*   Round 1: `SIGNIFICANCE: INCREMENTAL`, `VERDICT: REVISE`.
-*   Review run: `20261216T114326Z-reviewer-claude-code-2af5` (backend `claude-code`, model `claude-opus-5-5`).
-*   Refutation run: `20261216T112353Z-explorer-claude-code-a662` (backend `claude-code`, model `claude-opus-5-5`): `HYPOTHESES: satisfied`, `REFUTATION: none`, in [review_refutation.md](review_refutation.md).
+*   Round 2: `SIGNIFICANCE: INCREMENTAL`, `VERDICT: APPROVE`.
+*   Review run: `20261216T123747Z-reviewer-claude-code-c400` (backend `claude-code`, model `claude-opus-5-5`).
+*   Refutation run: `20261216T120257Z-explorer-claude-code-4b5d` (backend `claude-code`, model `claude-opus-5-5`): `HYPOTHESES: satisfied`, `REFUTATION: none`, in [review_refutation.md](review_refutation.md).
 *   Unverified sources:
     *   V. S. Borkar, *Asynchronous Schemes*, in: Stochastic Approximation, Hindustan Book Agency, Gurgaon, 2008, pp. 78-87, https://doi.org/10.1007/978-93-86279-38-5_7.
