@@ -7,9 +7,7 @@ too, on a fork.
 """
 
 import argparse
-from collections.abc import Callable
 import dataclasses
-import functools
 import json
 import pathlib
 import sys
@@ -28,7 +26,6 @@ from loopgt.pipelines import challenge
 from loopgt.pipelines import correct
 from loopgt.pipelines import delivery
 from loopgt.pipelines import estimate
-from loopgt.pipelines import limit_wait
 from loopgt.pipelines import paper
 from loopgt.pipelines import paper_statement
 from loopgt.pipelines import pipeline
@@ -46,37 +43,6 @@ from loopgt.pipelines import solve
 from loopgt.pipelines import stall
 from loopgt.pipelines import survey
 from loopgt.records import unit_runs
-
-Handler = Callable[[argparse.Namespace, pathlib.Path], int]
-# A command that ``--wait-on-limit`` may run again, in one session.
-SessionHandler = Callable[[argparse.Namespace, pathlib.Path, pipeline.Session],
-                          int]
-
-
-def _add_wait_flag(parser: argparse.ArgumentParser) -> None:
-    """Adds ``--wait-on-limit`` (``limit_wait``)."""
-    parser.add_argument(
-        '--wait-on-limit',
-        nargs='?',
-        type=float,
-        const=limit_wait.DEFAULT_HOURS,
-        default=None,
-        metavar='HOURS',
-        help='when an agent run stops on its backend\'s usage limit, wait '
-        'until the limit resets and run the command again, waiting at most '
-        f'HOURS in all (default {limit_wait.DEFAULT_HOURS:g})')
-
-
-def _waiting(handler: SessionHandler) -> Handler:
-    """Runs a command with ``--wait-on-limit`` (``limit_wait``), whose
-    attempts share one session (``pipeline.Session``)."""
-
-    @functools.wraps(handler)
-    def run(args: argparse.Namespace, root: pathlib.Path) -> int:
-        return limit_wait.run(lambda session: handler(args, root, session),
-                              root, getattr(args, 'wait_on_limit', None))
-
-    return run
 
 
 def _cmd_auto_setup(args: argparse.Namespace, root: pathlib.Path,
@@ -320,8 +286,8 @@ def _add_paper_command(commands) -> None:
         help='commit: build the paper\'s branch here; push: also push it '
         'after every stage; pr: also open a draft pull request, renewed at '
         'every stage and ready at the end (default: commit)')
-    _add_wait_flag(paper_parser)
-    paper_parser.set_defaults(run=_waiting(_cmd_auto_paper))
+    common.add_wait_flag(paper_parser)
+    paper_parser.set_defaults(run=common.waiting(_cmd_auto_paper))
 
 
 def _add_challenge_command(commands) -> None:
@@ -345,8 +311,8 @@ def _add_challenge_command(commands) -> None:
         challenge_parser, 'commit: commit the draft and then the seal, on a '
         'seal/ branch when on main', 'the agents act on GitHub as the bot; '
         'the draft and the seal are still committed and delivered as you')
-    _add_wait_flag(challenge_parser)
-    challenge_parser.set_defaults(run=_waiting(_cmd_auto_challenge))
+    common.add_wait_flag(challenge_parser)
+    challenge_parser.set_defaults(run=common.waiting(_cmd_auto_challenge))
 
 
 def _cmd_auto_solve(args: argparse.Namespace, root: pathlib.Path) -> int:
@@ -356,6 +322,12 @@ def _cmd_auto_solve(args: argparse.Namespace, root: pathlib.Path) -> int:
                 '--orchestrator and --decide-only: not with --informal, '
                 'whose provers run in a fixed order')
         return informal.auto_solve(args, root)
+    return common.waiting(_solve)(args, root)
+
+
+def _solve(args: argparse.Namespace, root: pathlib.Path,
+           session: pipeline.Session) -> int:
+    """``auto-solve`` with Solvers: one attempt of ``--wait-on-limit``."""
     informal.refuse_flags(args)
     if args.estimate:
         print(
@@ -381,14 +353,22 @@ def _cmd_auto_solve(args: argparse.Namespace, root: pathlib.Path) -> int:
         found = auto_solve.decide(root, args.question, scheduler)
         print(json.dumps(found, indent=2))
         return 0 if found['orchestrator'] and not found['problems'] else 1
-    outcome = auto_solve.auto_solve(
-        root, args.question,
-        auto_solve.AutoSolveOptions(scheduler=scheduler,
-                                    deliver=args.deliver,
-                                    merge=args.merge))
+    outcome = auto_solve.auto_solve(root,
+                                    args.question,
+                                    auto_solve.AutoSolveOptions(
+                                        scheduler=scheduler,
+                                        deliver=args.deliver,
+                                        merge=args.merge),
+                                    started=session.solve_runs)
+    session.limited = outcome.limited
     print(json.dumps(dataclasses.asdict(outcome), indent=2))
     if outcome.crossing:
         print(f'NOT DELIVERED: {outcome.crossing}', file=sys.stderr)
+    elif not outcome.best and outcome.before:
+        print(
+            f'NOTHING NEW on {outcome.challenge}: an earlier start delivered '
+            f'{", ".join(outcome.before)}',
+            file=sys.stderr)
     elif not outcome.best:
         print(
             f'NO SOLUTION after {outcome.attempts} attempt(s) on '
@@ -396,7 +376,7 @@ def _cmd_auto_solve(args: argparse.Namespace, root: pathlib.Path) -> int:
             f'{solve.state_path(root, outcome.challenge).relative_to(root)}: '
             'a pull request of failed attempts alone is not accepted.',
             file=sys.stderr)
-    return 0 if outcome.best else 1
+    return 0 if not outcome.crossing and (outcome.best or outcome.before) else 1
 
 
 def _add_solve_command(commands) -> None:
@@ -461,6 +441,7 @@ def _add_solve_command(commands) -> None:
         'commit: one branch per solution, from main; push: also push each; '
         'pr: also open a pull request of each (default: commit)')
     common.add_merge_flag(solve_parser)
+    common.add_wait_flag(solve_parser)
     informal.add_solve_flags(solve_parser)
     solve_parser.set_defaults(run=_cmd_auto_solve)
 
@@ -781,8 +762,8 @@ def _add_research_command(commands) -> None:
         'the bot, which also commits the review, pushes and opens the pull '
         'request; deliver every later round of that pull request with --bot '
         'too')
-    _add_wait_flag(research_parser)
-    research_parser.set_defaults(run=_waiting(_cmd_auto_research))
+    common.add_wait_flag(research_parser)
+    research_parser.set_defaults(run=common.waiting(_cmd_auto_research))
 
 
 def _add_blind_review_command(commands) -> None:
@@ -931,8 +912,8 @@ def add_commands(commands) -> None:
         auto_parser, 'commit: commit the revision and then the seal, on a '
         'seal/ branch when on main', 'the agents act on GitHub as the bot; '
         'the revision and the seal are still committed and delivered as you')
-    _add_wait_flag(auto_parser)
-    auto_parser.set_defaults(run=_waiting(_cmd_auto_setup))
+    common.add_wait_flag(auto_parser)
+    auto_parser.set_defaults(run=common.waiting(_cmd_auto_setup))
 
     _add_challenge_command(commands)
     _add_solve_command(commands)
@@ -953,8 +934,8 @@ def add_commands(commands) -> None:
         'case, so none and commit are the same',
         'the Provers act on GitHub as the bot, which also pushes and opens the '
         'pull request')
-    _add_wait_flag(calibrate_parser)
-    calibrate_parser.set_defaults(run=_waiting(_cmd_calibrate))
+    common.add_wait_flag(calibrate_parser)
+    calibrate_parser.set_defaults(run=common.waiting(_cmd_calibrate))
 
     seal_claim_parser = commands.add_parser(
         'seal-claim',

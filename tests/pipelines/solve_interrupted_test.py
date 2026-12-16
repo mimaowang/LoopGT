@@ -10,6 +10,7 @@ import unittest
 from unittest import mock
 
 from loopgt.core import paths
+from loopgt.pipelines import budget
 from loopgt.pipelines import delivery
 from loopgt.pipelines import resume
 from loopgt.pipelines import solve
@@ -155,6 +156,7 @@ class InterruptedAttemptTest(fake_repo.TestCase):
             }]
         })
         self.assertIn('usage limit', first.ended)
+        self.assertEqual(first.limited, self.side(first, 'lower')[-1]['run_id'])
         lower = self.side(first, 'lower')
         self.assertEqual(lower[-1]['outcome'], 'interrupted')
         self.assertIn('usage limit', lower[-1]['ended'])
@@ -163,9 +165,56 @@ class InterruptedAttemptTest(fake_repo.TestCase):
         second = self.solve({'lower': [{'value': '17/12'}]})
         self.assertEqual([a['outcome'] for a in self.side(second, 'lower')],
                          ['interrupted', 'verified'])
+        self.assertEqual(second.limited, '')
         self.assertEqual(set(second.best), {'lower', 'upper'})
         self.assertEqual(self.state()['rounds'], 1)
         self.assertEqual(self.snapshots(), [])
+
+    def test_a_usage_limit_holds_nothing_up_once_the_budget_is_spent(self):
+        with mock.patch.object(budget, 'spent', return_value=50.0):
+            outcome = self.solve(
+                {
+                    'lower': [{
+                        'value': '17/12',
+                        'commit': False,
+                        'limit': True
+                    }],
+                    'upper': [{
+                        'value': '2'
+                    }]
+                },
+                budget=60,
+                solvers=2)
+            self.assertNotEqual(outcome.limited, '')
+        with mock.patch.object(budget, 'spent', side_effect=[0.0, 70.0, 70.0]):
+            outcome = self.solve(
+                {'lower': [{
+                    'value': '17/12',
+                    'commit': False,
+                    'limit': True
+                }]},
+                budget=60)
+        self.assertEqual((outcome.limited, outcome.capped), ('', True))
+
+    def test_a_usage_limit_ends_the_command_if_nothing_can_be_resumed(self):
+        with mock.patch.object(solve_interrupted, 'keep', return_value=None):
+            outcome = self.solve(
+                {
+                    'lower': [{
+                        'value': '17/12',
+                        'commit': False,
+                        'limit': True
+                    }],
+                    'upper': [{
+                        'value': '2'
+                    }]
+                },
+                rounds=2)
+        lower = self.side(outcome, 'lower')
+        self.assertEqual([a['outcome'] for a in lower], ['not verified'])
+        self.assertEqual(outcome.limited, lower[0]['run_id'])
+        self.assertIn('and it goes on', outcome.ended)
+        self.assertEqual(self.state()['rounds'], 1)
 
     def test_a_command_that_stops_is_settled_at_the_next_start(self):
         with self.assertRaises(KeyboardInterrupt):

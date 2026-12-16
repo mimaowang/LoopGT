@@ -14,11 +14,14 @@ import pathlib
 import subprocess
 import sys
 
+from loopgt.core import challenges
 from loopgt.core import domains
 from loopgt.core import lean_audit
 from loopgt.core import paths
+from loopgt.core import seal
 from loopgt.core import solutions
 from loopgt.pipelines import delivery
+from loopgt.pipelines import pipeline
 
 # The modes of an added file that is a file: not a link, not a submodule.
 _FILE_MODES = ('100644', '100755')
@@ -142,6 +145,35 @@ def packages_problems(root: pathlib.Path,
             problems.append(f'files of the package {package.get("name")} are '
                             'changed')
     return problems
+
+
+def calibrated(root: pathlib.Path, domain: str,
+               question: str) -> challenges.Challenge:
+    """Loads a challenge that Solvers may start on.
+
+    Raises:
+        PipelineError: If it cannot be read or is not calibrated.
+    """
+    try:
+        challenge = challenges.load(root, domain, question)
+    except challenges.ChallengeError as error:
+        raise pipeline.PipelineError(str(error)) from error
+    if seal.uncalibrated(root, challenge.unit) is not None:
+        raise pipeline.PipelineError(
+            f'{challenge.unit}: Solvers start only on a sealed or frozen, '
+            f'calibrated challenge, since no solution of another is sealed: '
+            f'{seal.uncalibrated(root, challenge.unit)}')
+    return challenge
+
+
+def require_packages(root: pathlib.Path, git_runner: delivery.Runner) -> None:
+    """Refuses to start Solvers where the Lean packages are not as the
+    manifest says: no attempt could be checked against them."""
+    found = packages_problems(root, git_runner)
+    if found:
+        raise pipeline.PipelineError(
+            'the Lean packages are not as lake-manifest.json says, so no '
+            'attempt could be checked against them: ' + '; '.join(found))
 
 
 def proof_problems(tree: pathlib.Path, solution: solutions.Solution,

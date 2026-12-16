@@ -140,7 +140,6 @@ import pathlib
 from loopgt.core import certificates
 from loopgt.core import challenges
 from loopgt.core import domains
-from loopgt.core import seal
 from loopgt.core import settled
 from loopgt.core import solutions
 from loopgt.launcher import agent_env
@@ -232,6 +231,9 @@ class SolveOutcome:
         paused: Whether the pause switch ended it (``executor``): its
             rounds are then not over.
         capped: Whether the cap ended it, with something left to start.
+        limited: The Solver's run that stopped on its account's usage limit
+            and so ended it, if the work goes on once the limit has reset,
+            or ''.
     """
     challenge: str
     best: dict[str, dict]
@@ -245,6 +247,7 @@ class SolveOutcome:
     ended: str = ''
     paused: bool = False
     capped: bool = False
+    limited: str = ''
 
 
 _Job = solve_interrupted.Job
@@ -288,6 +291,8 @@ class _Scheduler:
     # Why nothing but ``stop`` is on the menu for the rest of this
     # invocation, or ''.
     halted: str = ''
+    # The last Solver's run that stopped on a usage limit, or ''.
+    limited: str = ''
 
     @property
     def domain(self) -> str:
@@ -301,17 +306,14 @@ class _Scheduler:
 
     def best(self) -> dict[str, dict]:
         """The best of each direction, from the base or a verified attempt
-        whose branch is still there."""
+        whose branch is still there or that an earlier start delivered,
+        whose entry then names no branch, since it went with that."""
         found = {}
         here = standing(self.root, self.domain, self.challenge.question)
         for side in directions(self.challenge):
             entries = [*here.get(side, [])]
-            entries += [
-                attempt for attempt in self.state['attempts']
-                if attempt['side'] == side and
-                attempt['outcome'] == VERIFIED and attempt.get(
-                    'base') == self.base and self._exists(attempt['branch'])
-            ]
+            entries += solve_state.verified(self.state, side, self.base,
+                                            self._exists)
             value = solve_state.best_value(
                 side, [entry['value'] for entry in entries])
             for entry in entries:
@@ -802,7 +804,7 @@ class _Scheduler:
 
     def outcome(self) -> SolveOutcome:
         """The outcome of the rounds run: the best verified attempt of each
-        direction, unless the directions cross."""
+        direction that is not delivered yet, unless the directions cross."""
         best = self.best()
         found = crossing(self.challenge, best)
         if found:
@@ -821,7 +823,8 @@ class _Scheduler:
                             plans=tuple(self.state.get('plans') or ()),
                             advice=tuple(self.state.get('advice') or ()),
                             steps=tuple(self.state.get('steps') or ()),
-                            searches=tuple(self.state.get('searches') or ()))
+                            searches=tuple(self.state.get('searches') or ()),
+                            limited='' if self.settled(best) else self.limited)
 
     def prune(self) -> None:
         """Deletes the branches of verified attempts that a better one
@@ -848,35 +851,6 @@ def roles(options: SolveOptions) -> tuple[str, ...]:
     return tuple(found)
 
 
-def _calibrated(root: pathlib.Path, domain: str,
-                question: str) -> challenges.Challenge:
-    """Loads a challenge that Solvers may start on.
-
-    Raises:
-        PipelineError: If it cannot be read or is not calibrated.
-    """
-    try:
-        challenge = challenges.load(root, domain, question)
-    except challenges.ChallengeError as error:
-        raise pipeline.PipelineError(str(error)) from error
-    if seal.uncalibrated(root, challenge.unit) is not None:
-        raise pipeline.PipelineError(
-            f'{challenge.unit}: Solvers start only on a sealed or frozen, '
-            f'calibrated challenge, since no solution of another is sealed: '
-            f'{seal.uncalibrated(root, challenge.unit)}')
-    return challenge
-
-
-def _require_packages(root: pathlib.Path, git_runner: delivery.Runner) -> None:
-    """Refuses to start where the Lean packages are not as the manifest
-    says: no attempt could be checked against them."""
-    found = solve_checks.packages_problems(root, git_runner)
-    if found:
-        raise pipeline.PipelineError(
-            'the Lean packages are not as lake-manifest.json says, so no '
-            'attempt could be checked against them: ' + '; '.join(found))
-
-
 def start(
     root: pathlib.Path,
     domain: str,
@@ -901,7 +875,7 @@ def start(
             'solvers is a number from 1, and rounds a number from 0')
     if options.budget is not None and options.budget <= 0:
         raise pipeline.PipelineError('a budget is above 0')
-    challenge = _calibrated(root, domain, question)
+    challenge = solve_checks.calibrated(root, domain, question)
     repository = delivery.Repository(root, git_runner)
     if not repository.is_clean():
         raise delivery.DeliveryError(
@@ -915,8 +889,12 @@ def start(
                                     log=log,
                                     bot=options.bot,
                                     roles=roles(options))
+    # A step does without an Orchestrator, an Advisor or a planner that does
+    # not run, so a setting that lets none run shows here or only after
+    # steps were kept.
+    pipeline.check_start(context, *roles(options))
     if attempts:
-        _require_packages(root, git_runner)
+        solve_checks.require_packages(root, git_runner)
     base = repository.git('rev-parse', 'HEAD')
     return solve_steps.Task(
         _Scheduler(root,
@@ -961,7 +939,8 @@ def solve(root: pathlib.Path,
         log: Receives progress lines.
         started: A list that takes each run of this invocation when it
             has ended, for a caller that must know of them even if this
-            raises.
+            raises. The runs that it holds already count toward the budget:
+            those of an earlier attempt of the same command.
 
     Returns:
         The outcome (module docstring).
@@ -970,8 +949,10 @@ def solve(root: pathlib.Path,
         PipelineError: If the challenge cannot be read or is not
             calibrated (``seal.uncalibrated``), the options do not fit, the
             work tree has changes, or a Solver cannot start.
+        backends.BackendError: If no backend can be chosen for a role.
         run_record.RunRefusedError: If a role would run at a permission
-            level that a headless run cannot work at.
+            level that a headless run cannot work at, or the runner would
+            refuse a run (``pipeline.check_start``).
     """
     task, context = start(root,
                           domain,
@@ -993,7 +974,13 @@ def solve(root: pathlib.Path,
                                         scheduler.unit, scheduler.base)
         if options.orchestrator else None,
         log=log)
-    return dataclasses.replace(scheduler.outcome(),
+    outcome = scheduler.outcome()
+    if (outcome.limited and options.budget is not None and
+            task.used() >= options.budget):
+        # Nothing is left to go on with once the limit has reset.
+        outcome = dataclasses.replace(outcome, limited='', capped=True)
+    return dataclasses.replace(outcome,
                                ended=ended.why,
                                paused=ended.paused,
-                               capped=ended.by == executor_lib.CAP)
+                               capped=outcome.capped or
+                               ended.by == executor_lib.CAP)

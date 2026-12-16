@@ -12,6 +12,7 @@ import shutil
 import unittest
 from unittest import mock
 
+from loopgt.launcher import backends
 from loopgt.pipelines import actions
 from loopgt.pipelines import auto_solve
 from loopgt.pipelines import batch
@@ -29,9 +30,14 @@ from tests.pipelines import solve_test
 QUESTIONS = ('first', 'second', 'third')
 
 
-def solved(question: str, value: str | None = '2', runs=None, url=None):
+def solved(question: str,
+           value: str | None = '2',
+           runs=None,
+           url=None,
+           limited=''):
     """What the work on a question came to: one solution on the upper
-    side, or none without a value."""
+    side, or none without a value; ``limited`` is the run that a usage
+    limit stopped."""
     found = ()
     if value is not None:
         found = (auto_solve.SolutionDelivered(
@@ -48,7 +54,8 @@ def solved(question: str, value: str | None = '2', runs=None, url=None):
                                        solutions=found,
                                        run_ids=tuple(runs or
                                                      (f'run-{question}',)),
-                                       ended='the 2 round(s) are run')
+                                       ended='the 2 round(s) are run',
+                                       limited=limited)
 
 
 class _Case(fake_repo.TestCase):
@@ -128,6 +135,44 @@ class BatchTest(_Case):
                          'every question of the batch was worked on')
         self.assertEqual(outcome.tasks['second']['solutions'][0]['unit'],
                          'toy:second_upper_2')
+
+    def test_without_a_backend_nothing_starts(self):
+        for orchestrator in (False, True):
+            with self.subTest(orchestrator=orchestrator):
+                with self.assertRaisesRegex(backends.BackendError,
+                                            'no backend selected'):
+                    batch.auto_batch(self.root,
+                                     batch.BatchOptions(
+                                         questions=QUESTIONS,
+                                         cap=1000.0,
+                                         orchestrator=orchestrator),
+                                     environ={},
+                                     git_runner=fake_repo.git_runner,
+                                     log=self.lines.append)
+        self.assertEqual(self.worked_on(), [])
+        self.assertFalse((self.root / 'runs' / batch.STATE_DIR).exists())
+
+    def test_a_usage_limit_ends_it_and_a_new_start_goes_on(self):
+        limited = {'second': 'run-limited'}
+        self.solving.side_effect = lambda root, question, *_, **__: solved(
+            question,
+            None if question in limited else '2',
+            limited=limited.get(question, ''))
+        first = self.run_batch(seal=True)
+        self.assertEqual(self.worked_on(), ['first', 'second'])
+        self.assertEqual(first.limited, 'run-limited')
+        self.assertEqual(first.left, ('second', 'third'))
+        self.assertIn('usage limit', first.ended)
+        self.assertIn('usage limit', first.steps[1]['result'])
+        # A seal would move main under the attempts that wait.
+        self.sealing.assert_not_called()
+        limited.clear()
+        second = self.run_batch(seal=True)
+        self.assertEqual(self.worked_on(),
+                         ['first', 'second', 'second', 'third'])
+        self.assertEqual(second.limited, '')
+        self.assertEqual(second.left, ())
+        self.assertNotIn('limited', second.tasks['second'])
 
     def test_the_record_is_kept_and_a_second_start_repeats_nothing(self):
         first = self.run_batch()

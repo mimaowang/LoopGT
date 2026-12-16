@@ -16,7 +16,7 @@ run that resumes it is a later entry under the same number (``solve``,
 stands.
 """
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 import fractions
 import json
 import pathlib
@@ -42,6 +42,9 @@ INTERRUPTED = 'interrupted'
 # An attempt that this machine did not run, as the repository reports it
 # (``elsewhere``).
 REPORTED = 'reported in the repository, checked by nobody'
+# The key of the runs that a solution of an earlier start took along
+# (``solve_delivery.note_delivered``).
+DELIVERED = 'delivered'
 # The lines that end a Solver's run (agents/prompts/solver.md).
 CLOSING_KEYS = ('ATTEMPT', 'METHOD', 'OBSTACLE', 'CANDIDATE', 'SEARCHED')
 _CLOSING = re.compile(rf'^\s*\**({"|".join(CLOSING_KEYS)})\**:\**[ \t]*(.*)$',
@@ -206,6 +209,23 @@ def earlier(root: pathlib.Path, challenge: str,
     repository reports (``elsewhere``), then those of this machine
     (``finished``)."""
     return [*elsewhere(root, challenge, attempts), *finished(attempts)]
+
+
+def verified(state: Mapping, side: str, base: str,
+             exists: Callable[[str], bool]) -> list[Mapping]:
+    """The attempts in a direction that hold, from a base: those whose branch
+    is still there, and those that an earlier start delivered, which name no
+    branch here, since it went with that."""
+    found = []
+    for attempt in state['attempts']:
+        if (attempt['side'] != side or attempt['outcome'] != VERIFIED or
+                attempt.get('base') != base):
+            continue
+        if exists(attempt['branch']):
+            found.append(attempt)
+        elif attempt.get('run_id') in state.get(DELIVERED, ()):
+            found.append({**attempt, 'branch': ''})
+    return found
 
 
 def next_number(attempts: Sequence[Mapping]) -> int:

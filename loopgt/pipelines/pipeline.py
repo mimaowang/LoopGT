@@ -117,10 +117,18 @@ class Session:
         paper_runs: The runs that a paper had recorded when the command's
             first attempt began, or None before: its budget counts the
             others (``paper``, ``budget``).
+        solve_runs: The runs that every attempt of ``auto-solve`` started,
+            in order: its budget counts them all (``solve.solve``).
+        limited: What the last attempt says of a usage limit: the run that
+            stopped on one, if the work goes on once it has reset, or ''
+            if no limit holds it up. None if the attempt does not say, so
+            that its runs are read (``limit_wait``).
     """
     records: dict[str, dict] = dataclasses.field(default_factory=dict)
     moved: str = ''
     paper_runs: frozenset[str] | None = None
+    solve_runs: list[str] = dataclasses.field(default_factory=list)
+    limited: str | None = None
 
     @property
     def run_ids(self) -> list[str]:
@@ -436,9 +444,12 @@ def check_start(context: Context, *roles: str) -> None:
             GitHub issues it no token.
     """
     for role in roles:
-        backend, settings, options = _resolve(context, role)
-        runner.check_start(context.root, role, backend, settings, options,
-                           context.environ)
+        try:
+            backend, settings, options = _resolve(context, role)
+            runner.check_start(context.root, role, backend, settings, options,
+                               context.environ)
+        except backends.BackendError as error:
+            raise backends.BackendError(f'{role}: {error}') from error
     if context.bot:
         runner.check_bot_token(context.root, context.environ)
 

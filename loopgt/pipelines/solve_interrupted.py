@@ -18,11 +18,13 @@ that says how the run stopped and that the work goes on from its files and
 its checkpoint, ``CHECKPOINT``. It is the same attempt: the same number,
 direction, branch and round, checked as any attempt is once its run
 completes, and its round counts only then. A run that stopped on a usage
-limit ends the invocation first: the next one, after the limit has reset,
-resumes it. An attempt that stops more than ``resume.MOST_RESUMPTIONS`` times
-is closed as not verified, and so is one that waits on another base
-(``close_moved``), whose snapshot stays for the operator to read. A run
-that was to resume an attempt and did not start counts as a stop, and the
+limit ends the invocation first, whether its attempt can be resumed or not,
+since the next run would stop on the same limit: the next invocation, after
+the limit has reset, resumes the attempt and goes on. An attempt that stops
+more than ``resume.MOST_RESUMPTIONS`` times is closed as not verified, and
+so is one that waits on another base (``close_moved``), whose snapshot stays
+for the operator to read. A run that was to resume an attempt and did not
+start counts as a stop, and the
 attempt waits on (``unstarted``); closed that way, its snapshot stays too.
 The snapshot of an attempt that ended otherwise is deleted with its branch.
 
@@ -110,13 +112,11 @@ class Kept:
             base.
         session: The agent's id of its session, or None.
         closed: Whether the attempt stopped too often to be resumed again.
-        limit: Whether it stopped on a usage limit.
     """
     how: str
     snapshot: resume.Snapshot | None = None
     session: str | None = None
     closed: bool = False
-    limit: bool = False
 
 
 def output(root: pathlib.Path, run_id: str) -> str:
@@ -235,11 +235,10 @@ def keep(scheduler: Any, job: Job, tree: pathlib.Path,
         return None
     root = scheduler.root
     how = resume.how_it_ended(root, record)
-    limit = usage_limits.find(root, record.run_id) is not None
     times = solve_state.interruptions(scheduler.state['attempts'],
                                       job.number) + 1
     if times > resume.MOST_RESUMPTIONS:
-        return Kept(how, closed=True, limit=limit)
+        return Kept(how, closed=True)
     session = resume.session(
         root, record.run_id,
         pipeline.report_format(scheduler._context(), SOLVER_ROLE))
@@ -252,7 +251,7 @@ def keep(scheduler: Any, job: Job, tree: pathlib.Path,
         return None
     if snapshot is None and session is None:
         return None
-    return Kept(how, snapshot, session, limit=limit)
+    return Kept(how, snapshot, session)
 
 
 def entry(scheduler: Any, job: Job, record: run_record.RunRecord,
@@ -371,11 +370,14 @@ def settle(scheduler: Any, job: Job, record: run_record.RunRecord | Exception,
         for earlier in attempts:
             if int(earlier.get('number') or 0) == job.number:
                 resume.delete(scheduler.repository, earlier.get('snapshot'))
-    if attempt['outcome'] == solve_state.INTERRUPTED and kept and kept.limit:
+    if isinstance(record, run_record.RunRecord) and usage_limits.find(
+            scheduler.root, record.run_id) is not None:
+        scheduler.limited = record.run_id
         scheduler.halted = (
-            f'the Solver run {attempt["run_id"]} stopped on its account\'s '
-            'usage limit: run the command again once the limit has reset, and '
-            'it resumes the attempt')
+            f'the Solver run {record.run_id} stopped on its account\'s usage '
+            'limit: run the command again once the limit has reset, and it ' +
+            ('resumes the attempt'
+             if attempt['outcome'] == solve_state.INTERRUPTED else 'goes on'))
     return f'{job.side}: {outcome}'
 
 
