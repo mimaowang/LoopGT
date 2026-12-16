@@ -1,0 +1,17 @@
+The review of `pure_equilibria_sbrd_stable` is written: the theorem holds, but the verdict is `REVISE` because the surrounding prose contains errors. The grade is `INCREMENTAL`, and no open question is answered.
+
+**Soundness.** The Lean audit reports the theorem `proved` with standard axioms only. The statement is faithful to the Setup, and its hypotheses can all hold. I tested it with my own code near the discount-factor limits, at recall 0, with a single action, on random games and along weighted trajectories. I found no counterexample.
+
+**Why `REVISE`.** The six required changes are all to wording or source records, so the claim unit and the proof stay as they are:
+1. **State weights:** the sentence in `claim.md` saying that states `θ` leaves at once have exponentially small weight is false. I confirmed the Explorer's counterexample.
+2. **Entropy:** two sentences in `claim.md` on why a standard argument fails are false as written. I confirmed the Explorer's objection to the first; the second fails at recall 0 or `δ = 0`.
+3. **Title:** it leaves out "for small `τ`", and the claim fails for larger `τ`.
+4. **Attribution:** the argument that the stochastic process (SFP) follows the flow is in the source's Theorem 1, not in its proof of Theorem 2.
+5. **Baseline:** the source's Proposition 2.2 already contains the last property of part 2, and neither the baseline nor the source record says so.
+6. **DOI:** the record of Giannou et al. is missing its DOI.
+
+**Why `INCREMENTAL`.** Existence and linear stability follow in a few lines from the source's own Lemmas 8 and 10. The new part is a ball whose radius does not shrink with `τ`, with a single rest point and exponential convergence. It comes from a short contraction argument and gives no explicit sizes.
+
+I could not read one relevant source, Borkar's 2008 chapter on asynchronous schemes. It is listed as unverified and could affect the novelty, not the verdict.
+
+I wrote only `review.md` and `review_literature.md` in `results/pure_equilibria_sbrd_stable/`. Scratch files are in the run directory, and nothing is committed.

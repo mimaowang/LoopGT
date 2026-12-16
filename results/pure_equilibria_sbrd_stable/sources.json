@@ -1,0 +1,218 @@
+{
+  "sources": [
+    {
+      "authors": [
+        "Á. Cartea",
+        "P. Chang",
+        "J. Penalva",
+        "H. Waldon"
+      ],
+      "title": "Algorithmic collusion and a folk theorem from learning with bounded rationality",
+      "venue": "Games and Economic Behavior 157, pages 1-21",
+      "year": 2026,
+      "doi": "10.1016/j.geb.2025.11.012",
+      "arxiv": null,
+      "links": [
+        "https://doi.org/10.1016/j.geb.2025.11.012"
+      ],
+      "read": "full",
+      "note": "Read in the owner's copy of the published version. The proof of Theorem 3 passes from B(theta) - theta to (SBRD) by Proposition 1 (footnote 23), which rests on Lemma 1; the result proves the part about (SBRD) without them. It proves nothing about the stochastic process (SFP).",
+      "full_names": [
+        "Álvaro Cartea",
+        "Patrick Chang",
+        "José Penalva",
+        "Harrison Waldon"
+      ],
+      "uses": [
+        {
+          "role": "model",
+          "place": "Sections 2-4, Definitions 4-6, Appendix B",
+          "value": null
+        },
+        {
+          "role": "contains_result",
+          "place": "Lemmas 8 and 10, pp. 16-17",
+          "value": "that a rest point exists near every regular equilibrium, and for regular games that the eigenvalues without the weights have negative real parts; not a proof with the weights, and no neighbourhood of fixed size"
+        },
+        {
+          "role": "contains_result",
+          "place": "Proposition 2.2, p. 9",
+          "value": "the last property of part 2: for small tau every rest point of (SBRD) is an m-recall epsilon-subgame perfect equilibrium of the unperturbed game, without a potential"
+        },
+        {
+          "role": "contains_result",
+          "place": "Footnote 18, p. 12",
+          "value": "one direction of part 1, cited from Doraszelski and Escobar (2010): every strict equilibrium is regular"
+        }
+      ]
+    },
+    {
+      "authors": [
+        "U. Doraszelski",
+        "J. F. Escobar"
+      ],
+      "title": "A theory of regular Markov perfect equilibria in dynamic stochastic games: Genericity, stability, and purification",
+      "venue": "Theoretical Economics 5, pages 369-402",
+      "year": 2010,
+      "doi": "10.3982/TE632",
+      "arxiv": null,
+      "links": [
+        "https://econtheory.org/ojs/index.php/te/article/viewFile/20100369/4290/157",
+        "https://doi.org/10.3982/TE632"
+      ],
+      "read": "full",
+      "note": "Read in Proposition 1 and the definitions that it uses, and in Example 2. Stochastic games; no learning dynamics.",
+      "uses": [
+        {
+          "role": "contains_result",
+          "place": "Proposition 1, p. 383",
+          "value": "part 1: strict equilibria are regular and regular ones are quasistrict, so for pure profiles regular and strict are the same"
+        }
+      ]
+    },
+    {
+      "authors": [
+        "V. Bhaskar",
+        "G. J. Mailath",
+        "S. Morris"
+      ],
+      "title": "Purification in the infinitely-repeated prisoners' dilemma",
+      "venue": "Review of Economic Dynamics 11(3), pages 515-528",
+      "year": 2008,
+      "doi": "10.1016/j.red.2007.10.004",
+      "arxiv": null,
+      "links": [
+        "https://economics.mit.edu/sites/default/files/publications/morris-purificationintheinfinitelyrepeatedprisoner.pdf",
+        "https://doi.org/10.1016/j.red.2007.10.004"
+      ],
+      "read": "full",
+      "note": "Read in Theorem 1 and the examples before it. It has no learning dynamics and does not mention regular equilibria; that the game is not regular is a consequence.",
+      "full_names": [
+        "V. Bhaskar",
+        "George J. Mailath",
+        "Stephen Morris"
+      ],
+      "uses": [
+        {
+          "role": "contains_result",
+          "place": "Theorem 1",
+          "value": "the continuum of mixed equilibria of the repeated Prisoners' dilemma, from which it follows that the games of part 4 are not regular"
+        }
+      ]
+    },
+    {
+      "authors": [
+        "L. Cianfanelli",
+        "G. Como"
+      ],
+      "title": "On the stability of the logit dynamics in population games",
+      "venue": "arXiv preprint",
+      "year": 2024,
+      "doi": null,
+      "arxiv": "2307.03507v2",
+      "links": [
+        "https://arxiv.org/abs/2307.03507v2"
+      ],
+      "read": "full",
+      "note": "Read in the model, Lemma 3 and Theorem 1 with its proof. Payoffs are continuously differentiable and do not depend on the noise, and the dynamics have no state weights.",
+      "full_names": [
+        "Leonardo Cianfanelli",
+        "Giacomo Como"
+      ],
+      "uses": [
+        {
+          "role": "contains_result",
+          "place": "Theorem 1",
+          "value": "the analogue of part 2 for one-shot population games: strict equilibria are limits of asymptotically stable logit equilibria; no uniqueness or basin in the statement"
+        },
+        {
+          "role": "contains_result",
+          "place": "Lemma 3",
+          "value": "for one-shot population games, a fixed neighbourhood that the logit response maps into itself for all small noise and a continuously differentiable extension to zero noise, from which uniqueness and a basin of fixed size follow"
+        }
+      ]
+    },
+    {
+      "authors": [
+        "G. Ashkenazi-Golan",
+        "D. Mergoni Cecchelli",
+        "E. Plumb",
+        "C. Possnig"
+      ],
+      "title": "The Bounds of Algorithmic Collusion; $Q$-learning, Gradient Learning, and the Folk Theorem",
+      "venue": "arXiv preprint",
+      "year": 2026,
+      "doi": null,
+      "arxiv": "2411.12725v3",
+      "links": [
+        "https://arxiv.org/abs/2411.12725v3"
+      ],
+      "read": "full",
+      "note": "Read in the introduction, Theorems 4.1 and 5.2 with their settings, and the conclusion. Local results with high probability for repeated games and equilibria with finite recall: the greedy policy of Q-learning stays at a pure strict subgame perfect equilibrium (Theorem 4.1), and a family of gradient rules converges to the class of profiles that agree with an essentially strict one at the histories that it reaches (Theorem 5.2). No smooth fictitious play and no logit response. Cited as the nearest result for repeated games.",
+      "uses": []
+    },
+    {
+      "authors": [
+        "A. Giannou",
+        "K. Lotidis",
+        "P. Mertikopoulos",
+        "E.-V. Vlatakis-Gkaragkounis"
+      ],
+      "title": "On the convergence of policy gradient methods to Nash equilibria in general stochastic games",
+      "venue": "Advances in Neural Information Processing Systems 35, pages 7128-7141",
+      "year": 2022,
+      "doi": "10.52202/068431-0517",
+      "arxiv": "2210.08857",
+      "links": [
+        "https://arxiv.org/abs/2210.08857",
+        "https://proceedings.neurips.cc/paper_files/paper/2022/hash/2f060912eacace9ce61ef339205ec54c-Abstract.html",
+        "https://doi.org/10.52202/068431-0517"
+      ],
+      "read": "full",
+      "note": "Read in the arXiv version, Section 2.2 and Section 4.3 with Theorem 3; the proofs were not read. Policy gradient in stochastic games that stop at random converges locally to deterministic Nash policies. Another learning rule, without entropy. Cited as a neighbour.",
+      "full_names": [
+        "Angeliki Giannou",
+        "Kyriakos Lotidis",
+        "Panayotis Mertikopoulos",
+        "Emmanouil-Vasileios Vlatakis-Gkaragkounis"
+      ],
+      "uses": []
+    },
+    {
+      "authors": [
+        "M. Benaïm"
+      ],
+      "title": "Dynamics of stochastic approximation algorithms",
+      "venue": "Séminaire de probabilités XXXIII, Lecture Notes in Mathematics, Springer, pages 1-68",
+      "year": 1999,
+      "doi": "10.1007/BFb0096509",
+      "arxiv": null,
+      "links": [
+        "http://www.numdam.org/item/SPS_1999__33__1_0/",
+        "https://doi.org/10.1007/BFb0096509"
+      ],
+      "read": "full",
+      "note": "Read in Section 7.1 with Theorem 7.3 and condition (24). Cited only in a remark outside the claim, which says what would have to hold for (SFP) to converge with positive probability.",
+      "full_names": [
+        "Michel Benaïm"
+      ],
+      "uses": []
+    },
+    {
+      "authors": [
+        "V. S. Borkar"
+      ],
+      "title": "Asynchronous Schemes",
+      "venue": "Stochastic Approximation, Hindustan Book Agency, Gurgaon, pages 78-87",
+      "year": 2008,
+      "doi": "10.1007/978-93-86279-38-5_7",
+      "arxiv": null,
+      "links": [
+        "https://doi.org/10.1007/978-93-86279-38-5_7"
+      ],
+      "read": "none",
+      "note": "Not read: no open copy found. Cartea et al. (2026), footnote 23, cite pp. 85-86 of the Cambridge edition of the book for the passage from the field without weights to (SBRD). It might contain the general argument that positive weights preserve stability for max-norm contractions.",
+      "uses": []
+    }
+  ]
+}

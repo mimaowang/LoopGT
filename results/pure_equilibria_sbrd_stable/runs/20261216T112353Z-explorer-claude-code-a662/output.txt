@@ -1,0 +1,20 @@
+I found no counterexample to the claim's Statement: `HYPOTHESES: satisfied`, `REFUTATION: none`. That means none was found, not that the claim is true.
+
+1. **Parts 1, 3 and 4 (exact arithmetic):**
+   - **Part 1:** regular and strict agreed on all 12,640 pure profiles tested, including many with ties.
+   - **Part 3:** the Prisoners' dilemma at `δ = 0` meets the hypothesis of Theorem 3.
+   - **Part 4:** a symbolic family of mixed equilibria shows the game is not regular for every `g > 0` and `δ` above `g/(1+g)`. Nash reversion was strict and regular at all 35 `(g, δ)` pairs tested.
+
+2. **Part 2, the sink (numerical evidence only, L5):**
+   - **Contraction:** it held at all 75,544 points tested in balls of fixed radius, over 525 random games with `τ` decreasing.
+   - **Stability:** none of the 715 spectra of the weighted dynamics had an unstable eigenvalue.
+   - **Solutions:** all 108 integrated solutions met the claimed bound.
+   - **Radius:** in the Prisoners' dilemma examples the workable radius grew as `τ` fell, the opposite of what a refutation needs.
+
+3. **Two sentences in `claim.md` outside the Statement are false as written**; neither affects parts 1 to 4:
+   - **Weights:** it says a state that `θ` leaves at once has an exponentially small weight. This fails when `θ` alternates between two states, where each weight tends to 1/2.
+   - **Entropy:** it says the derivative is infinite "exactly at pure profiles". It is infinite wherever some probability is 0.
+
+I did not check the cited sources.
+
+The report is `results/pure_equilibria_sbrd_stable/review_refutation.md`, the only change I made outside the run directory. `conjectures.md` in the run directory only points to it, since this run proposed no conjectures. The scripts are in `runs/20261216T112353Z-explorer-claude-code-a662/scripts/`.
