@@ -1,4 +1,4 @@
-"""Tests for loopgt.pipelines.leads: claims that a survey's review describes."""
+"""Tests for loopgt.pipelines.leads: claims that the operator asks for."""
 
 import json
 import pathlib
@@ -70,6 +70,37 @@ class ReadTest(fake_repo.TestCase):
                       self._read(_review()).instruction())
 
 
+class BriefTest(fake_repo.TestCase):
+    """Reading the operator's own description of a claim."""
+
+    def test_the_task_quotes_the_whole_file(self):
+        path = self.root / 'brief.md'
+        path.write_text('Strict equilibria\n\nare stable.\n\n')
+        brief = leads.read_brief(path)
+        self.assertEqual(brief, leads.Brief('Strict equilibria\n\nare stable.'))
+        self.assertIn('word for word:\n\n> Strict equilibria\n>\n> are stable.',
+                      brief.quotation())
+
+    def test_what_is_no_brief_is_refused(self):
+        path = self.root / 'brief.md'
+        with self.assertRaisesRegex(pipeline.PipelineError, 'cannot be read'):
+            leads.read_brief(path)
+        path.write_bytes(b'\xff\xfe\x00')
+        with self.assertRaisesRegex(pipeline.PipelineError, 'cannot be read'):
+            leads.read_brief(path)
+        path.write_text(' \n')
+        with self.assertRaisesRegex(pipeline.PipelineError, 'is empty'):
+            leads.read_brief(path)
+
+    def test_the_named_round_is_in_the_research_loop(self):
+        loop = (pathlib.Path(__file__).parents[2] /
+                'agents/prompts/research_loop.md')
+        self.assertIn('\n### A claim that the operator describes\n',
+                      loop.read_text(encoding='utf-8'))
+        self.assertIn('"A claim that the operator describes"',
+                      leads.Brief('x').instruction())
+
+
 @unittest.skipUnless(shutil.which('git'), 'git is not installed')
 class LeadRoundTest(fake_research.TestCase):
     """The rounds of a claim that the operator asked for."""
@@ -85,6 +116,15 @@ class LeadRoundTest(fake_research.TestCase):
         self.assertIn(f'word for word: "{_REASON}"', task)
         # The Reviewer reviews it like any other claim.
         self.assertNotIn(_QUESTION, agent.reviews[0])
+
+    def test_the_researcher_is_given_the_brief(self):
+        brief = leads.Brief('Strict equilibria are stable.')
+        agent = fake_research.ScriptedResearcher()
+        outcome = self.research_one(agent, lead=brief)
+        self.assertEqual(outcome.problems, ())
+        self.assertIn(brief.instruction() + '. Stop after', agent.tasks[0])
+        self.assertIn('> Strict equilibria are stable.', agent.tasks[0])
+        self.assertNotIn('Strict equilibria', agent.reviews[0])
 
     def test_without_a_lead_the_researcher_chooses(self):
         agent = fake_research.ScriptedResearcher()

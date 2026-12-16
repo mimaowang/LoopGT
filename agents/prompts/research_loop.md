@@ -37,7 +37,8 @@ claim needs. In an interactive session you do step 4 yourself.
     step 4, whatever the claim's own last review says.
 *   If the task asks for the answer that a survey's review gives to a
     question, go to "An answer from the survey's review" in step 2 for your
-    candidate.
+    candidate. If it quotes a brief of the operator, go to "A claim that the
+    operator describes" there.
 *   If the task names candidates that this session already took to a
     final outcome on other branches, read their reviews first
     (`git show <branch>:results/<id>/review.md`) and develop a different
@@ -147,6 +148,22 @@ and no other two. What differs from a candidate of your own:
 *   If a step of it fails and you cannot repair it, or the literature already
     contains the answer, the round ends with no claim, as above. Name the
     step or the source in `notes/no_claim_<run id>.md`.
+
+### A claim that the operator describes
+
+The task quotes a brief: a claim that the operator asks for, often with a
+sketch of an argument. It is the one candidate of this round, and the rules of
+"An answer from the survey's review" above hold with the brief in place of the
+review's section. In addition:
+
+*   The brief is no evidence. The operator may be wrong about the argument,
+    the literature or what a source says: check each before you use it, and
+    report a mistake in `evidence.md`.
+*   The brief says what the operator wants to know, not what the grade will
+    be. State the claim no more strongly than you prove it, and name in
+    `claim.md` what the literature already has of it.
+*   Where the brief leaves the statement open, choose the strongest form that
+    you can prove and say why.
 
 ## 3. Develop
 
