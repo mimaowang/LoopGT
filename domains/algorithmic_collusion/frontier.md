@@ -35,26 +35,6 @@ on which its Proposition 1 and Theorems 2 to 5 rest, fail at explicit
 instances (`domains/algorithmic_collusion/findings.md`); the first questions
 below come from that gap.
 
-## Which repeated potential games with recall are Markov potential games?
-
-*   **Id.** `markov_potential_characterisation`
-*   **Question.** No statement yet. Among valid instances with recall
-    $m \ge 1$ and $\delta > 0$ whose stage game is an exact potential game,
-    which are Markov potential games (`IsMarkovPotential`)? An answer is a
-    condition on the stage payoffs, $\delta$ and $m$, proved equivalent. No
-    source proposes one.
-*   **Lower bound.** None: the answer is not a value. Stage games in which all
-    players have the same payoff are Markov potential games, with the common
-    continuation payoff as potential (the team case of Leonardos et al.,
-    above, Remark 3). Leonardos et al., Proposition 3.2, condition C2, give a
-    sufficient condition for stochastic games with action-dependent
-    transitions, on the dummy terms of the stage payoffs.
-*   **Upper bound.** None: the answer is not a value. No instance with the
-    state of the Setup is published; the neighbouring failures are those
-    listed under `repeated_potential_markov_potential`.
-*   **Our claims.** None.
-*   **Beyond the Setup.** Nothing.
-
 ## Proposals
 
 *   The (SBRD) vector field as a function of $\theta$ alone, with the unique
