@@ -534,7 +534,13 @@ $f$ on the unanimous states satisfies $f=f\varpi(b)+(1-f)\varpi(c)$, which gives
 $\frac f2\bigl(\frac{1+\tanh(KX)}2-\frac{1+X}2\bigr)$, and the probability $\frac{1+Z}2$ at the rate $\frac{1-f}6\bigl(\frac{1+\tanh(KZ)}2-\frac{1+Z}2\bigr)$. This is~\eqref{eq:planar}.
 \end{proof}
 
-Here $0<f<1$, because $\varpi$ takes values in $[\frac14,1]$ and $b,c<1$ in absolute value. A point $(X,Z)$ is thus a rest point of~\eqref{eq:planar} if and only if $\tanh(KX)=X$ and $\tanh(KZ)=Z$, and then $\theta(X,Z)$ is a rest point of \SBRD{}.
+Here $0<f<1$, because $\varpi$ takes values in $[\frac14,1]$ and $b,c<1$ in absolute value. So both factors in~\eqref{eq:planar} are positive, and $(X,Z)$ is a rest point of~\eqref{eq:planar} if and only if
+\begin{equation}
+\label{eq:planar-rest}
+\tanh(KX)=X\quad\text{and}\quad\tanh(KZ)=Z .
+\end{equation}
+The same condition describes the rest points of \SBRD{} on the plane. Since the weights in \SBRD{} are positive, $\theta(X,Z)$ is a rest point of \SBRD{} if and only if it equals its smoothed best response, and by Lemma~\ref{lem:plane} this
+means that $\frac12(1+\tanh(KX))=\frac12(1+X)$ and $\frac12(1+\tanh(KZ))=\frac12(1+Z)$, which is~\eqref{eq:planar-rest}. Hence $\theta(X,Z)$ is a rest point of \SBRD{} if and only if $(X,Z)$ is a rest point of~\eqref{eq:planar}.
 
 \begin{figure}[t]
 \centering
@@ -604,7 +610,7 @@ with a single limit point converges to it. But no solution other than the consta
 $q_0$ of the deviation $(X-\frac12,Z-\frac12)$ grows along solutions at least at the rate $c\,q_0$, so it cannot tend to $0$ unless it is $0$. Our solution starts at another point and by uniqueness never reaches $(\frac12,\frac12)$. This contradiction
 proves the claim.
 
-\emph{Conclusion.} Let $q$ be a limit point of the solution in the plane that is not a rest point of~\eqref{eq:planar}. By Lemma~\ref{lem:plane} the path $\theta(X(t),Z(t))$ is a solution of \SBRD{}, and $\theta(q)$ is a limit point of it that is not a rest point of \SBRD{}. The set
+\emph{Conclusion.} Let $q$ be a limit point of the solution in the plane that is not a rest point of~\eqref{eq:planar}. By Lemma~\ref{lem:plane} the path $\theta(X(t),Z(t))$ is a solution of \SBRD{}, and $\theta(q)$ is a limit point of it. Since $q$ violates~\eqref{eq:planar-rest}, $\theta(q)$ is not a rest point of \SBRD{}. The set
 of rest points is closed, because $\BR(\frac12;\cdot)$ is continuous. So $\theta(q)$ has a positive distance $2\eps$ from it, and at arbitrarily late times the solution is farther than $\eps$ from every rest point.
 \end{proof}
 
@@ -644,8 +650,14 @@ Several parts of the theorem have predecessors. Part (i) is contained in Proposi
 quasistrict; for pure profiles, quasistrict means strict. In the setting of part (ii), Cartea et al.\ show in their Lemmas~8 and~10 that a rest point exists near every regular equilibrium, and that, near a pure equilibrium of a regular game, the eigenvalues of the
 derivative of $\BR(\tau;\theta)-\theta$ have negative real parts. This is linear stability for the field without the weights $\Gamma$. To pass to \SBRD{} they refer to Borkar~\cite{borkar2008} and to the Lyapunov function, which is not available in
 general by Theorem~\ref{res:markov_potential_characterisation}. That rest points are $\eps$-subgame perfect for small $\tau$ is part of their Proposition~2.
-For one-shot population games, Cianfanelli and Como~\cite{cianfanelli2024} prove that strict equilibria are limits of asymptotically stable rest points of the logit dynamics. Their payoffs do not depend on the perturbation, and their dynamics have no weights. Part (ii) adds
-for \SBRD{}, with its weights, and for every game with bounded recall, the uniqueness of the rest point and the exponential attraction in a ball whose radius does not shrink with $\tau$.
+
+For one-shot population games, Cianfanelli and Como~\cite[Theorem~1]{cianfanelli2024} prove that strict equilibria are limits of asymptotically stable rest points of the logit dynamics. Their Lemma~3 contains more. It gives a neighbourhood of the equilibrium, the same for all small perturbations, that
+the logit response maps into itself, and it extends the logit response to a continuously differentiable map that includes the perturbation zero, where its derivative in the profile vanishes. In the one-shot case, the uniqueness of the rest point and a basin of fixed size follow from this. In their setting
+the payoffs do not depend on the perturbation, and the dynamics have no weights.
+
+Part (ii) establishes the same picture for every repeated game with bounded recall and for \SBRD{} with its weights. The argument for one-shot games does not carry over as it stands. In a repeated game the action values contain the entropy of future play, and the derivative of the entropy is unbounded
+where some probability tends to zero. If $m\ge1$ and $\delta>0$, the smoothed best response is therefore in general not differentiable at a pure profile, however small $\tau>0$ is, and the continuously differentiable extension is lost. Lemma~\ref{lem:contraction} below takes its place. It compares two profiles of which
+only one needs to have probabilities bounded below, and this is enough because the rest point is such a profile.
 
 Other learning rules have local results of a similar kind. Ashkenazi-Golan et al.~\cite{ashkenazigolan2026} show with high probability that independent $Q$-learning stays at a pure strict equilibrium of a repeated game if it starts
 near its values, and they treat a family of gradient rules as well. Giannou et al.~\cite{giannou2022} show that policy gradient methods converge locally to deterministic Nash policies in stochastic games that stop at random.
@@ -821,6 +833,8 @@ every $\tau\in(0,\bar\tau)$ all rest points within distance $r$ of $\theta$ are 
 \label{res:mixed_equilibria_unstable_refutation}
 There are a regular repeated potential game and a mixed equilibrium $\theta$ of it with the following property. For every $r>0$ and every $\bar\tau>0$ there is a $\tau\in(0,\bar\tau)$ for which \SBRD{} has a rest point within distance $r$ of $\theta$ that is not linearly unstable.
 \end{theorem}
+
+So linear instability, which would keep the learning process away from all rest points near $\theta$, is not a general property of mixed equilibria in this class. Whether the process itself can converge to such a mixed equilibrium remains open, and we return to this question in Section~\ref{sec:conclusion}.
 
 With recall, the gain of a player depends on the other's mixed action through two channels: the stage payoff and the continuation values. The second one need not respect the symmetry that the potential gives to the first. If it
 reverses the sign of $\alpha'$ but not that of $\beta'$, the eigenvalues become $-1\pm i\sqrt{\abs{\alpha'\beta'}}/\tau$, and the instability is gone. We now make this precise for two players, two actions and recall $m=1$.
@@ -1189,8 +1203,8 @@ Condition~\eqref{eq:patience} says that the players are patient. Divided by $1-\
 The right-hand side increases in $\delta$. At $\delta_0=(1+3g)/(2+3g)$ we have $L=2+3g$, $\delta_0L=L-1=1+3g$ and $g(1-\delta_0)<1$, so the inequality holds there, and it holds for all $\delta\in[\delta_0,1)$. For every $g>0$ there is thus a $\delta_0<1$ such that for all $\delta\in(\delta_0,1)$ the game has a mixed equilibrium with linearly stable rest points
 arbitrarily close to it for all small $\tau$. For $g=1$ the exact condition is $\delta>3-\sqrt5\approx0.764$. At $g=1$ and $\delta=0.9$ the proof gives the equilibrium with $x\approx0.886$ and $y\approx0.094$.
 
-Mixed equilibria of this game have been studied before. Doraszelski and Escobar~\cite[Example~2]{doraszelski2010} give a regular one in which both players mix after cooperation, for a description of the game with two states. Bhaskar et al.~\cite{bhaskar2008} have a continuum of equilibria that mix in every state, and Dutta and Siconolfi~\cite{dutta2010} study
-mixed equilibria with one-period memory in general. None of these works treats learning. Stable mixed equilibria are known for other games. In one-shot games, Hofbauer and Hopkins~\cite[Theorem~4.5]{hofbauer2005} have stable ones in rescaled zero-sum games, and Ellison and Fudenberg~\cite{ellison2000} show that some mixed
+Mixed equilibria of this game have been studied before. Doraszelski and Escobar~\cite[Example~2]{doraszelski2010} give a regular one in which both players mix after cooperation, for a description of the game with two states. Bhaskar et al.~\cite{bhaskar2008} have a continuum of equilibria that mix in every state. Neither of these two works treats learning. Dutta and Siconolfi~\cite{dutta2010} study
+mixed equilibria of repeated games with one-period memory in general. Stable mixed equilibria are known for other games. In one-shot games, Hofbauer and Hopkins~\cite[Theorem~4.5]{hofbauer2005} have stable ones in rescaled zero-sum games, and Ellison and Fudenberg~\cite{ellison2000} show that some mixed
 equilibria are locally stable under smoothed fictitious play. For stochastic games, Geng et al.~\cite{geng2026} give a criterion for an actor-critic rule with entropy regularisation and compute a stable mixed equilibrium of a game of Matching Pennies with two states. Under gradient play, fully mixed equilibria of Markov potential games are unstable~\cite[Theorem~4]{zhang2021}; by
 Corollary~\ref{cor:pd} the game here is not of that class. Theorem~\ref{res:prisoners_dilemma_mixed_learnable} contrasts with the remark of Ashkenazi-Golan et al.~\cite[Section~6]{ashkenazigolan2026}, made about other learning rules, that
 strategies with indifferent players are not natural candidates for what algorithms learn.
@@ -1255,8 +1269,10 @@ and~\ref{res:prisoners_dilemma_mixed_learnable}).
 
 These results are about the differential equation. The learning process itself is random, and several questions about it are open. Does state-dependent smooth fictitious play converge with probability one in every repeated potential game? Theorem~\ref{res:sbrd_convergence_repeated_potential_refutation} removes the argument by convergence of \SBRD{}, but it does not exhibit a
 learning process that fails to converge. Does the process converge with positive probability to the rest point near a given strict equilibrium, in every game with bounded recall? A theorem of Bena\"im~\cite[Theorem~7.3]{benaim1999} gives such a conclusion for an attractor of the limiting equation, provided that the basin of the attractor can be reached and that the process
-follows the equation closely enough. By Theorem~\ref{res:pure_equilibria_sbrd_stable} the rest point is such an attractor, so the two conditions remain to be checked. For actor-critic learning, Possnig~\cite{possnig2026} shows that asymptotically stable rest points are reached with positive probability and linearly unstable ones are not. A corresponding theorem for
-smooth fictitious play would turn Theorem~\ref{res:prisoners_dilemma_mixed_learnable} into a statement about learned behaviour.
+follows the equation closely enough. By Theorem~\ref{res:pure_equilibria_sbrd_stable} the rest point is such an attractor, so the two conditions remain to be checked. For actor-critic learning, Possnig~\cite{possnig2026} shows that asymptotically stable rest points are reached with positive probability and linearly unstable ones are not.
+
+The same gap between the equation and the process remains for mixed equilibria. Theorem~\ref{res:mixed_equilibria_unstable_refutation} refutes the conjecture of Cartea et al.\ in its form for the linear stability of \SBRD{}. Can the learning process itself converge, with positive probability, to a rest point near a mixed equilibrium, in the
+game of Theorem~\ref{res:mixed_equilibria_unstable_refutation} or in the Prisoners' dilemma of Theorem~\ref{res:prisoners_dilemma_mixed_learnable}? A theorem like Possnig's for smooth fictitious play would turn the linear stability in Theorem~\ref{res:prisoners_dilemma_mixed_learnable} into a statement about learned behaviour.
 
 Other questions concern the dynamics. The example of Section~\ref{sec:cycle} has three players and one value of $\tau$. Are there two-player repeated potential games with a solution that does not converge to rest points, and can this happen for arbitrarily small $\tau$? For mixed equilibria, Proposition~\ref{prop:one-state} decides the case of one mixing state when the
 slopes have opposite signs. It would be of interest to have a criterion for equilibria that mix in several states, for recall $m\ge2$, and for more than two players or actions, and to know whether there is a natural class of repeated potential games in which all mixed equilibria are unstable after all.
