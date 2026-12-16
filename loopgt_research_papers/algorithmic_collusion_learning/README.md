@@ -5,10 +5,10 @@
 *   Author: LoopGT
 *   Domain: `algorithmic_collusion`
 *   Licence of this folder: CC-BY-4.0. The code of the repository is Apache-2.0.
-*   `paper.pdf`: sha256 `-`. It is built from `latex/`.
+*   `paper.pdf`: sha256 `3edc887a516555035c088038ed1e927ed4531cce11a1a9a39abfc8bca2eb4cd0`. It is built from `latex/`.
 *   `latex/references.bib`: sha256 `295e8ee9f79d508c4c863cdac0929de7a7c2ce81990835218e5d1cff16c42df7`, generated from the source records as they were at that build.
-*   Checked: no verifier has accepted this source.
-*   Made by the runs: -. Their records are on the machine that ran them, not in the repository.
+*   Checked: run `20261216T182419Z-reviewer-claude-code-116d` read the source at commit `8c50b76766cf476b9a84709d8e753e77c68d80ce` (sha256 of the writer's files `ece65862a9436dc9292b4fcde24f7cecc063ed66ffe9ececd82c89bba7b6c483`), compared each theorem with its Lean statement, and accepted the paper. It is an agent's reading, and no person's.
+*   Made by the runs: `20261216T133914Z-writer-claude-code-8244`, `20261216T134028Z-writer-claude-code-8503`, `20261216T140114Z-reviewer-claude-code-3b2a`, `20261216T140641Z-writer-claude-code-81fe`, `20261216T140929Z-reviewer-claude-code-9dea`, `20261216T141612Z-writer-claude-code-65da`, `20261216T141945Z-reviewer-claude-code-6b26`, `20261216T181821Z-writer-claude-code-e46c`, `20261216T182419Z-reviewer-claude-code-116d`. Their records are on the machine that ran them, not in the repository.
 
 ## How it was made
 
@@ -20,11 +20,11 @@ What stands behind a theorem is its trust level, which says what checked the pro
 
 | Theorem | Result | Lean theorem | File | Trust level | Review level | Status |
 |---|---|---|---|---|---|---|
-| - | `markov_potential_characterisation` | `LoopGT.AlgorithmicCollusion.MarkovPotentialCharacterisation.markovPotentialCharacterisation` | `lean/LoopGT/Domains/AlgorithmicCollusion/Claims/MarkovPotentialCharacterisation.lean` | L1 | agent | verified |
-| - | `sbrd_convergence_repeated_potential_refutation` | `LoopGT.AlgorithmicCollusion.SbrdConvergenceRepeatedPotentialRefutation.solution` | `lean/LoopGT/Domains/AlgorithmicCollusion/Claims/SbrdConvergenceRepeatedPotentialRefutation.lean` | L1 | agent | verified |
-| - | `pure_equilibria_sbrd_stable` | `LoopGT.AlgorithmicCollusion.PureEquilibriaSbrdStable.pureEquilibriaSbrdStable` | `lean/LoopGT/Domains/AlgorithmicCollusion/Claims/PureEquilibriaSbrdStable.lean` | L1 | agent | verified |
-| - | `mixed_equilibria_unstable_refutation` | `LoopGT.AlgorithmicCollusion.MixedEquilibriaUnstableRefutation.solution` | `lean/LoopGT/Domains/AlgorithmicCollusion/Claims/MixedEquilibriaUnstableRefutation.lean` | L1 | agent | verified |
-| - | `prisoners_dilemma_mixed_learnable` | `LoopGT.AlgorithmicCollusion.PrisonersDilemmaMixedLearnable.prisonersDilemmaMixedLearnable` | `lean/LoopGT/Domains/AlgorithmicCollusion/Claims/PrisonersDilemmaMixedLearnable.lean` | L1 | agent | verified |
+| 1 | `markov_potential_characterisation` | `LoopGT.AlgorithmicCollusion.MarkovPotentialCharacterisation.markovPotentialCharacterisation` | `lean/LoopGT/Domains/AlgorithmicCollusion/Claims/MarkovPotentialCharacterisation.lean` | L1 | agent | verified |
+| 2 | `sbrd_convergence_repeated_potential_refutation` | `LoopGT.AlgorithmicCollusion.SbrdConvergenceRepeatedPotentialRefutation.solution` | `lean/LoopGT/Domains/AlgorithmicCollusion/Claims/SbrdConvergenceRepeatedPotentialRefutation.lean` | L1 | agent | verified |
+| 3 | `pure_equilibria_sbrd_stable` | `LoopGT.AlgorithmicCollusion.PureEquilibriaSbrdStable.pureEquilibriaSbrdStable` | `lean/LoopGT/Domains/AlgorithmicCollusion/Claims/PureEquilibriaSbrdStable.lean` | L1 | agent | verified |
+| 4 | `mixed_equilibria_unstable_refutation` | `LoopGT.AlgorithmicCollusion.MixedEquilibriaUnstableRefutation.solution` | `lean/LoopGT/Domains/AlgorithmicCollusion/Claims/MixedEquilibriaUnstableRefutation.lean` | L1 | agent | verified |
+| 5 | `prisoners_dilemma_mixed_learnable` | `LoopGT.AlgorithmicCollusion.PrisonersDilemmaMixedLearnable.prisonersDilemmaMixedLearnable` | `lean/LoopGT/Domains/AlgorithmicCollusion/Claims/PrisonersDilemmaMixedLearnable.lean` | L1 | agent | verified |
 
 The levels are those of `docs/trust_levels.md` and `docs/review_modes.md`, as the ledger gives them for this commit. Below the review level `human`, no result is final.
 
