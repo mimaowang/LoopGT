@@ -38,3 +38,14 @@ only. A regular mixed equilibrium of this game was known (Doraszelski and Escoba
 2010, Example 2), a different one, and not its stability under learning. Within
 this project, `mixed_equilibria_unstable_refutation` had one asymmetric game at
 `δ = 1/2` with rest points that are not linearly unstable.
+
+## Review record
+
+Written by `auto-research` from the review and the record of its run. The reasons are in [review.md](review.md).
+
+*   Round 1: `SIGNIFICANCE: INCREMENTAL`, `VERDICT: REVISE`.
+*   Review run: `20261216T081041Z-reviewer-claude-code-d1c5` (backend `claude-code`, model `claude-opus-5-5`).
+*   Refutation run: `20261216T075620Z-explorer-claude-code-1738` (backend `claude-code`, model `claude-opus-5-5`): `HYPOTHESES: satisfied`, `REFUTATION: none`, in [review_refutation.md](review_refutation.md).
+*   Unverified sources:
+    *   P. K. Dutta and P. Siconolfi, Mixed strategy equilibria in repeated games with one-period memory, International Journal of Economic Theory 6 (2010) 167-187, https://doi.org/10.1111/j.1742-7363.2009.00128.x
+    *   G. Ellison and D. Fudenberg, Learning Purified Mixed Equilibria, Journal of Economic Theory 90 (2000) 84-115, https://doi.org/10.1006/jeth.1999.2581

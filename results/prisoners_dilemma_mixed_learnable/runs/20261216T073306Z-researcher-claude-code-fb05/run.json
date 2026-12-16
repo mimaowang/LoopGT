@@ -1,0 +1,33 @@
+{
+  "run_id": "20261216T073306Z-researcher-claude-code-fb05",
+  "status": "completed",
+  "role": "researcher",
+  "backend": "claude-code",
+  "backend_version": "2.1.348",
+  "model": "claude-opus-5-5",
+  "reported_model": "claude-opus-5-5",
+  "effort": "high",
+  "protocol": null,
+  "headless": true,
+  "permission": "auto",
+  "identity": null,
+  "base_commit": "43ef792d5c519a3e6ea22c9acae19c8e5b791880",
+  "started": "2026-12-16T07:33:06+00:00",
+  "finished": "2026-12-16T07:56:18+00:00",
+  "exit_code": 0,
+  "stopped_because": null,
+  "parent_run": null,
+  "reviewed_unit": null,
+  "review_kind": null,
+  "reviewed_files": null,
+  "reviewed_imports": null,
+  "review_sha256": null,
+  "frozen_violations": [],
+  "user_config_loaded": [],
+  "token_usage": {
+    "input_tokens": 136233,
+    "output_tokens": 213482,
+    "cache_read_input_tokens": 9468735,
+    "cache_creation_input_tokens": 817550
+  }
+}

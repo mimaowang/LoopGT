@@ -1,0 +1,29 @@
+The round is complete: the claim `prisoners_dilemma_mixed_learnable` is proved in Lean and committed as `07877c9` on `agent/algorithmic-collusion-research-1216-0733`. The work tree is clean. I started no Reviewer and wrote no review file.
+
+**Result.** It answers the survey's question with yes. The game is the source paper's repeated Prisoners' dilemma with recall 1, gain `g > 0` and discount factor `δ ∈ [0, 1)`.
+- **Condition:** `4g(1-δ) < δ(1 + g(1-δ))`, which holds for every `g > 0` once `δ` is close enough to 1.
+- **Equilibrium:** under this condition there is a regular mixed equilibrium. Both players play `C` after `CC` and `D` after `DC` and `DD`, and mix after `CD`.
+- **Stability:** for small `τ`, the learning dynamics (SBRD) have rest points arbitrarily close to it, and every rest point near it is linearly stable.
+- **Converse:** an equilibrium of this form needs the same condition, up to equality.
+
+**Status**
+- **Audit:** `proved`, trust level L1, with only `propext`, `Classical.choice` and `Quot.sound`. The freeze check, Lean lint and ledger check pass.
+- **Review level:** the claim is a `draft` with status `candidate`, and the Setup is at level `agent`. It is not final until it has been reviewed.
+
+**Limits, all stated in `claim.md`**
+- It does not refute the source's conjecture about *regular* games. The equilibrium is regular, but for `δ` near 1 the game is not (Bhaskar, Mailath and Morris 2008).
+- It is about (SBRD), not convergence of the stochastic learning process. It gives no basin size and covers recall 1 only.
+- A different regular mixed equilibrium of this game was already known (Doraszelski and Escobar 2010, Example 2), but without any result on learning.
+- The numerical checks in `evidence.md` are L5 observations only. They include two other mixed equilibria that appear to be unstable.
+
+**Sources read only as abstracts**
+- Dutta and Siconolfi (2010), on mixed equilibria with one-period memory. This one matters more, because it could contain facts about which mixed equilibria exist.
+- Ellison and Fudenberg (2000), on learning mixed equilibria in one-shot games.
+
+**For the operator,** once the claim is approved and merged:
+
+```bash
+python -m loopgt seal-claim prisoners_dilemma_mixed_learnable
+```
+
+If the review grades it `SUBSTANTIVE`, a second review by another model has to approve it before sealing.

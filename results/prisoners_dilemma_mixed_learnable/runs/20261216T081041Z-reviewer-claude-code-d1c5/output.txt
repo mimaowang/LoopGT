@@ -1,0 +1,17 @@
+I reviewed `prisoners_dilemma_mixed_learnable`: the verdict is **REVISE**, graded **INCREMENTAL**. The theorem holds. What needs fixing is two wording problems in the text and records around it; the Lean files can stay as they are.
+
+**The theorem**
+- **Audit:** it reports `proved` with the standard axioms only, and the frozen files are unchanged.
+- **Reading:** my own reading of the Lean statement matches the title and the four parts of `claim.md`.
+- **Refutation report:** it found no counterexample. I confirmed its four rational instances in exact arithmetic with my own code.
+- **Stability:** high-precision spectra at rest points near the equilibrium were all stable, including close to the threshold and at very large and very small `g`. A few settings gave no usable result, and the review lists them.
+
+**Required changes**
+1. **The claim does not answer the source's question, even in part.** `sources.json` says it does, but the paper by Cartea and co-authors asks about *regular* games. No game the theorem covers is regular: each has a continuum of mixed equilibria, by Theorem 1 of Bhaskar, Mailath and Morris. The text only says this "for `δ` close to 1".
+2. **The survey question is not an open question of the domain.** `summary.md` calls it one, but the survey's review had already dropped it as answered, with a sketch of this same argument. `summary.md` and `claim.md` should both say so.
+
+**Why INCREMENTAL:** I found no earlier source with this result. But the project's own `mixed_equilibria_unstable_refutation` already showed that, with recall, a mixed equilibrium need not be unstable. This claim extends that to proper stability in the standard Prisoners' dilemma, for every `g` and an explicit range of `δ`.
+
+**Open questions and unread sources:** the claim answers none of the domain's listed open questions. I could not read two sources in full, Dutta and Siconolfi (2010) and Ellison and Fudenberg (2000), and I don't expect either to change the verdict.
+
+I wrote only `review.md` and `review_literature.md` in `results/prisoners_dilemma_mixed_learnable/`, and committed nothing.

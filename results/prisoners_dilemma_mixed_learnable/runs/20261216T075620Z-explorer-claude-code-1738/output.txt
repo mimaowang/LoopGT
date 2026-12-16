@@ -1,0 +1,19 @@
+I tried to refute the claim and found no counterexample. This is not a proof that it is true.
+
+1. **The hypotheses can be satisfied.** A small exact instance is `g = 1/20`, `δ = 1/6`, `x = 3/5`, `y = 1/7`. In exact arithmetic it is a subgame perfect equilibrium, mixed and regular (Jacobian determinant `91/2097152000000`).
+2. **The threshold condition held up.** Player 1 is indifferent at `CD` exactly when `δ(1+g(1-δ))·x(1-x) = g(1-δ)`. Since `x(1-x) ≤ 1/4`, this gives part 4 of the claim directly, so no counterexample to it is possible. Exact searches agreed.
+3. **Stability held in every run (L5, numerical only).** I ran 1,200 random instances with `g` from `1e-4` to `1e4`, at three values of `τ` each. Every run found a rest point near the equilibrium, and each passed a sufficient test for linear stability. A further 14,400 random starts found no second rest point nearby. As the claim says, the partner equilibrium at `1 - x` is a saddle.
+
+**Not tested:**
+- the claims about the literature
+- the remark that the game is not regular for `δ` near 1
+- the saddle reported at the Doraszelski–Escobar equilibrium
+
+I also did not read the Lean statement, as the procedure requires, so the report does not say whether it matches `claim.md`.
+
+The domain has no certificate checker, so there is no certificate. I wrote no `conjectures.md`, because the refutation procedure asks only for the report. The report is the only file I added outside the run directory, and nothing is committed.
+
+The report is `results/prisoners_dilemma_mixed_learnable/review_refutation.md`, and it ends with:
+
+HYPOTHESES: satisfied
+REFUTATION: none

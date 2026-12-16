@@ -8,11 +8,11 @@
   "status": "candidate",
   "lean_theorem": "LoopGT.AlgorithmicCollusion.PrisonersDilemmaMixedLearnable.prisonersDilemmaMixedLearnable",
   "certificates": [],
-  "review_verdict": null,
-  "review_significance": null,
+  "review_verdict": "REVISE",
+  "review_significance": "INCREMENTAL",
   "human_signoff": null,
   "research_run": "20261216T073306Z-researcher-claude-code-fb05",
-  "review_run": null,
+  "review_run": "20261216T081041Z-reviewer-claude-code-d1c5",
   "unverified_sources": [
     "P. K. Dutta and P. Siconolfi, Mixed strategy equilibria in repeated games with one-period memory, International Journal of Economic Theory 6 (2010) 167-187, https://doi.org/10.1111/j.1742-7363.2009.00128.x",
     "G. Ellison and D. Fudenberg, Learning Purified Mixed Equilibria, Journal of Economic Theory 90 (2000) 84-115, https://doi.org/10.1006/jeth.1999.2581"
