@@ -100,10 +100,11 @@ Every `ci/gate/` step checks the pull request of a paper stage by stage
 
 ### `nightly.yml`
 
-A fresh checkout with an empty cache on Python 3.10, then quickstart steps 1
-to 3 command by command (`lake exe cache get`, `lake build` and no
-`lake update`), a check that the build log ends as the guide says, and the
-audit of every domain through the same gate as CI, without a base. It
+A fresh checkout with its whole history, which the tests of the site read,
+and an empty cache on Python 3.10, then quickstart steps 1 to 3 command by
+command (`lake exe cache get`, `lake build` and no `lake update`), a check
+that the build log ends as the guide says, and the audit of every domain
+through the same gate as CI, without a base. It
 catches what a cached CI run cannot: a dependency that no longer downloads,
 a missing Mathlib cache, a guide that no longer works.
 
