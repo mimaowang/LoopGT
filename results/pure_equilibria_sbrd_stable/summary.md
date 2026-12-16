@@ -1,4 +1,4 @@
-# Near every regular pure equilibrium the learning dynamics (SBRD) have a sink
+# Near every regular pure equilibrium the learning dynamics (SBRD) have a sink for small τ
 
 **Statement.** In the model of Cartea, Chang, Penalva and Waldon (Games and Economic
 Behavior 2026), take any repeated game with finitely many players and actions, any
@@ -40,8 +40,10 @@ radius, threshold or rate; the rate can be exponentially small in `1/τ`. Parts 
 are known: regular and strict are the same for pure equilibria (Doraszelski and Escobar
 2010), the Prisoners' dilemma has a continuum of mixed equilibria (Bhaskar, Mailath and
 Morris 2008), strict equilibria of one-shot games are limits of stable logit equilibria
-(Cianfanelli and Como, arXiv:2307.03507v2), and the source itself has the existence of
-the rest point and, for regular games, its stability without the weights.
+(Cianfanelli and Como, arXiv:2307.03507v2, whose Lemma 3 also gives uniqueness and a
+basin of fixed size there), and the source itself has the existence of
+the rest point, for regular games its stability without the weights, and that for
+small `τ` every rest point is an `ε`-equilibrium (Proposition 2.2).
 
 ## Review record
 

@@ -33,6 +33,16 @@
           "role": "contains_result",
           "place": "Lemmas 8 and 10, pp. 16-17",
           "value": "that a rest point exists near every regular equilibrium, and for regular games that the eigenvalues without the weights have negative real parts; not a proof with the weights, and no neighbourhood of fixed size"
+        },
+        {
+          "role": "contains_result",
+          "place": "Proposition 2.2, p. 9",
+          "value": "the last property of part 2: for small tau every rest point of (SBRD) is an m-recall epsilon-subgame perfect equilibrium of the unperturbed game, without a potential"
+        },
+        {
+          "role": "contains_result",
+          "place": "Footnote 18, p. 12",
+          "value": "one direction of part 1, cited from Doraszelski and Escobar (2010): every strict equilibrium is regular"
         }
       ]
     },
@@ -114,6 +124,11 @@
           "role": "contains_result",
           "place": "Theorem 1",
           "value": "the analogue of part 2 for one-shot population games: strict equilibria are limits of asymptotically stable logit equilibria; no uniqueness or basin in the statement"
+        },
+        {
+          "role": "contains_result",
+          "place": "Lemma 3",
+          "value": "for one-shot population games, a fixed neighbourhood that the logit response maps into itself for all small noise and a continuously differentiable extension to zero noise, from which uniqueness and a basin of fixed size follow"
         }
       ]
     },
@@ -133,7 +148,7 @@
         "https://arxiv.org/abs/2411.12725v3"
       ],
       "read": "full",
-      "note": "Read in the introduction, Theorems 4.1 and 5.2 with their settings, and the conclusion. Local convergence with high probability to strict subgame perfect equilibria with finite recall, for Q-learning and a family of gradient rules; no smooth fictitious play and no logit response. Cited as the nearest result for repeated games.",
+      "note": "Read in the introduction, Theorems 4.1 and 5.2 with their settings, and the conclusion. Local results with high probability for repeated games and equilibria with finite recall: the greedy policy of Q-learning stays at a pure strict subgame perfect equilibrium (Theorem 4.1), and a family of gradient rules converges to the class of profiles that agree with an essentially strict one at the histories that it reaches (Theorem 5.2). No smooth fictitious play and no logit response. Cited as the nearest result for repeated games.",
       "uses": []
     },
     {
@@ -146,11 +161,12 @@
       "title": "On the convergence of policy gradient methods to Nash equilibria in general stochastic games",
       "venue": "Advances in Neural Information Processing Systems 35, pages 7128-7141",
       "year": 2022,
-      "doi": null,
+      "doi": "10.52202/068431-0517",
       "arxiv": "2210.08857",
       "links": [
         "https://arxiv.org/abs/2210.08857",
-        "https://proceedings.neurips.cc/paper_files/paper/2022/hash/2f060912eacace9ce61ef339205ec54c-Abstract.html"
+        "https://proceedings.neurips.cc/paper_files/paper/2022/hash/2f060912eacace9ce61ef339205ec54c-Abstract.html",
+        "https://doi.org/10.52202/068431-0517"
       ],
       "read": "full",
       "note": "Read in the arXiv version, Section 2.2 and Section 4.3 with Theorem 3; the proofs were not read. Policy gradient in stochastic games that stop at random converges locally to deterministic Nash policies. Another learning rule, without entropy. Cited as a neighbour.",

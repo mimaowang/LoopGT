@@ -116,6 +116,21 @@ What the computations do and do not show:
 *   No trajectory was computed over a time in which the slow states converge: at these
     rates that is out of reach. The exponential bound rests on the proof alone.
 
+Round 2 recomputed the two facts behind the corrected sentences of `claim.md`, with a
+script of its own (`runs/20261216T115848Z-researcher-claude-code-cc10/scratch/check.py`,
+120 digits, not committed):
+
+*   **Weights.** Both players get 1 if they match and 0 otherwise, `δ = 0`, `m = 1`,
+    and `θ` plays `BB` after `AA` and `AA` after every other state. At the rest point
+    near `θ` the weights of `AA` and `BB` are 0.4964 and 0.4893 at `τ = 1/5`, and 0.5000
+    each at `τ = 1/20`; those of `AB` and `BA` are 2.1e-9 there. So a state that `θ`
+    leaves at once can keep its weight if play returns to it.
+*   **Slope at the boundary.** Prisoners' dilemma, `g = 1`, `τ = 1/2`, Nash reversion,
+    one unused action moved to probability `h = 1e-10, 1e-20, 1e-40`. The largest
+    change of the smoothed best response divided by `h` is 3.0, 6.3, 12.8 for
+    `δ = 0.7` with recall 1, and the same with recall 2. It stays 0, up to rounding,
+    for `m = 0` and for `δ = 0`.
+
 ## Literature search
 
 Standard and extended web searches for the stability of strict equilibria under
