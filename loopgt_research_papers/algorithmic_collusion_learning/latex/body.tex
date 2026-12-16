@@ -1,0 +1,1262 @@
+\section{Introduction}
+\label{sec:introduction}
+
+Firms increasingly leave their prices to algorithms that learn from past play. Whether
+such algorithms end up colluding is a question about repeated games: an algorithm that
+can condition its price on recent prices can reward and punish, and a learning process
+may or may not find the strategies that do so. Cartea, Chang, Penalva and
+Waldon~\cite{cartea2026} study this question in the following model. A stage game is
+repeated forever by players with a common discount factor $\delta$. The players have
+\emph{bounded recall}: their strategies depend on the last $m$ action profiles, which
+we call the \emph{state}. Each player keeps a belief about the strategies of the others,
+formed from the frequencies of past play in each state, and plays a \emph{smoothed best
+response} to it, a logit choice with a perturbation parameter $\tau>0$. When $\tau$ is
+small, the logit choice is close to a best response. This learning process is called
+state-dependent smooth fictitious play.
+
+The long-run behaviour of the process is governed by a differential equation on the
+set of strategy profiles, the \emph{smoothed best response dynamics}. If $\theta^i_s$ is
+the mixed action that the strategy of player $i$ prescribes in state $s$, and
+$\BR^i_s(\tau;\theta)$ is the smoothed best response to the profile $\theta$, it reads
+\begin{equation*}
+\dot\theta^i_s=\Gamma(s)\,\bigl(\BR^i_s(\tau;\theta)-\theta^i_s\bigr),
+\tag*{\SBRD}
+\end{equation*}
+where $\Gamma(s)$ is the long-run frequency of the state $s$ when everybody plays the
+smoothed best response. Its rest points are the profiles with $\theta=\BR(\tau;\theta)$,
+and they are approximate subgame perfect equilibria of the repeated game. Where the
+process settles therefore depends on where the solutions of \SBRD{} go, and on which rest
+points are stable.
+
+For games that are played without recall, a classical tool answers such questions. If the
+game has an exact potential in the sense of Monderer and Shapley~\cite{monderer1996}, a
+perturbed version of the potential increases along the dynamics. This paper asks what a
+potential of the \emph{stage game} says about the dynamics of the \emph{repeated game}.
+
+\paragraph{What was known.}
+Cartea et al.~\cite{cartea2026} call the repetition of an exact potential game a
+repeated potential game. They state that every such game with bounded recall is a
+\emph{Markov potential game} (their Lemma~1): some function $\Phi_s(\theta)$ of the state
+and the profile changes, whenever one player changes strategy, by exactly the change in
+that player's continuation value. The same statement is in Chang's thesis~\cite{chang2025}. In a
+Markov potential game a perturbed potential is a strict Lyapunov function of \SBRD{}
+(their Proposition~1), and on this they build two theorems: the learning process converges with
+probability one in repeated potential games (their Theorem~2), and, if moreover all
+equilibria are regular, it converges with positive probability to a rest point near any
+given pure equilibrium (their Theorem~3). Here an equilibrium is \emph{regular} if the
+equilibrium conditions determine it to first order, and a game is regular if all its equilibria are.
+
+Which stochastic games are Markov potential games is a question of its own. Leonardos et
+al.~\cite{leonardos2021} and Zhang, Ren and Li~\cite{zhang2021} give sufficient
+conditions, and the latter ask for conditions that are necessary and sufficient. Zhang, Ren and
+Li also show that a Prisoners' dilemma with a state that records past cooperation is not a Markov
+potential game. Macua, Zazo and Zazo~\cite{macua2018} characterise Markov potential games
+with convex state sets and differentiable rewards, and Guo and Zhang~\cite{guo2024} do so
+for a class of linear-quadratic games in continuous time. Histories of action profiles form a finite
+set, which neither covers. Fardno and Zahedi~\cite{fardno2024} give a counterexample to
+a criterion of Mguni et al.~\cite{mguni2021}, whose work Cartea et al.\ use in the proof of
+their Lemma~1. Dynamic potential games with continuous states are also the subject of the book by
+Gonz\'alez-S\'anchez and Hern\'andez-Lerma~\cite{gonzalezsanchez2013}.
+
+For mixed equilibria, the reference point is the theorem of Hofbauer and
+Hopkins~\cite{hofbauer2005} on games without recall. Near a regular mixed equilibrium of a
+two-player potential game, the logit dynamics are unstable when the perturbation is small.
+A learning process of this kind does not converge to an unstable rest
+point~\cite{pemantle1990,brandiere1998}. Cartea et al.\ conjecture, therefore, that mixed
+equilibria cannot be learned in a regular repeated potential game, and they leave this as an
+open question; Chang~\cite{chang2025} repeats it.
+
+\paragraph{What we prove.}
+Theorem~\ref{res:markov_potential_characterisation} characterises the repeated potential
+games that are Markov potential games. They are those with $m=0$, those with $\delta=0$, and
+those with
+\begin{equation*}
+u^i(a)-u^j(a)\ \text{ the same at every action profile $a$, for all players $i$ and $j$,}
+\end{equation*}
+where $u^i$ is the stage payoff of player $i$. In the Prisoners' dilemma in which a defector
+gains $g>0$, with $0<\delta<1$ and $m\ge1$, there is thus no potential, which contradicts Lemma~1
+of~\cite{cartea2026}. The Lyapunov function is hence not available in general.
+
+Theorem~\ref{res:sbrd_convergence_repeated_potential_refutation} shows that this is more than
+a gap in a method. There are a repeated potential game and a perturbation $\tau>0$ for which a
+solution of \SBRD{} does not converge to the set of rest points. Our example has three players,
+two actions, $m=1$ and $\delta=\tau=\frac12$.
+
+Theorem~\ref{res:pure_equilibria_sbrd_stable} shows what survives. It uses no potential, and it
+requires regularity only of the equilibrium in question, not of the game. Every regular
+pure equilibrium $\theta$ has a ball around it, whose radius does not depend on $\tau$, that contains
+for all small $\tau$ exactly one rest point $p$ of \SBRD{}. This rest point is linearly
+stable, and every solution $x(t)$ that starts in the ball satisfies
+\begin{equation*}
+\norm{x(t)-p}\le e^{-ct}\,\norm{x(0)-p}\qquad(t\ge0)
+\end{equation*}
+for some $c>0$. In the Prisoners' dilemma with $m=1$ and $\delta>g/(1+g)$ this applies to Nash
+reversion, the strategy that cooperates after mutual cooperation and defects otherwise, although
+this game has equilibria that are not regular.
+
+Theorems~\ref{res:mixed_equilibria_unstable_refutation}
+and~\ref{res:prisoners_dilemma_mixed_learnable} are about mixed equilibria. A rest point is linearly
+stable if all eigenvalues of the linearised dynamics have negative real parts, and linearly unstable if some eigenvalue
+has a positive real part. The former theorem refutes
+the conjecture in the sense of linear stability: a regular repeated potential game has a
+mixed equilibrium with rest points arbitrarily close to it, for arbitrarily small $\tau$, that
+are not linearly unstable. The latter theorem treats the
+Prisoners' dilemma with $m=1$. If
+\begin{equation*}
+4g(1-\delta)<\delta\bigl(1+g(1-\delta)\bigr),
+\end{equation*}
+which holds for every $g>0$ once the players are patient enough, then there is a regular mixed equilibrium
+such that, for all small $\tau$, rest points of \SBRD{} exist near it and all of them are linearly stable.
+The inequality cannot be relaxed beyond equality for equilibria of this form.
+
+\paragraph{Why these results hold.}
+A potential records the sum of the gains along a sequence of unilateral changes, and this sum must vanish
+around a cycle. With recall, a player can make their own later actions depend on what another
+player does now. We let one player deviate while another reacts, with one period of delay, to the
+deviation. Around the resulting cycle the immediate gains cancel and the later ones do not, unless the
+two players have the same interests. The difficulty was to find a cycle that isolates the difference of interests.
+
+For the failure of convergence, the difficulty is that \SBRD{} lives in a space of high dimension and
+its solutions are hard to follow. We choose a game with so much symmetry that a plane is invariant, and
+on this plane the dynamics have two scalar equations. Any solution in the open positive quadrant would have to
+converge to a single rest point if it converged to rest points at all, and this rest point is a source.
+
+Near a strict equilibrium the logit choice reacts very little to changes of the profile, because
+the action that is played is better by a fixed gap. The smoothed best response should then be a contraction with a small
+modulus. The difficulty is the perturbation itself: continuation values contain the entropy of
+future play, whose derivative is unbounded where some probability is zero, and the equilibrium lies
+on that boundary. We show that the smoothed best response contracts towards profiles whose probabilities are not too
+small, and the rest point is such a profile.
+
+At a mixed equilibrium of a two-player potential game without recall, each player's gain from an action
+moves with the other's behaviour in the same direction for both players. This gives a saddle. With recall, a
+change of behaviour also moves the continuation values. This second effect can reverse the direction for one player
+and not for the other. The linearised dynamics then rotate, and the pull of $-\theta$ in \SBRD{}
+makes the rotation contract. The two difficulties are to control the states in which the equilibrium is pure, whose weights
+$\Gamma(s)$ are of very different sizes, and, for Theorem~\ref{res:mixed_equilibria_unstable_refutation}, to find
+a game all of whose equilibria are regular.
+
+Theorems~\ref{res:markov_potential_characterisation}
+to~\ref{res:prisoners_dilemma_mixed_learnable} were formally verified in the Lean proof assistant.
+
+\paragraph{Organisation.}
+Section~\ref{sec:model} defines the repeated game, its equilibria and the dynamics.
+Section~\ref{sec:potential} characterises Markov potential games, and Section~\ref{sec:cycle} gives the game in
+which a solution does not converge to rest points. Section~\ref{sec:pure} treats pure equilibria. Section~\ref{sec:mixed}
+develops a criterion for equilibria that mix in one state and applies it to the conjecture, and
+Section~\ref{sec:pd} applies it to the Prisoners' dilemma. Section~\ref{sec:conclusion} collects what is known now
+and what remains open.
+
+\section{The model}
+\label{sec:model}
+
+We follow Cartea et al.~\cite{cartea2026} throughout, and point out the one place where we write a
+quantity differently.
+
+\subsection{The repeated game}
+
+There are $I\ge2$ players and a finite set $\cA$ of $n\ge1$ actions, the same for every
+player. An \emph{action profile} is an element $a=(a^1,\dots,a^I)$ of $A=\cA^I$, and $a^{-i}$ denotes
+the actions of the players other than $i$. Player $i$ has the stage payoff $u^i\colon A\to\RR$. The stage game is played in periods
+$0,1,2,\dots$, and the players discount with $\delta\in[0,1)$.
+
+The players have \emph{recall} $m\ge0$. The \emph{state} $s\in\cS=A^m$ is the list of the last $m$
+action profiles, the oldest one first. If $b\in A$ is played in state $s$, the next state, written $sb$, arises from
+$s$ by deleting the oldest profile and appending $b$. If $m=0$ there is only one state.
+
+A \emph{strategy} of player $i$ gives for every state $s$ a probability distribution
+$\theta^i_s=(\theta^i_{a|s})_{a\in\cA}$ on the actions. Strategies are thus stationary: they depend on the state and
+not on calendar time. A \emph{strategy profile} $\theta=(\theta^i_s)_{i,s}$ gives a strategy to every player. We write
+$\theta_s(b)=\prod_i\theta^i_{b^i|s}$ for the probability that the profile $b$ is played in state $s$, and
+$P_\theta$ for the transition matrix of the states, in which $s$ leads to $sb$ with probability $\theta_s(b)$. The
+distance of two strategy profiles is the largest difference of two of their entries,
+$\norm{\theta-\theta'}=\max_{i,s,a}\abs{\theta^i_{a|s}-\theta'^i_{a|s}}$.
+
+Payoffs are perturbed by an entropy cost. For $\tau\ge0$ and a mixed action $y$ let
+\begin{equation*}
+C(\tau;y)=\tau\sum_{a\in\cA}y_a\ln y_a,\qquad 0\ln0=0.
+\end{equation*}
+This number lies between $-\tau\ln n$ and $0$, so it rewards mixing. The \emph{continuation value}
+$V^i_s(\tau;\theta)$ is the discounted sum of the perturbed payoffs of player $i$ from state $s$ on, when everybody
+follows $\theta$. It is the unique solution of the Bellman equation
+\begin{equation}
+\label{eq:bellman}
+V^i_s(\tau;\theta)=\sum_{b\in A}\theta_s(b)\bigl(u^i(b)+\delta V^i_{sb}(\tau;\theta)\bigr)-C(\tau;\theta^i_s)
+\qquad(s\in\cS).
+\end{equation}
+The solution is unique because the right-hand side, as a map of the vector of values, contracts with modulus $\delta$.
+The repeated game with these payoffs is denoted by $\G(\tau)$. The \emph{unperturbed game} is $\G(0)$.
+
+The \emph{action value} $Q^i_{a|s}(\tau;\theta)$ is what player $i$ gets by playing $a$ now and
+following $\theta$ afterwards, without the cost of the current mixed action:
+\begin{equation}
+\label{eq:action-value}
+Q^i_{a|s}(\tau;\theta)=\sum_{b\in A:\,b^i=a}\ \prod_{j\ne i}\theta^j_{b^j|s}\,
+\bigl(u^i(b)+\delta V^i_{sb}(\tau;\theta)\bigr).
+\end{equation}
+Cartea et al.\ subtract the cost $C(\tau;\theta^i_s)$ from this number. The cost is the same for every action $a$, so
+only differences of action values matter below and the two conventions agree. With ours,
+\begin{equation}
+\label{eq:value-from-actions}
+V^i_s(\tau;\theta)=\sum_{a\in\cA}\theta^i_{a|s}\,Q^i_{a|s}(\tau;\theta)-C(\tau;\theta^i_s).
+\end{equation}
+
+\subsection{Equilibria}
+
+A strategy profile $\theta$ is an \emph{$\eps$-subgame perfect equilibrium} of $\G(\tau)$ if
+\begin{equation*}
+V^i_s(\tau;\theta'^i,\theta^{-i})\le V^i_s(\tau;\theta)+\eps
+\end{equation*}
+for every player $i$, every state $s$ and every strategy $\theta'^i$ of player $i$. For $\eps=0$ it is a
+\emph{subgame perfect equilibrium}. Equilibria without further qualification are those of the unperturbed game. An
+equilibrium is \emph{pure} if all its probabilities are $0$ or $1$, in every state, and we call an equilibrium
+that is not pure \emph{mixed}. An equilibrium may therefore mix in some states only.
+
+As always in discounted problems, it is enough to look at one deviation at a time.
+
+\begin{lemma}
+\label{lem:one-shot}
+Let $\tau\ge0$. A strategy profile $\theta$ is a subgame perfect equilibrium of $\G(\tau)$ if and only if,
+for every player $i$ and state $s$, the mixed action $\theta^i_s$ maximises
+$y\mapsto\sum_ay_aQ^i_{a|s}(\tau;\theta)-C(\tau;y)$.
+\end{lemma}
+
+\begin{proof}
+Fix $i$ and $\theta^{-i}$. For $W\in\RR^{\cS}$ put
+\begin{equation*}
+(TW)_s=\max_y\Bigl\{\sum_{b\in A}y_{b^i}\prod_{j\ne i}\theta^j_{b^j|s}\,\bigl(u^i(b)+\delta W_{sb}\bigr)-C(\tau;y)\Bigr\},
+\end{equation*}
+where $y$ runs over the mixed actions. The map $T$ is monotone and
+contracts with modulus $\delta$, so it has a unique fixed point $W^*$, and $T^kW\to W^*$ for every $W$. If $V$
+is the value vector of any strategy of player $i$, then $V\le TV$ by~\eqref{eq:bellman}, hence $V\le T^kV$ for all $k$
+and $V\le W^*$. The strategy that takes a maximiser in the definition of $TW^*$ in every state has the value $W^*$,
+because $W^*$ solves its Bellman equation. So $W^*_s$ is the largest value that player $i$ can reach from $s$, for
+all $s$ at once, and $\theta$ is an equilibrium if and only if $V^i(\tau;\theta)=W^*$ for every $i$. This holds if and only if
+$V^i(\tau;\theta)$ is a fixed point of $T$, and by~\eqref{eq:value-from-actions} that is the condition of the lemma.
+\end{proof}
+
+For $\tau=0$ the condition says that every action with positive probability has the largest action value. We need two stronger
+properties. A pure strategy profile that plays the action $e^i_s$ of player $i$ in state $s$ is
+\emph{strict} if
+\begin{equation*}
+Q^i_{a|s}(0;\theta)<Q^i_{e^i_s|s}(0;\theta)\qquad\text{for all $i$, all $s$ and all $a\ne e^i_s$.}
+\end{equation*}
+The inequality is required in every state, including the states that play never reaches. A strict profile is an equilibrium, by
+Lemma~\ref{lem:one-shot}.
+
+The second property is regularity. It says that the equilibrium conditions determine the equilibrium to first order.
+Let $\theta$ be an equilibrium and choose for every player $i$ and state $s$ a
+reference action $r^i_s$ that $\theta$ plays with positive probability. For arrays $\vartheta$
+near $\theta$ put
+\begin{equation}
+\label{eq:regular-map}
+M^i_{a|s}(\vartheta)=
+\begin{cases}
+\sum_{a'}\vartheta^i_{a'|s}-1 & \text{if }a=r^i_s,\\[2pt]
+\vartheta^i_{a|s}\bigl(Q^i_{a|s}(0;\vartheta)-Q^i_{r^i_s|s}(0;\vartheta)\bigr) & \text{if }a\ne r^i_s.
+\end{cases}
+\end{equation}
+The arrays $\vartheta$ need not consist of probabilities here; $V$ and $Q$ are defined by the same linear equations.
+Every equilibrium that gives the reference actions positive probability is a zero of $M$.
+The equilibrium $\theta$ is \emph{regular} if the reference actions can be chosen so that the derivative of $M$ at $\theta$ is
+injective, and the game $\G(0)$ is \emph{regular} if all its equilibria are regular. These are Definitions~4
+and~5 of~\cite{cartea2026}, which follow Doraszelski and Escobar~\cite{doraszelski2010}. A regular equilibrium is
+isolated among the zeros of $M$.
+
+\subsection{Potentials}
+
+The stage game has an \emph{exact potential}~\cite{monderer1996} if there is a function $\varphi\colon A\to\RR$ with
+\begin{equation*}
+u^i(b^i,a^{-i})-u^i(a)=\varphi(b^i,a^{-i})-\varphi(a)
+\end{equation*}
+for all players $i$, profiles $a$ and actions $b^i$. A \emph{repeated potential game} is a repeated game whose stage game has an
+exact potential. The repeated game $\G(0)$ is a \emph{Markov potential game} if there are functions $\Phi_s$ of
+the strategy profile, one for each state $s$, with
+\begin{equation}
+\label{eq:markov-potential}
+\Phi_s(\theta)-\Phi_s(\theta'^i,\theta^{-i})=V^i_s(0;\theta)-V^i_s(0;\theta'^i,\theta^{-i})
+\end{equation}
+for all $i$, $s$, $\theta$ and $\theta'^i$. This is Definition~2 of~\cite{cartea2026}.
+
+\subsection{The dynamics}
+\label{sec:dynamics}
+
+For $\tau>0$ the maximisation in Lemma~\ref{lem:one-shot} has a unique solution, the logit choice
+\begin{equation}
+\label{eq:logit}
+\BR^i_{a|s}(\tau;\theta)=\frac{\exp\bigl(Q^i_{a|s}(\tau;\theta)/\tau\bigr)}
+{\sum_{a'\in\cA}\exp\bigl(Q^i_{a'|s}(\tau;\theta)/\tau\bigr)} .
+\end{equation}
+The profile $\BR(\tau;\theta)$ is the \emph{smoothed best response} to $\theta$. All its probabilities are positive, so under
+$\BR(\tau;\theta)$ every state can be reached from every state within $m$ periods, and the transition matrix
+$P_{\BR(\tau;\theta)}$ has a unique stationary distribution, which we denote by $\Gamma_{\tau,\theta}$. It is
+positive in every state. The smoothed best response dynamics are
+\begin{equation}
+\label{eq:sbrd}
+\dot\theta^i_{a|s}=\Gamma_{\tau,\theta}(s)\,\bigl(\BR^i_{a|s}(\tau;\theta)-\theta^i_{a|s}\bigr).
+\tag*{\SBRD}
+\end{equation}
+A \emph{solution} is a differentiable path $t\mapsto\theta(t)$ of strategy profiles, defined for all $t\ge0$, that satisfies this
+equation, with the one-sided derivative at $t=0$. Cartea et al.~\cite{cartea2026} show that their learning process, interpolated
+in time, is asymptotically close to solutions of \SBRD{}. The weight $\Gamma_{\tau,\theta}(s)$ is there because
+beliefs about behaviour in state $s$ are updated only when $s$ occurs.
+
+Since the weights are positive, $\theta$ is a \emph{rest point} if and only if $\theta=\BR(\tau;\theta)$. By
+Lemma~\ref{lem:one-shot} the rest points are exactly the subgame perfect equilibria of the perturbed game $\G(\tau)$. A
+solution converges to the set of rest points if for every $\eps>0$ it is, from some time on, within distance $\eps$ of a
+rest point, which may change with time.
+
+All probabilities of a rest point are positive. The right-hand side of \SBRD{} is therefore differentiable there, and its
+derivative maps the tangent space
+\begin{equation*}
+\Tan=\Bigl\{v=(v^i_{a|s}):\ \sum_{a}v^i_{a|s}=0\text{ for all $i$ and $s$}\Bigr\}
+\end{equation*}
+of the set of strategy profiles into itself. The rest point is \emph{linearly stable} if all eigenvalues of this
+linear map on $\Tan$ have negative real parts, and \emph{linearly unstable} if some eigenvalue has a positive real part. At a rest
+point $\theta$ the derivative of the weights drops out, since they multiply $\BR(\tau;\theta)-\theta=0$. In the direction
+$v\in\Tan$ the derivative is thus
+\begin{equation}
+\label{eq:jacobian}
+v\ \longmapsto\ \Bigl(\Gamma_{\tau,\theta}(s)\,\bigl((\dd\BR\,v)^i_{a|s}-v^i_{a|s}\bigr)\Bigr)_{i,a,s},
+\end{equation}
+where $\dd\BR$ is the derivative of $\theta\mapsto\BR(\tau;\theta)$.
+
+\subsection{An example: the Prisoners' dilemma}
+
+The following game is the example of Appendix~B of~\cite{cartea2026}, and it accompanies us through the paper. Two players choose between $C$ (cooperate) and
+$D$ (defect). Their payoffs are
+\begin{equation}
+\label{eq:pd}
+\begin{array}{c|cc}
+ & C & D\\ \hline
+C & 1,\ 1 & -g,\ 1+g\\
+D & 1+g,\ -g & 0,\ 0
+\end{array}
+\end{equation}
+where player~$1$ chooses the row. A player who switches from $C$ to $D$ gains $g$ whatever the other does, so
+$\varphi(a)=g\cdot(\text{number of players who play $D$ in $a$})$ is an exact potential for every real $g$. If $g>0$,
+defection is dominant in the stage game. We write $CD$ for the profile in which player~$1$ plays $C$ and player~$2$ plays
+$D$, and similarly for the others.
+
+\begin{example}
+\label{ex:nash-reversion}
+Let $m=1$ and $g>0$, so that the states are $CC$, $CD$, $DC$ and $DD$. \emph{Nash reversion} $\NR$ plays $C$ after $CC$ and
+$D$ after the three other profiles. From $CC$ the players cooperate forever, and from every other state they defect forever,
+so that
+\begin{equation*}
+V^i_{CC}(0;\NR)=\frac1{1-\delta},\qquad V^i_{CD}(0;\NR)=V^i_{DC}(0;\NR)=V^i_{DD}(0;\NR)=0 .
+\end{equation*}
+After $CC$ the opponent cooperates. Playing $C$ is worth $1+\delta/(1-\delta)=1/(1-\delta)$, and playing $D$ is worth $1+g$ now and nothing later.
+After any other profile the opponent defects. Then $C$ is worth $-g$, and $D$ is worth $0$. So Nash reversion is an
+equilibrium if and only if $1/(1-\delta)\ge1+g$, that is $\delta\ge g/(1+g)$, and it is strict if and only if $\delta>g/(1+g)$.
+
+The entropy cost of a pure strategy is zero, so the same action values enter the smoothed best response to $\NR$. After $CC$ it plays $C$ with
+probability
+\begin{equation*}
+\frac1{1+\exp\bigl(-(\frac1{1-\delta}-1-g)/\tau\bigr)},
+\end{equation*}
+and after every other profile with probability $1/(1+e^{g/\tau})$. For $g=1$, $\delta=\frac34$ and $\tau=\frac12$ these
+numbers are $1/(1+e^{-4})\approx0.982$ and $1/(1+e^{2})\approx0.119$. The smoothed best response is close to Nash reversion but not equal to it,
+so $\NR$ is not a rest point of \SBRD{}. We will see in Section~\ref{sec:pure} that for small $\tau$ there is exactly one rest point near it.
+\end{example}
+
+\section{When is the repeated game a Markov potential game?}
+\label{sec:potential}
+
+Suppose that the stage game has an exact potential $\varphi$. One might hope that the discounted sum of $\varphi$ is a potential
+of the repeated game. The payoff of player $i$ differs from $\varphi$ by a term that player $i$ cannot influence
+within the period. With recall, however, the action of player $i$ today influences the actions of the others
+tomorrow, and through them this term. The hope is therefore justified only if the term is constant, or if there is no such influence.
+
+\begin{theorem}
+\label{res:markov_potential_characterisation}
+Let the stage game have an exact potential. The repeated game $\G(0)$ with recall $m\ge0$ and discount factor $\delta\in[0,1)$ is a Markov
+potential game if and only if at least one of the following holds:
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+\item $m=0$;
+\item $\delta=0$;
+\item for all players $i$ and $j$, the difference $u^i(a)-u^j(a)$ is the same at every action profile $a$.
+\end{enumerate}
+\end{theorem}
+
+For the Prisoners' dilemma, condition (c) singles out one value of $g$.
+
+\begin{corollary}
+\label{cor:pd}
+The repeated Prisoners' dilemma~\eqref{eq:pd} with any real $g$, $0<\delta<1$ and $m\ge1$ is a Markov potential game if and only if
+$g=-\frac12$. In particular, it is a repeated potential game but not a Markov potential game for every $g>0$.
+\end{corollary}
+
+\begin{proof}
+The difference $u^1-u^2$ is $0$ at $CC$ and at $DD$, it is $-(1+2g)$ at $CD$, and it is $1+2g$ at $DC$. It is constant if and only if
+$g=-\frac12$. The stage game has an exact potential for every $g$, and conditions (a) and (b) fail.
+\end{proof}
+
+Parts of the theorem are known. That (a) and (c) are sufficient follows from conditions for general stochastic games
+by Leonardos et al.~\cite[Proposition~3.2 and Remark~3]{leonardos2021}; Zhang et al.~\cite[Lemma~7]{zhang2021} also cover transitions that do not depend
+on the actions, and with them case~(a). In the other direction, Zhang et al.\ show in the proof of their Proposition~2 that a Prisoners' dilemma whose state
+records whether both players cooperated last is not a Markov potential game. Up to a constant this is the game~\eqref{eq:pd}
+with $g=1$, and their calculation gives Corollary~\ref{cor:pd} for this value. Theorem~\ref{res:markov_potential_characterisation}
+adds that, for games with recall, nothing but (a), (b) and (c) makes a Markov potential game. For this
+class it answers the question of Zhang et al.\ for a necessary and sufficient condition.
+
+\begin{proof}[Proof of Theorem~\ref{res:markov_potential_characterisation}]
+Let $\varphi$ be an exact potential of the stage game and put $d^i=u^i-\varphi$. By the definition of a potential, $d^i(a)$ does
+not change when player $i$ changes their own action.
+
+\emph{Sufficiency.} Let $m=0$ or $\delta=0$, and write $E_{\theta_s}$ for the expectation when $\theta_s$ is played. If $m=0$, there is one state, so that
+$V^i_s(0;\theta)=E_{\theta_s}[u^i]/(1-\delta)$, and for $\delta=0$ the same formula holds by~\eqref{eq:bellman}. Let
+$\Phi_s(\theta)=E_{\theta_s}[\varphi]/(1-\delta)$. Then $V^i_s(0;\theta)-\Phi_s(\theta)=E_{\theta_s}[d^i]/(1-\delta)$. Since $d^i$ does not depend
+on the action of player $i$, this difference does not change with $\theta^i$, which is~\eqref{eq:markov-potential}.
+
+Now assume (c), so that $u^i=u^1+c_i$ with constants $c_i$. Then $V^i_s(0;\theta)=V^1_s(0;\theta)+c_i/(1-\delta)$, and
+$\Phi_s(\theta)=V^1_s(0;\theta)$ satisfies~\eqref{eq:markov-potential}.
+
+\emph{Necessity.} Let $m\ge1$ and $\delta>0$, and let $\G(0)$ be a Markov potential game with the potentials $\Phi_s$. If $n=1$, there is only one
+action profile and (c) holds. Let $n\ge2$. We show that $d^i$ does not change when another player $k\ne i$ changes their action.
+
+Take players $i\neq k$, a profile $a$, an action $x'\neq a^i$ of player $i$ and an action $x\ne a^k$ of player $k$. Let $a'$ be the profile $a$ with $x'$ in place of $a^i$, and let
+$a''$ be the profile $a'$ with $x$ in place of $a^k$. The initial state $s_0=(a,\dots,a)$ records the profile $a$ in all $m$ periods. All players other than $i$ and $k$ play
+their actions in $a$ always. Player $i$ either plays $a^i$ always or plays $x'$ always. Player $k$ either plays $a^k$ always or \emph{reacts}, which means to play $a^k$ if player $i$ played $a^i$ in the last period, and $x$ otherwise.
+Consider the four profiles that arise. If player $i$ plays $a^i$ always, player $k$ sees $a^i$ in every period and plays $a^k$ with either
+strategy. The outcome is $a$ in every period. If player $i$ plays $x'$ always and player $k$ plays $a^k$ always, the outcome is $a'$ in every period.
+If player $i$ plays $x'$ always and player $k$ reacts, the outcome is $a'$ in period $0$, because the initial state shows $a^i$, and it is $a''$ from period $1$ on.
+For every player $l$ the values $V^l_{s_0}$ are therefore
+\begin{equation*}
+\renewcommand{\arraystretch}{2.5}
+\begin{array}{c|cc}
+ & \text{$k$ plays $a^k$ always} & \text{$k$ reacts}\\ \hline
+\text{$i$ plays $a^i$ always} & \dfrac{u^l(a)}{1-\delta} & \dfrac{u^l(a)}{1-\delta}\\
+\text{$i$ plays $x'$ always} & \dfrac{u^l(a')}{1-\delta} & u^l(a')+\dfrac{\delta\,u^l(a'')}{1-\delta}
+\end{array}
+\end{equation*}
+For a function $F$ of the strategy profile, let $\square F$ be its value at the lower right, minus the lower left, minus the upper right, plus the upper left.
+The table gives
+\begin{equation}
+\label{eq:square}
+\square V^l_{s_0}=\frac{\delta}{1-\delta}\bigl(u^l(a'')-u^l(a')\bigr).
+\end{equation}
+Within a column only the strategy of player $i$ changes, so by~\eqref{eq:markov-potential} the function $\Phi_{s_0}-V^i_{s_0}$ has equal entries in each
+column, and $\square\Phi_{s_0}=\square V^i_{s_0}$. Within a row only the strategy of player $k$ changes, and $\square\Phi_{s_0}=\square V^k_{s_0}$ in the same way.
+Since $\delta>0$, \eqref{eq:square} for $l=i$ and $l=k$ gives
+\begin{equation*}
+u^i(a'')-u^i(a')=u^k(a'')-u^k(a')=\varphi(a'')-\varphi(a').
+\end{equation*}
+The last equality holds because $a''$ arises from $a'$ by a change of player $k$ alone. Hence $d^i(a'')=d^i(a')$.
+
+Every pair of profiles that differ only in the action of player $k$ has the form $(a',a'')$: given such a pair, take for $a$ the first profile of the pair with another
+action of player $i$ instead, which exists as $n\ge2$. So $d^i$ does not change with the action of any player $k\neq i$, nor with that of player $i$. It is constant. This
+holds for every $i$, so $u^i-u^j=d^i-d^j$ is constant for all $i$ and $j$.
+\end{proof}
+
+Under condition (c) the players have, up to constants, a common interest, and the Lyapunov function of Cartea et al.\ is available. Outside the three cases of the
+theorem, conclusions about \SBRD{} that rest on a potential of the repeated game need another argument, or they may fail. The next section shows
+that they can fail.
+
+\section{A solution that does not converge to rest points}
+\label{sec:cycle}
+
+In a Markov potential game \SBRD{} has a strict Lyapunov function, by Proposition~1 of Cartea et al.~\cite{cartea2026}, and every solution converges to the set of rest points. For repeated potential games
+their Lemma~1 would give the same conclusion. The following theorem shows that the conclusion does not hold for this class.
+
+\begin{theorem}
+\label{res:sbrd_convergence_repeated_potential_refutation}
+There are a repeated potential game with recall $m\ge1$, a perturbation parameter $\tau>0$ and a solution of \SBRD{} in this game that does not converge to the
+set of rest points.
+\end{theorem}
+
+The game has three players and the actions $0$ and $1$. Let $\ell=\ln3\approx1.0986$. Player $i$ gets
+\begin{equation}
+\label{eq:majority-game}
+u^i(a)=\ell\cdot\mathbf 1\{a^1=a^2=a^3\}+(8-\ell)\cdot\mathbf 1\{a^j=a^k\},\qquad\{i,j,k\}=\{1,2,3\},
+\end{equation}
+where $\mathbf 1\{\cdot\}$ is $1$ if the condition holds and $0$ otherwise. So $\ell$ is paid to everybody if all three actions agree, and $8-\ell$ is paid to a player if the actions of the two others agree. The second term does not depend on the action of player $i$, so the common first term is
+an exact potential. Let $m=1$, $\delta=\frac12$ and $\tau=\frac12$.
+
+The second term is what produces the failure. It gives a player a large payoff if the two others coordinate, and
+the others' coordination tomorrow depends on whether the profile of today is unanimous. Being unanimous is valuable if play is better coordinated after unanimous
+profiles than after others, and harmful in the opposite case. This feedback pushes the degrees of coordination after the two kinds of profiles around in a circle.
+
+\subsection{An invariant plane}
+
+Call a state \emph{unanimous} if its three actions are equal. Two of the eight states are unanimous. In every state some action is played by at least two players, and we call it the
+\emph{majority action}. For $X,Z\in[0,1]$ let $\theta(X,Z)$ be the strategy profile in which every player plays the majority action of the last profile
+\begin{equation*}
+\text{with probability }\tfrac{1+X}2\text{ after a unanimous profile, and with probability }\tfrac{1+Z}2\text{ after any other profile.}
+\end{equation*}
+So $X$ and $Z$ measure how well the players coordinate after the two kinds of profiles.
+
+\begin{lemma}
+\label{lem:plane}
+Let $H(x)$ be the entropy $-\frac{1+x}2\ln\frac{1+x}2-\frac{1-x}2\ln\frac{1-x}2$, let
+\begin{equation*}
+G(x)=\Bigl(4+\frac\ell4\Bigr)x^2+\frac12H(x),\qquad \varpi(x)=\frac{1+3x^2}4,
+\end{equation*}
+and put
+\begin{equation}
+\label{eq:K}
+K(X,Z)=\ell+\frac{G(X)-G(Z)}{2\bigl(1-\frac38(X^2-Z^2)\bigr)} .
+\end{equation}
+Then $\BR(\frac12;\theta(X,Z))$ is the profile that plays the majority action with probability $\frac12(1+\tanh(KX))$ after a unanimous profile and with probability
+$\frac12(1+\tanh(KZ))$ after any other, where $K=K(X,Z)$. With $f=\varpi(c)/(1-\varpi(b)+\varpi(c))$, $b=\tanh(KX)$ and $c=\tanh(KZ)$, a path $\theta(X(t),Z(t))$ satisfies
+\SBRD{} if and only if
+\begin{equation}
+\label{eq:planar}
+\dot X=\frac f2\bigl(\tanh(KX)-X\bigr),\qquad \dot Z=\frac{1-f}6\bigl(\tanh(KZ)-Z\bigr).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The game and the profile $\theta(X,Z)$ do not change if players are permuted or if the two actions are interchanged. These symmetries map every
+unanimous state to every other unanimous state, and every state that is not unanimous to every other such state. The Bellman equation has a unique solution, so all players have the same value $v_U$ in unanimous
+states and the same value $v_N$ in all others.
+
+Let the three players play the majority action independently with probability $\frac{1+x}2$. All three actions are then equal with probability
+$\bigl(\frac{1+x}2\bigr)^3+\bigl(\frac{1-x}2\bigr)^3=\varpi(x)$, and two given actions are equal with probability $\frac{1+x^2}2$. The expected stage payoff is
+\begin{equation*}
+\ell\,\frac{1+3x^2}4+(8-\ell)\,\frac{1+x^2}2=4-\frac\ell4+\Bigl(4+\frac\ell4\Bigr)x^2 ,
+\end{equation*}
+and the entropy adds $\tau H(x)=\frac12H(x)$. With $x=X$ after unanimous profiles and $x=Z$ after others, the Bellman equation~\eqref{eq:bellman} reads
+\begin{align*}
+v_U&=4-\tfrac\ell4+G(X)+\tfrac12\bigl(\varpi(X)v_U+(1-\varpi(X))v_N\bigr),\\
+v_N&=4-\tfrac\ell4+G(Z)+\tfrac12\bigl(\varpi(Z)v_U+(1-\varpi(Z))v_N\bigr).
+\end{align*}
+Subtracting, and using $\varpi(X)-\varpi(Z)=\frac34(X^2-Z^2)$, we get $(v_U-v_N)\bigl(1-\frac38(X^2-Z^2)\bigr)=G(X)-G(Z)$. So $K=\ell+\frac12(v_U-v_N)$.
+
+Now consider a player who compares the majority action with the other action when the two others play the majority action with
+probability $\frac{1+x}2$ each. The second term in~\eqref{eq:majority-game} is the same for both choices. With the majority action, the new profile is unanimous with
+probability $\bigl(\frac{1+x}2\bigr)^2$, with the other action it is so with probability $\bigl(\frac{1-x}2\bigr)^2$, and the difference of these probabilities
+is $x$. A unanimous profile is worth $\ell$ now and $\frac12(v_U-v_N)$ through the next state. The difference of the two action values is therefore $Kx$. By~\eqref{eq:logit} with $\tau=\frac12$
+the smoothed best response plays the majority action with probability $1/(1+e^{-2Kx})=\frac12(1+\tanh(Kx))$.
+
+By symmetry the stationary distribution of $P_{\BR}$ gives equal weights to the two unanimous states and equal weights to the six others. Its total weight
+$f$ on the unanimous states satisfies $f=f\varpi(b)+(1-f)\varpi(c)$, which gives the formula for $f$. In \SBRD{} the probability $\frac{1+X}2$ changes at the rate
+$\frac f2\bigl(\frac{1+\tanh(KX)}2-\frac{1+X}2\bigr)$, and the probability $\frac{1+Z}2$ at the rate $\frac{1-f}6\bigl(\frac{1+\tanh(KZ)}2-\frac{1+Z}2\bigr)$. This is~\eqref{eq:planar}.
+\end{proof}
+
+Here $0<f<1$, because $\varpi$ takes values in $[\frac14,1]$ and $b,c<1$ in absolute value. A point $(X,Z)$ is thus a rest point of~\eqref{eq:planar} if and only if $\tanh(KX)=X$ and $\tanh(KZ)=Z$, and then $\theta(X,Z)$ is a rest point of \SBRD{}.
+
+\begin{figure}[t]
+\centering
+\input{portrait}
+\caption{The system~\eqref{eq:planar}. The arrows show the direction of motion. The filled dot is the rest point $(\frac12,\frac12)$, the open dot is the starting point $(\frac34,\frac12)$ of the orbit that we use in the proof of Theorem~\ref{res:sbrd_convergence_repeated_potential_refutation}, and the dashed line is the beginning of this orbit. In a numerical integration the orbit approaches the closed curve drawn as a solid line, which it traverses once in about $550$ units of time.}
+\label{fig:portrait}
+\end{figure}
+
+\subsection{The rest points on the plane}
+
+\begin{lemma}
+\label{lem:cycle-rest}
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+\item At every rest point of~\eqref{eq:planar} in $[0,1)^2$ we have $K>1$.
+\item The only rest point with $X>0$ and $Z>0$ is $(\frac12,\frac12)$.
+\item Both eigenvalues of the linearisation of~\eqref{eq:planar} at $(\frac12,\frac12)$ have positive real parts.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) At the origin $K=\ell>1$, since $3>e$. At any other rest point some coordinate $x$ is positive and $\tanh(Kx)=x$. Then $K>0$, and $x=\tanh(Kx)<Kx$ gives $K>1$.
+
+(ii) For a fixed number $K>0$ the function $x\mapsto\tanh(Kx)-x$ is strictly concave on $[0,\infty)$ and vanishes at $0$, so it has at most one positive zero. At a rest point with two
+positive coordinates both are zeros of this function with the same $K>0$, so $X=Z$. Then $K=\ell$ by~\eqref{eq:K}, and the positive solution of $\tanh(\ell X)=X$ is
+$X=\frac12$, because $\tanh(\frac12\ln3)=\frac{3-1}{3+1}$.
+
+(iii) Let $u$ and $v$ be the deviations of $X$ and $Z$ from $\frac12$. We have $H'(x)=\frac12\ln\frac{1-x}{1+x}$, so $H'(\frac12)=-\frac\ell2$ and
+$G'(\frac12)=4+\frac\ell4-\frac\ell4=4$. The numerator in~\eqref{eq:K} vanishes at the rest point, so $K$ changes to first order by $\frac12\cdot4(u-v)=2(u-v)$. The derivative of
+$\tanh$ at $K\cdot\frac12=\frac\ell2$ is $1-\frac14=\frac34$. So $\tanh(KX)$ changes by
+$\frac34\bigl(\ell u+(u-v)\bigr)$ and $\tanh(KZ)$ by $\frac34\bigl(\ell v+(u-v)\bigr)$. Finally $b=c=\frac12$, so $f=\varpi(\frac12)=\frac7{16}$, and the factors in~\eqref{eq:planar} are $\frac f2=\frac7{32}$ and
+$\frac{1-f}6=\frac3{32}$. With $\sigma=\frac34\ell$ the linearisation is
+\begin{equation*}
+\dot u=\tfrac7{32}\bigl((\sigma-\tfrac14)u-\tfrac34v\bigr),\qquad
+\dot v=\tfrac3{32}\bigl(\tfrac34u+(\sigma-\tfrac74)v\bigr).
+\end{equation*}
+Its trace is $\frac1{32}(10\sigma-7)=\frac1{32}(\frac{15}2\ell-7)>0$, because $\ell>1$. Its determinant is
+\begin{equation*}
+\tfrac{21}{1024}\Bigl((\sigma-\tfrac14)(\sigma-\tfrac74)+\tfrac9{16}\Bigr)=\tfrac{21}{1024}(\sigma-1)^2>0 ,
+\end{equation*}
+because $\sigma\neq1$: from $3^3=27<e^4$ we get $\ell<\frac43$. A real $2\times2$ matrix with positive trace and positive determinant has two eigenvalues with positive real parts.
+\end{proof}
+
+\subsection{The orbit}
+
+\begin{proof}[Proof of Theorem~\ref{res:sbrd_convergence_repeated_potential_refutation}]
+The function $K$ is continuous on $[0,1]^2$. Let $\bar K>0$ be an upper bound for it, and choose $r$ with $\max\{\frac34,\tanh\bar K\}<r<1$. Consider the solution of~\eqref{eq:planar} that starts at
+$(\frac34,\frac12)$. The right-hand side of~\eqref{eq:planar} is continuously differentiable in a neighbourhood of $[0,r]^2$.
+
+\emph{The solution stays in $(0,r]^2$ and exists for all times.} If $X=r$ and $Z\in[0,r]$, then $\tanh(Kr)\le\tanh\bar K<r$, so $\dot X<0$. The same holds for $Z=r$. A coordinate that is positive
+stays positive: since $\abs{\tanh(KX)}\le\abs K X$, we have $\dot X\ge-\kappa X$ with a constant $\kappa$, so that $X(t)\ge X(0)e^{-\kappa t}$, and the same holds for $Z$. So the solution cannot leave
+$(0,r]^2$, and a solution that stays in a compact set exists forever.
+
+\emph{Some limit point of the solution is not a rest point.} Assume the contrary: every limit point of $(X(t),Z(t))$ as $t\to\infty$ is a rest point. Let $\mu(t)=\min\{X(t),Z(t)\}>0$.
+
+Suppose that $\inf_t\mu(t)=0$. For every large $j$ let $t_j$ be the first time with $\mu(t_j)=2^{-j}$. Then $t_j\to\infty$. Let $x\in\{X,Z\}$ be a coordinate with
+$x(t_j)=\mu(t_j)$. Before $t_j$ this coordinate was larger than $2^{-j}$, so $\dot x(t_j)\le0$ and hence $\tanh(Kx)\le x$ at time $t_j$. We claim that then
+\begin{equation}
+\label{eq:K-bound}
+K\le1+Kx\quad\text{or}\quad K\le0\qquad\text{at time }t_j.
+\end{equation}
+Let $K>0$ and $w=Kx$. From $1+2w\le e^{2w}$ we get $\tanh w=\frac{e^{2w}-1}{e^{2w}+1}\ge\frac{2w}{2+2w}=\frac w{1+w}$. So $w\le(1+w)\tanh w\le(1+w)x$, and division by $x$ gives~\eqref{eq:K-bound}. Pass to a
+subsequence along which $(X(t_j),Z(t_j))$ converges to a point $q\in[0,r]^2$. The smaller coordinate tends to $0$, so~\eqref{eq:K-bound} gives $K(q)\le1$. But $q$ is a limit point, hence a rest point by assumption,
+and Lemma~\ref{lem:cycle-rest}(i) gives $K(q)>1$. This is a contradiction.
+
+So $\mu(t)$ is bounded away from $0$, and all limit points have two positive coordinates. They are rest points by assumption, so by Lemma~\ref{lem:cycle-rest}(ii) the only limit point is $(\frac12,\frac12)$. A bounded solution
+with a single limit point converges to it. But no solution other than the constant one converges to $(\frac12,\frac12)$: by Lemma~\ref{lem:cycle-rest}(iii) there are a positive definite quadratic form $q_0$ and $c>0$ such that, near this point,
+$q_0$ of the deviation $(X-\frac12,Z-\frac12)$ grows along solutions at least at the rate $c\,q_0$, so it cannot tend to $0$ unless it is $0$. Our solution starts at another point and by uniqueness never reaches $(\frac12,\frac12)$. This contradiction
+proves the claim.
+
+\emph{Conclusion.} Let $q$ be a limit point of the solution in the plane that is not a rest point of~\eqref{eq:planar}. By Lemma~\ref{lem:plane} the path $\theta(X(t),Z(t))$ is a solution of \SBRD{}, and $\theta(q)$ is a limit point of it that is not a rest point of \SBRD{}. The set
+of rest points is closed, because $\BR(\frac12;\cdot)$ is continuous. So $\theta(q)$ has a positive distance $2\eps$ from it, and at arbitrarily late times the solution is farther than $\eps$ from every rest point.
+\end{proof}
+
+Figure~\ref{fig:portrait} shows the directions of motion on the plane and the orbit of the proof. The proof does not need the closed curve, but the picture explains the mechanism. When coordination after unanimous profiles is better than after others ($X>Z$),
+unanimity is valuable, $K$ is large, and both degrees of coordination rise, $X$ quickly and $Z$ slowly. As $Z$ catches up, unanimity loses its extra value, $K$ falls, and coordination breaks down, again faster after unanimous profiles. When $X$ and $Z$ are both low
+and close to each other, the direct payoff $\ell$ from unanimity makes them rise again.
+
+\section{Pure equilibria attract}
+\label{sec:pure}
+
+We turn to what holds without any potential. At a strict equilibrium the action that is played is better than every other one by a gap that does not depend on $\tau$.
+For small $\tau$ the logit choice therefore reacts to small changes of the profile only by amounts of the order $e^{-\mathrm{gap}/\tau}$. This suggests a rest point near
+the equilibrium that attracts a whole neighbourhood of it.
+
+\begin{theorem}
+\label{res:pure_equilibria_sbrd_stable}
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+\item In every repeated game $\G(0)$ with bounded recall, a pure strategy profile is a regular equilibrium if and only if it is strict.
+\item Let $\theta$ be a regular pure equilibrium of $\G(0)$. There is a radius $r>0$ such that for every $\eps>0$ there is a $\tau_0>0$ with the following property. For every
+$\tau\in(0,\tau_0)$, \SBRD{} has exactly one rest point $p$ with $\norm{p-\theta}<r$. This rest point is linearly stable, and there is a rate $c>0$, which may depend on $\tau$, such that
+\begin{equation*}
+\norm{x(t)-p}\le e^{-ct}\,\norm{x(0)-p}\qquad\text{for all }t\ge0
+\end{equation*}
+for every solution $x$ of \SBRD{} with $\norm{x(0)-\theta}<r$. Moreover $\norm{p-\theta}<\eps$, $\abs{V^i_s(0;p)-V^i_s(0;\theta)}<\eps$ for all $i$ and $s$, and $p$ is an
+$\eps$-subgame perfect equilibrium of $\G(0)$.
+\item In the repeated Prisoners' dilemma~\eqref{eq:pd} with $m=1$, $g>0$ and $g/(1+g)<\delta<1$, Nash reversion is a regular pure equilibrium, so that \textup{(ii)} applies to it, but the game $\G(0)$ is
+not regular.
+\end{enumerate}
+\end{theorem}
+
+Part (ii) should be compared with Theorem~3 of Cartea et al.~\cite{cartea2026}, which assumes a regular repeated potential game with a pure equilibrium and concludes that the learning
+process converges with positive probability to a rest point $p$ near it. Their hypothesis implies that of part (ii), since in a regular game every pure equilibrium is regular, and it is strictly stronger: by part (iii), the
+Prisoners' dilemma with $g=1$, $m=1$ and $\delta=\frac34$ has a regular pure equilibrium and an exact potential, but is not a regular game. A game that satisfies both hypotheses is the same Prisoners' dilemma with
+$\delta=0$. Its only equilibrium is to defect in every state, which is strict.
+
+Several parts of the theorem have predecessors. Part (i) is contained in Proposition~1 of Doraszelski and Escobar~\cite{doraszelski2010}, who show for stochastic games that strict equilibria are regular and that regular equilibria are
+quasistrict; for pure profiles, quasistrict means strict. In the setting of part (ii), Cartea et al.\ show in their Lemmas~8 and~10 that a rest point exists near every regular equilibrium, and that, near a pure equilibrium of a regular game, the eigenvalues of the
+derivative of $\BR(\tau;\theta)-\theta$ have negative real parts. This is linear stability for the field without the weights $\Gamma$. To pass to \SBRD{} they refer to Borkar~\cite{borkar2008} and to the Lyapunov function, which is not available in
+general by Theorem~\ref{res:markov_potential_characterisation}. That rest points are $\eps$-subgame perfect for small $\tau$ is part of their Proposition~2.
+For one-shot population games, Cianfanelli and Como~\cite{cianfanelli2024} prove that strict equilibria are limits of asymptotically stable rest points of the logit dynamics. Their payoffs do not depend on the perturbation, and their dynamics have no weights. Part (ii) adds
+for \SBRD{}, with its weights, and for every game with bounded recall, the uniqueness of the rest point and the exponential attraction in a ball whose radius does not shrink with $\tau$.
+
+Other learning rules have local results of a similar kind. Ashkenazi-Golan et al.~\cite{ashkenazigolan2026} show with high probability that independent $Q$-learning stays at a pure strict equilibrium of a repeated game if it starts
+near its values, and they treat a family of gradient rules as well. Giannou et al.~\cite{giannou2022} show that policy gradient methods converge locally to deterministic Nash policies in stochastic games that stop at random.
+As to part (iii), Bhaskar, Mailath and Morris~\cite[Theorem~1]{bhaskar2008} give a continuum of mixed equilibria of the repeated Prisoners' dilemma, from which the failure of regularity also follows. We prove it from one line of equilibria.
+
+\subsection{Regular means strict}
+
+\begin{proof}[Proof of Theorem~\ref{res:pure_equilibria_sbrd_stable}\textup{(i)}]
+Let $\theta$ be a pure strategy profile that plays the action $e^i_s$. A strict profile is an equilibrium, so we may assume that $\theta$ is an equilibrium and have to show that it is regular if and only if it is strict. The only possible reference actions are $r^i_s=e^i_s$. Since $\theta^i_{a|s}=0$ for $a\neq e^i_s$, the product rule
+gives for the derivative of~\eqref{eq:regular-map} at $\theta$ in the direction $v$
+\begin{equation*}
+(\dd M\,v)^i_{a|s}=v^i_{a|s}\bigl(Q^i_{a|s}(0;\theta)-Q^i_{e^i_s|s}(0;\theta)\bigr)\quad(a\ne e^i_s),\qquad
+(\dd M\,v)^i_{e^i_s|s}=\sum_{a'}v^i_{a'|s}.
+\end{equation*}
+If all differences of action values in this formula are nonzero and $\dd M\,v=0$, then $v^i_{a|s}=0$ for all $a\ne e^i_s$, and the last equation gives $v^i_{e^i_s|s}=0$ too. If one of them vanishes, for some
+$i$, $s$ and $a$, then the array with $v^i_{a|s}=1$, $v^i_{e^i_s|s}=-1$ and zeros elsewhere is in the kernel. So $\theta$ is regular if and only if no difference vanishes. At an equilibrium
+the differences are at most $0$ by Lemma~\ref{lem:one-shot}, so this means that all are negative, which is strictness.
+\end{proof}
+
+\subsection{The smoothed best response is a contraction}
+
+We now prepare part (ii). The proof needs to know how action values depend on the profile and on $\tau$.
+
+\begin{lemma}
+\label{lem:lipschitz}
+There are constants $K,\kappa\ge1$, which depend only on the repeated game, such that for all $\tau,\tau'\in[0,1]$ and all strategy profiles $\theta,\theta'$ the numbers
+$\abs{V^i_s(\tau;\theta)}$ and $\abs{Q^i_{a|s}(\tau;\theta)}$ are at most $K$, and both
+$\abs{V^i_s(\tau;\theta)-V^i_s(\tau';\theta')}$ and $\abs{Q^i_{a|s}(\tau;\theta)-Q^i_{a|s}(\tau';\theta')}$ are at most
+\begin{equation*}
+\kappa\bigl(\norm{\theta-\theta'}+h\bigr),\qquad h=\max_{i,s}\bigabs{C(\tau;\theta^i_s)-C(\tau';\theta'^i_s)} .
+\end{equation*}
+\end{lemma}
+
+\begin{proof}
+Let $U\ge1$ be an upper bound for $\abs{u^i(a)}$. Since $\abs{C}\le\ln n$, every value is at most $K=(U+\ln n)/(1-\delta)$ in absolute value, and
+$\abs{Q^i_{a|s}}\le U+\delta K\le K$. Let $D$ be the largest difference $\abs{V^i_s(\tau;\theta)-V^i_s(\tau';\theta')}$. Two products of at most $I$ numbers from $[0,1]$ differ by at most the sum of the differences of
+the factors. In~\eqref{eq:bellman} and~\eqref{eq:action-value} the probabilities of at most $n^I$ profiles are multiplied by numbers of size at most $K$, so with $B=n^IIK$
+\begin{equation*}
+\abs{Q^i_{a|s}(\tau;\theta)-Q^i_{a|s}(\tau';\theta')}\le B\norm{\theta-\theta'}+\delta D,\qquad D\le B\norm{\theta-\theta'}+\delta D+h .
+\end{equation*}
+The second inequality gives $D\le(B\norm{\theta-\theta'}+h)/(1-\delta)$. Inserted in the first one, it bounds the difference of the action values by the same number. So $\kappa=(1+B)/(1-\delta)$ will do.
+\end{proof}
+
+Since $x\ln x$ is continuous on $[0,1]$, the lemma shows in particular that $V$ and $Q$ are jointly continuous in $(\tau,\theta)$, also at $\tau=0$ and at the boundary of the set of strategy profiles. They are
+not Lipschitz continuous in $\theta$ there, because $x\ln x$ has an infinite slope at $0$. The next lemma deals with this difficulty. It compares an arbitrary profile with one whose probabilities are
+bounded below.
+
+\begin{lemma}
+\label{lem:contraction}
+Let $\theta$ be a strict pure profile. There are $r_0>0$, $\tau_1\in(0,1]$ and $c_0>0$ such that for every $\tau\in(0,\tau_1)$, with $\eta=\eta(\tau)=e^{-2K/\tau}/n$, the following hold.
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+\item All probabilities of $\BR(\tau;q)$ are at least $\eta$, for every strategy profile $q$.
+\item If $\norm{q-\theta}\le r_0$, then $\norm{\BR(\tau;q)-\theta}\le n\,e^{-c_0/\tau}$.
+\item If $\norm{p-\theta}\le r_0$, $\norm{q-\theta}\le r_0$ and all probabilities of $p$ are at least $\eta$, then
+\begin{equation*}
+\norm{\BR(\tau;p)-\BR(\tau;q)}\le k(\tau)\,\norm{p-q},
+\end{equation*}
+where $k(\tau)$ depends only on $\tau$ and the game, and $k(\tau)\to0$ as $\tau\to0$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) In~\eqref{eq:logit} two exponents differ by at most $2K/\tau$, so every probability is at least $e^{-2K/\tau}/n$.
+
+(ii) Let $3c_0>0$ be the smallest gap $Q^i_{e^i_s|s}(0;\theta)-Q^i_{a|s}(0;\theta)$ with $a\neq e^i_s$; if $n=1$ there is nothing to prove. Let $r_0=c_0/(2\kappa)$ and let $\tau_1\le1$ satisfy
+$\kappa\tau_1\ln n\le c_0/2$. The cost of $\theta$ is zero and that of any mixed action is at most $\tau\ln n$ in absolute value. So by Lemma~\ref{lem:lipschitz}, for $\norm{q-\theta}\le r_0$ and $\tau<\tau_1$,
+\begin{equation*}
+\abs{Q^i_{a|s}(\tau;q)-Q^i_{a|s}(0;\theta)}\le\kappa(r_0+\tau\ln n)\le c_0 .
+\end{equation*}
+All gaps at $(\tau;q)$ are therefore at least $3c_0-2c_0=c_0$. An action $a\ne e^i_s$ has probability at most $e^{-c_0/\tau}$ in $\BR(\tau;q)$, and $e^i_s$ has probability at least $1-(n-1)e^{-c_0/\tau}$.
+
+(iii) We first bound the difference of the costs. Let $\phi(x)=x\ln x$, $x\in[\eta,1]$ and $y\in[0,1]$. Then
+\begin{equation}
+\label{eq:xlnx}
+\abs{\phi(x)-\phi(y)}\le(1+\abs{\ln\eta})\,\abs{x-y}.
+\end{equation}
+For $y\ge\eta$ this holds because $\abs{\phi'}=\abs{1+\ln x}\le1+\abs{\ln\eta}$ on $[\eta,1]$. For $y<\eta$ the slope of the chord between $y$ and $x$ is, by convexity, at least the slope $\ln x\ge\ln\eta$ of the chord
+between $0$ and $x$, and at most $\phi'(x)\le1$. Applied to the entries of $p$ and $q$, \eqref{eq:xlnx} gives
+\begin{equation*}
+\abs{C(\tau;p^i_s)-C(\tau;q^i_s)}\le\tau n(1+\abs{\ln\eta})\norm{p-q}\le\Lambda\norm{p-q},\qquad\Lambda=n(1+\ln n+2K),
+\end{equation*}
+because $\tau\abs{\ln\eta}=\tau\ln n+2K$. The factor $\tau$ compensates for the size of $\ln\eta$. By Lemma~\ref{lem:lipschitz}, all action values at $p$ and $q$ differ by at most $\kappa(1+\Lambda)\norm{p-q}$.
+
+Now consider the logit map $Q\mapsto B$, $B_a=e^{Q_a/\tau}/\sum_be^{Q_b/\tau}$, along the segment between two vectors of action values that both have gaps of at least $c_0$ with the same best action $e$. All vectors on the
+segment have such gaps. The derivative of $B_a$ in a direction $w$ is $B_a(w_a-\sum_bB_bw_b)/\tau$. For $a\ne e$ it is at most $2e^{-c_0/\tau}\max_b\abs{w_b}/\tau$ in absolute value. Since $\sum_aB_a=1$, the derivative of $B_e$ is at most $n-1$ times as large.
+Together with the bound on the action values this proves (iii) with
+\begin{equation*}
+k(\tau)=2n\,\kappa(1+\Lambda)\,\frac{e^{-c_0/\tau}}\tau . \qedhere
+\end{equation*}
+\end{proof}
+
+\subsection{The rest point and its basin}
+
+\begin{proof}[Proof of Theorem~\ref{res:pure_equilibria_sbrd_stable}\textup{(ii)}]
+By part (i) the equilibrium $\theta$ is strict. Take $r_0$, $\tau_1$, $c_0$ and $k(\tau)$ from Lemma~\ref{lem:contraction}, put $\rho(\tau)=ne^{-c_0/\tau}$ and $r=r_0/3$. Given $\eps>0$, choose $\tau_0\le\tau_1$ such that for
+all $\tau\in(0,\tau_0)$
+\begin{equation*}
+k(\tau)\le\tfrac12,\qquad \rho(\tau)<\min\Bigl\{r,\eps,\frac\eps\kappa\Bigr\},\qquad \frac{\tau\ln n}{1-\delta}\le\eps .
+\end{equation*}
+This is possible because the left-hand sides tend to $0$ with $\tau$. Fix such a $\tau$ and write $\BR(q)$ for $\BR(\tau;q)$.
+
+\emph{Existence and uniqueness.} Let $W$ be the set of strategy profiles $q$ with $\norm{q-\theta}\le\rho(\tau)$ all of whose probabilities are at least $\eta$. It is closed, and it contains $\BR(\theta)$. By Lemma~\ref{lem:contraction} the map $\BR$ maps $W$
+into itself and is a contraction there with modulus $\frac12$. By Banach's theorem it has exactly one fixed point $p$ in $W$. This is a rest point with $\norm{p-\theta}\le\rho(\tau)<r$. Conversely, a rest point $q$ with $\norm{q-\theta}\le r_0$ satisfies $q=\BR(q)$, so
+it belongs to $W$ by Lemma~\ref{lem:contraction}(i) and~(ii), and $q=p$.
+
+\emph{Linear stability.} All probabilities of $p$ are positive, and nearby profiles also satisfy the hypothesis of Lemma~\ref{lem:contraction}(iii) as the second argument $q$. The derivative $E$ of $\BR$ at $p$ therefore satisfies $\norm{Ev}\le\frac12\norm v$ for $v\in\Tan$. The same holds for complex vectors with the norm
+$\norm v=\max\abs{v^i_{a|s}}$, because the modulus of a complex number $z$ is the largest real part of $e^{i\phi}z$ over real $\phi$, and $E$ is real. Let $\lambda$ be an eigenvalue of the derivative of \SBRD{} at $p$ and let $v\in\Tan\otimes\mathbb C$ be an eigenvector. By~\eqref{eq:jacobian}
+\begin{equation*}
+\lambda v^i_{a|s}=\Gamma_{\tau,p}(s)\bigl((Ev)^i_{a|s}-v^i_{a|s}\bigr).
+\end{equation*}
+Choose an entry of $v$ with the largest modulus. At this entry $\abs{\lambda+\Gamma_{\tau,p}(s)}\,\norm v\le\frac12\Gamma_{\tau,p}(s)\norm v$. Hence $\re\lambda\le-\frac12\Gamma_{\tau,p}(s)<0$. The very different sizes of the weights do no harm, because each
+row is compared with its own weight.
+
+\emph{The basin.} By Lemma~\ref{lem:contraction}(i) every entry of $\BR(q)$ is at least $\eta$, for every profile $q$. Under $\BR(q)$ every state is therefore reached from every state in $m$ periods with probability at least $\gamma=\eta^{Im}$, and
+$\Gamma_{\tau,q}(s)\ge\gamma$ for all $q$ and $s$. Let $x$ be a solution with $\norm{x(0)-\theta}<r$, let $z=x-p$ and $N(t)=\norm{z(t)}$. As long as $\norm{x(t)-\theta}\le r_0$, \SBRD{} and $p=\BR(p)$ give for every entry of $z$
+\begin{equation*}
+\dot z^i_{a|s}=\Gamma_{\tau,x}(s)\bigl(\BR^i_{a|s}(x)-\BR^i_{a|s}(p)-z^i_{a|s}\bigr),\qquad \bigabs{\BR^i_{a|s}(x)-\BR^i_{a|s}(p)}\le\tfrac12N .
+\end{equation*}
+An entry with $\abs{z^i_{a|s}}=N>0$ thus satisfies $\frac{\dd}{\dd t}\abs{z^i_{a|s}}\le\Gamma_{\tau,x}(s)(\frac12N-N)\le-\frac\gamma2N$. So the upper right derivative of $N$, the maximum of finitely many such functions, is at most $-\frac\gamma2N$, and $N(t)\le e^{-\gamma t/2}N(0)$.
+In particular $N(t)\le N(0)<r+\rho(\tau)$ and $\norm{x(t)-\theta}<r+2\rho(\tau)<r_0$, so the solution never reaches the boundary of the ball of radius $r_0$, and the estimate holds for all $t\ge0$. This is the assertion with $c=\gamma/2$.
+
+\emph{Closeness.} We have $\norm{p-\theta}\le\rho(\tau)<\eps$, and Lemma~\ref{lem:lipschitz} with $\tau=\tau'=0$, where the costs vanish, gives
+$\abs{V^i_s(0;p)-V^i_s(0;\theta)}\le\kappa\rho(\tau)<\eps$. Finally $p=\BR(p)$ is a subgame perfect equilibrium of $\G(\tau)$ by Lemma~\ref{lem:one-shot}. The cost lies between $-\tau\ln n$ and $0$, so every strategy profile $q$ satisfies
+$V^i_s(0;q)\le V^i_s(\tau;q)\le V^i_s(0;q)+\tau\ln n/(1-\delta)$. For every strategy $q^i$ of player $i$ this gives
+\begin{equation*}
+V^i_s(0;q^i,p^{-i})\le V^i_s(\tau;q^i,p^{-i})\le V^i_s(\tau;p)\le V^i_s(0;p)+\frac{\tau\ln n}{1-\delta}\le V^i_s(0;p)+\eps . \qedhere
+\end{equation*}
+\end{proof}
+
+\subsection{Nash reversion in a game that is not regular}
+
+\begin{proof}[Proof of Theorem~\ref{res:pure_equilibria_sbrd_stable}\textup{(iii)}]
+By Example~\ref{ex:nash-reversion}, Nash reversion is strict for $\delta>g/(1+g)$, and by part (i) it is a regular pure equilibrium.
+
+To show that the game is not regular, we construct a line of equilibria. Let $t_0=g/(\delta(1+g))$, so that $0<t_0<1$. For $t\in(t_0,1)$ let $\theta^t$ be the profile in which each player plays $C$ with probability
+\begin{equation*}
+t\ \text{ if the opponent played $C$ in the last period},\qquad t-t_0\ \text{ if the opponent played $D$.}
+\end{equation*}
+So cooperation is rewarded with cooperation in the next period. Let $\pi_s$ be the probability with which the opponent of player $i$ cooperates in state $s$. It is $t$ if player $i$ played $C$ last, and $t-t_0$ otherwise. We claim that
+\begin{equation*}
+V^i_s(0;\theta^t)=(1+g)\pi_s+B,\qquad B=\frac{\delta(1+g)t-g}{1-\delta},
+\end{equation*}
+and that both actions are optimal in every state. Suppose that the values from the next period on are of this form. If player $i$ plays $C$ now, the opponent cooperates tomorrow with probability $t$, so $C$ is worth
+\begin{equation*}
+\pi_s-(1-\pi_s)g+\delta\bigl((1+g)t+B\bigr)=(1+g)\pi_s-g+\delta(1+g)t+\delta B=(1+g)\pi_s+B .
+\end{equation*}
+If player $i$ plays $D$, the opponent cooperates tomorrow with probability $t-t_0$, and $D$ is worth
+\begin{equation*}
+(1+g)\pi_s+\delta\bigl((1+g)(t-t_0)+B\bigr)=(1+g)\pi_s+\delta(1+g)t-g+\delta B=(1+g)\pi_s+B,
+\end{equation*}
+since $\delta(1+g)t_0=g$. The claimed values therefore solve the Bellman equation, and both actions have the same action value in every state. So $\theta^t$ is an equilibrium for every
+$t\in(t_0,1)$.
+
+All action values in~\eqref{eq:regular-map} that belong to one player and one state are equal at $\theta^t$, and the probabilities sum to $1$. Hence $M(\theta^t)=0$ for all $t\in(t_0,1)$, whatever the reference actions are. Differentiating in $t$, we see that the derivative of $M$ at $\theta^t$ maps the direction
+that adds $1$ to every probability of $C$ and $-1$ to every probability of $D$ to $0$. It is not injective, $\theta^t$ is not regular, and neither is the game.
+\end{proof}
+
+\section{Equilibria that mix in one state}
+\label{sec:mixed}
+
+Mixed equilibria behave differently in games without recall. Hofbauer and Hopkins~\cite[Theorems~4.6 and~4.9]{hofbauer2005} show that, near a regular mixed equilibrium of a two-player game that is a rescaled
+partnership game, rest points of the logit dynamics are unstable for small $\tau$. Potential games belong to this class. The reason is visible with two actions. Let each player have a \emph{gain}, the action value of the one action minus that of the other. In a game with a potential,
+the gain of player $1$ depends on the mixed action of player $2$ in the same direction as the gain of player~$2$ depends on that of player~$1$. The linearised logit dynamics then have the form
+\begin{equation*}
+\begin{pmatrix}-1&\alpha'/\tau\\ \beta'/\tau&-1\end{pmatrix},\qquad \alpha'\beta'>0,
+\end{equation*}
+with the eigenvalues $-1\pm\sqrt{\alpha'\beta'}/\tau$. One of them is positive when $\tau$ is small.
+
+On the strength of this, Cartea et al.~\cite[Section~4.3]{cartea2026} conjecture that mixed equilibria cannot be learned in a regular repeated potential game. Since a learning process of this kind does not converge to an unstable rest point, we read the conjecture as follows. For every mixed equilibrium $\theta$ of such a game, there are $r>0$ and $\bar\tau>0$ such that for
+every $\tau\in(0,\bar\tau)$ all rest points within distance $r$ of $\theta$ are linearly unstable. The following theorem says that this is not so.
+
+\begin{theorem}
+\label{res:mixed_equilibria_unstable_refutation}
+There are a regular repeated potential game and a mixed equilibrium $\theta$ of it with the following property. For every $r>0$ and every $\bar\tau>0$ there is a $\tau\in(0,\bar\tau)$ for which \SBRD{} has a rest point within distance $r$ of $\theta$ that is not linearly unstable.
+\end{theorem}
+
+With recall, the gain of a player depends on the other's mixed action through two channels: the stage payoff and the continuation values. The second one need not respect the symmetry that the potential gives to the first. If it
+reverses the sign of $\alpha'$ but not that of $\beta'$, the eigenvalues become $-1\pm i\sqrt{\abs{\alpha'\beta'}}/\tau$, and the instability is gone. We now make this precise for two players, two actions and recall $m=1$.
+The result is a criterion, Proposition~\ref{prop:one-state}, that we use for Theorem~\ref{res:mixed_equilibria_unstable_refutation} and again in Section~\ref{sec:pd}.
+
+\subsection{Notation for two players and two actions}
+
+Let $I=2$, $m=1$ and $\cA=\{0,1\}$. The states are $00$, $01$, $10$ and $11$, with the action of player~$1$ in front. Let $p_s$ and $q_s$ be the probabilities with which players~$1$ and~$2$ play the action $0$ in state $s$. We write
+$V_s$ and $W_s$ for the values of players~$1$ and~$2$, and
+\begin{equation*}
+X_{ab}=u^1(a,b)+\delta V_{ab},\qquad Y_{ab}=u^2(a,b)+\delta W_{ab}
+\end{equation*}
+for what the profile $ab$ is worth to them now and later. The action values of player~$1$ for the actions $0$ and $1$ and those of player~$2$ are
+\begin{equation}
+\label{eq:AB}
+\begin{aligned}
+A^0_s&=q_sX_{00}+(1-q_s)X_{01},& A^1_s&=q_sX_{10}+(1-q_s)X_{11},\\
+B^0_s&=p_sY_{00}+(1-p_s)Y_{10},& B^1_s&=p_sY_{01}+(1-p_s)Y_{11}.
+\end{aligned}
+\end{equation}
+The \emph{gains} from the action $0$ are $g^1_s=A^0_s-A^1_s$ and $g^2_s=B^0_s-B^1_s$. In the unperturbed game the values satisfy
+\begin{equation}
+\label{eq:bellman-two}
+V_s=p_sA^0_s+(1-p_s)A^1_s,\qquad W_s=q_sB^0_s+(1-q_s)B^1_s .
+\end{equation}
+All four states share the numbers $X_{ab}$ and $Y_{ab}$; they differ only in the probabilities. If the probabilities and values change by $\dd p$, $\dd q$, $\dd V$ and $\dd W$, the action values of player~$1$ change by
+\begin{equation}
+\label{eq:dA}
+\begin{aligned}
+\dd A^0_s&=\dd q_s\,(X_{00}-X_{01})+\delta\bigl(q_s\,\dd V_{00}+(1-q_s)\,\dd V_{01}\bigr),\\
+\dd A^1_s&=\dd q_s\,(X_{10}-X_{11})+\delta\bigl(q_s\,\dd V_{10}+(1-q_s)\,\dd V_{11}\bigr),
+\end{aligned}
+\end{equation}
+and those of player~$2$ change by
+\begin{equation}
+\label{eq:dB}
+\begin{aligned}
+\dd B^0_s&=\dd p_s\,(Y_{00}-Y_{10})+\delta\bigl(p_s\,\dd W_{00}+(1-p_s)\,\dd W_{10}\bigr),\\
+\dd B^1_s&=\dd p_s\,(Y_{01}-Y_{11})+\delta\bigl(p_s\,\dd W_{01}+(1-p_s)\,\dd W_{11}\bigr).
+\end{aligned}
+\end{equation}
+
+We consider equilibria of the unperturbed game in which every state is of one of two kinds. In a \emph{pure state} both players play a pure action that is strictly better than the other one. In a \emph{mixing state} both play both
+actions with positive probability, and then both gains are $0$.
+
+\begin{lemma}
+\label{lem:kernel}
+Let $\theta$ be an equilibrium in which every state is a pure state or a mixing state. Consider the linear equations
+\begin{equation}
+\label{eq:kernel}
+\begin{aligned}
+&\text{in a pure state:}&& \dd p_s=\dd q_s=0,\quad \dd V_s=\dd A^{a}_s,\quad \dd W_s=\dd B^{b}_s,\ \text{ if $ab$ is played in $s$};\\
+&\text{in a mixing state:}&& \dd V_s=\dd A^0_s=\dd A^1_s,\quad \dd W_s=\dd B^0_s=\dd B^1_s .
+\end{aligned}
+\end{equation}
+If $\dd p=\dd q=0$ in every solution of~\eqref{eq:kernel}, then $\theta$ is regular.
+\end{lemma}
+
+\begin{proof}
+Take as reference actions the action played in a pure state and the action $1$ in a mixing state. Let $v$ be in the kernel of the derivative of $M$ at $\theta$. The rows of the reference actions say that the two entries of $v$ for one player and one state sum to zero, so $v$ is given by numbers $\dd p_s$ and $\dd q_s$.
+Let $\dd V$ and $\dd W$ be the derivatives of the values in the direction $v$. In a pure state the probability of the unused action is zero and its gap is not, so its row gives $\dd p_s=0$ and $\dd q_s=0$. In a
+mixing state the row of the action $0$ of player~$1$ is $p_sg^1_s$, where $g^1_s=0$ and $p_s>0$, so $\dd A^0_s=\dd A^1_s$. Similarly $\dd B^0_s=\dd B^1_s$. Differentiating~\eqref{eq:bellman-two} gives
+$\dd V_s=\dd p_s\,g^1_s+p_s\,\dd A^0_s+(1-p_s)\,\dd A^1_s$. In both kinds of states the term $\dd p_s\,g^1_s$ vanishes, and the equation becomes the one in~\eqref{eq:kernel}. The same holds for $\dd W_s$. So $\dd p=\dd q=0$ by assumption, $v=0$, and the derivative of $M$ is injective.
+\end{proof}
+
+\subsection{A criterion for stability}
+
+Let $\theta$ be an equilibrium with exactly one mixing state $s_*=ab$, in which the players play the action $0$ with probabilities $p_*$ and $q_*$, and let the three other states be pure. Suppose that in no pure state the profile $s_*$ is played. The values of the pure states then
+do not depend on what happens in $s_*$. Only $V_{s_*}$ and $W_{s_*}$ move when the behaviour in $s_*$ changes.
+
+By how much? Let $w_*$ be the probability that the profile $s_*$ is played in the state $s_*$, and put
+\begin{equation*}
+e_1=p_*(X_{00}-X_{01})+(1-p_*)(X_{10}-X_{11}),\qquad e_2=q_*(Y_{00}-Y_{10})+(1-q_*)(Y_{01}-Y_{11}).
+\end{equation*}
+If $q_{s_*}$ changes by $\dd q$, \eqref{eq:bellman-two} and~\eqref{eq:dA} give $\dd V_{s_*}=e_1\dd q+\delta w_*\dd V_{s_*}$, that is $\dd V_{s_*}=e_1\dd q/(1-\delta w_*)$. The gain of player~$1$ in $s_*$ contains $V_{s_*}$ with the coefficient $\delta\zeta_1$, where
+$\zeta_1$ is $q_*$, $1-q_*$, $-q_*$ or $-(1-q_*)$ for $s_*=00,01,10,11$. Likewise the gain of player~$2$ contains $W_{s_*}$ with the coefficient $\delta\zeta_2$, where $\zeta_2$ is $p_*$, $-p_*$, $1-p_*$ or $-(1-p_*)$. The gains in $s_*$
+therefore change by $\dd g^1=\alpha\,\dd q$ and $\dd g^2=\beta\,\dd p$ with
+\begin{equation}
+\label{eq:slopes}
+\begin{aligned}
+\alpha&=X_{00}-X_{01}-X_{10}+X_{11}+\frac{\delta\zeta_1e_1}{1-\delta w_*},\\
+\beta&=Y_{00}-Y_{01}-Y_{10}+Y_{11}+\frac{\delta\zeta_2e_2}{1-\delta w_*}.
+\end{aligned}
+\end{equation}
+We call $\alpha$ and $\beta$ the \emph{slopes} of $\theta$. The first four terms are the direct effect, which has the same sign for both players in a game without recall that has a potential. The fraction is the effect of the continuation value. A change of a player's own mixed action has
+no effect on their own value to first order, because the gain is zero.
+
+\begin{proposition}
+\label{prop:one-state}
+Let $\theta$ be an equilibrium with exactly one mixing state $s_*$, let the other states be pure, and let $s_*$ not be played in them. Let $\alpha$ and $\beta$ be its slopes.
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+\item If $\alpha\beta\ne0$, then $\theta$ is regular, and for every $r>0$ there is a $\tau_0>0$ such that for every $\tau\in(0,\tau_0)$ \SBRD{} has a rest point within distance $r$ of $\theta$.
+\item If $\alpha\beta<0$, then there are $r>0$ and $\tau_0>0$ such that for every $\tau\in(0,\tau_0)$ every rest point of \SBRD{} within distance $r$ of $\theta$ is linearly stable.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}[Proof of \textup{(i)}]
+\emph{Regularity.} Consider a solution of~\eqref{eq:kernel}. A pure state $s$ has $\dd p_s=\dd q_s=0$, and by~\eqref{eq:dA} $\dd V_s=\delta\,\dd V_{s'}$, where $s'$ is the profile played in $s$. This is again a pure state. So the largest $\abs{\dd V_s}$ over the pure states is at most
+$\delta$ times itself, and $\dd V_s=0$ in all pure states. Similarly $\dd W_s=0$. By the computation before~\eqref{eq:slopes}, $0=\dd g^1_{s_*}=\alpha\,\dd q_{s_*}$ and $0=\dd g^2_{s_*}=\beta\,\dd p_{s_*}$. Since $\alpha\beta\ne0$, we get $\dd p_{s_*}=\dd q_{s_*}=0$, and then
+$\dd V_{s_*}=\dd W_{s_*}=0$. By Lemma~\ref{lem:kernel}, $\theta$ is regular. We have shown moreover that~\eqref{eq:kernel} has only the zero solution.
+
+\emph{Existence of rest points.} By~\eqref{eq:logit}, a profile with the values $V$, $W$ and the gains $g^i_s$, all at $\tau$, is a rest point if and only if $p_s=\sigma_\tau(g^1_s)$ and $q_s=\sigma_\tau(g^2_s)$ for all $s$, where
+$\sigma_\tau(g)=1/(1+e^{-g/\tau})$. Let $h(p)=-p\ln p-(1-p)\ln(1-p)$ and $h_\tau(g)=\tau h(\sigma_\tau(g))$. We look for rest points as zeros of a system that makes sense at $\tau=0$ too. For $g\ne0$ put $\sigma_0(g)=1$ if $g>0$, $\sigma_0(g)=0$ if $g<0$, and $h_0(g)=0$. On the set where $\tau\in[0,1]$ and $g\neq0$, the
+functions $\sigma_\tau(g)$ and $h_\tau(g)$ and their derivatives in $g$ are continuous in $(\tau,g)$. Indeed, for $\tau>0$ we have
+$\sigma_\tau'=\sigma_\tau(1-\sigma_\tau)/\tau$ and, since $h'(\sigma_\tau(g))=-g/\tau$, also $h_\tau'(g)=-(g/\tau)\sigma_\tau(1-\sigma_\tau)$. Because $\sigma_\tau(1-\sigma_\tau)\le e^{-\abs g/\tau}$, both derivatives tend to $0$ as
+$\tau\to0$, uniformly for $g$ in compact sets without $0$. The same is clear for $\sigma_\tau-\sigma_0$ and for $h_\tau\le\tau\ln2$.
+
+Consider the following equations for the $16$ unknowns $V_s,W_s,p_s,q_s$:
+\begin{equation}
+\label{eq:rest-system}
+\begin{aligned}
+s\ne s_*:\quad& p_s=\sigma_\tau(g^1_s),&& V_s=p_sA^0_s+(1-p_s)A^1_s+h_\tau(g^1_s),\\
+s=s_*:\quad& g^1_s=\tau\ln\frac{p_s}{1-p_s},&& V_s=p_sA^0_s+(1-p_s)A^1_s+\tau h(p_s),
+\end{aligned}
+\end{equation}
+and the same for player~$2$ with $q_s$, $g^2_s$, $B^0_s$, $B^1_s$ and $W_s$. For $\tau>0$ the solutions with $0<p_{s_*},q_{s_*}<1$ are the rest points together with their values. At $\tau=0$ the probabilities of $\theta$ and its values are a solution. Near it, the gains in the pure states are not zero and
+$p_{s_*},q_{s_*}$ are not $0$ or $1$, so the two sides of~\eqref{eq:rest-system} and their derivatives in the unknowns are continuous in $\tau\in[0,1]$ and the unknowns together. At $\tau=0$ the derivatives of $\sigma_\tau$ and $h_\tau$ vanish. The linearisation of~\eqref{eq:rest-system} there is thus
+$\dd p_s=\dd q_s=0$ in the pure states, $\dd g^1_{s_*}=\dd g^2_{s_*}=0$, and the linearised Bellman equations, in which the terms $\dd p_s\,g^1_s$ and $\dd q_s\,g^2_s$ vanish in all states. This is~\eqref{eq:kernel}, which has only the zero solution. By the implicit function theorem, with
+$\tau\in[0,1]$ as a parameter, the system has for every small $\tau$ a solution that depends continuously on $\tau$ and is that of $\theta$ at $\tau=0$. For small $\tau>0$ it is a rest point, and it tends to $\theta$ as $\tau\to0$.
+\end{proof}
+
+\begin{proof}[Proof of \textup{(ii)}]
+We write $c_1$ for constants that depend on the game and on $\theta$ but not on $\tau$, and that may differ from line to line. The values are jointly continuous in $(\tau,\theta)$ by Lemma~\ref{lem:lipschitz}. For rest points $\theta'$ close enough to $\theta$ and for small $\tau$, all quantities in~\eqref{eq:slopes} are therefore close to their
+values at $\theta$. So there are $r>0$, $c_0>0$ and $\tau_0\le1$ such that at every rest point within distance $r$ of $\theta$, for $\tau<\tau_0$, the gains in the states $s\neq s_*$ satisfy $\abs{g^i_s}\ge c_0$ with the same signs as at $\theta$, and the numbers $\alpha$ and $\beta$ that~\eqref{eq:slopes} gives there satisfy $\alpha\beta<0$ and
+$\abs\alpha,\abs\beta\le c_1$. Fix such a rest point and write $\nu=e^{-c_0/\tau}$. In a state $s\ne s_*$ each player plays the inferior action with probability at most $\nu$. Hence
+\begin{equation}
+\label{eq:small}
+p_s(1-p_s)\le\nu,\qquad q_s(1-q_s)\le\nu,\qquad\text{and $s_*$ is played in $s$ with probability at most }\nu .
+\end{equation}
+
+\emph{The linearisation.} A tangent vector is given by numbers $\dd p_s$, $\dd q_s$. The values at $\tau$ satisfy $V_s=p_sA^0_s+(1-p_s)A^1_s+\tau h(p_s)$. When this is differentiated, the own mixed action contributes $\dd p_s\,(g^1_s+\tau h'(p_s))$, and this is zero, because $\tau h'(p_s)=-\tau\ln\frac{p_s}{1-p_s}=-g^1_s$ at a rest point. Let $e_{1,s}=p_s(X_{00}-X_{01})+(1-p_s)(X_{10}-X_{11})$. Then
+\begin{equation}
+\label{eq:dV}
+\dd V_s=e_{1,s}\,\dd q_s+\delta\sum_{j}\Pr(j\mid s)\,\dd V_j ,
+\end{equation}
+where $\Pr(j\mid s)$ is the probability that the profile $j$ is played in $s$. From $\BR^1_{0|s}=\sigma_\tau(g^1_s)$ and~\eqref{eq:jacobian}, an eigenvalue $\lambda$ with the complex eigenvector $(\dd p,\dd q)\ne0$ satisfies, with $\Gamma_s$ for the weight of $s$,
+\begin{equation}
+\label{eq:eigen}
+\lambda\,\dd p_s=\Gamma_s\Bigl(-\dd p_s+\frac{p_s(1-p_s)}\tau\,\dd g^1_s\Bigr),\qquad
+\lambda\,\dd q_s=\Gamma_s\Bigl(-\dd q_s+\frac{q_s(1-q_s)}\tau\,\dd g^2_s\Bigr).
+\end{equation}
+Let $N>0$ be the largest modulus of the numbers $\dd p_s,\dd q_s$, and suppose that $\re\lambda\ge0$. We derive a contradiction if $\tau$ is small.
+
+\emph{The states $s\ne s_*$.} From~\eqref{eq:dV} we get $\max_s\abs{\dd V_s}\le c_1N$, and so $\abs{\dd g^1_s}\le c_1N$ by~\eqref{eq:dA}. Since $\abs{\lambda+\Gamma_s}\ge\Gamma_s$, \eqref{eq:eigen} and~\eqref{eq:small} give
+\begin{equation}
+\label{eq:off}
+\abs{\dd p_s}\le c_1\frac\nu\tau N\qquad(s\neq s_*),
+\end{equation}
+and the same for $\dd q_s$. Let $D$ be the largest $\abs{\dd V_s}$ over the states $s\ne s_*$. By~\eqref{eq:dV}, \eqref{eq:small} and~\eqref{eq:off}, $D\le c_1\frac\nu\tau N+\delta D+\delta\nu c_1N$, so that $D\le c_1\frac\nu\tau N$. The weights $\Gamma_s$, whose sizes we do not control, have cancelled.
+
+\emph{The state $s_*$.} In~\eqref{eq:dV} for $s=s_*$, the values of the other states contribute at most $c_1\frac\nu\tau N$. The computation that led to~\eqref{eq:slopes} therefore holds up to this error, and the same is true for player~$2$:
+\begin{equation*}
+\dd g^1_{s_*}=\alpha\,\dd q_{s_*}+R_1,\qquad \dd g^2_{s_*}=\beta\,\dd p_{s_*}+R_2,\qquad \abs{R_1},\abs{R_2}\le c_1\frac\nu\tau N .
+\end{equation*}
+Put $\mu=1+\lambda/\Gamma_{s_*}$, so that $\re\mu\ge1$, and $a_1=p_{s_*}(1-p_{s_*})/\tau$, $a_2=q_{s_*}(1-q_{s_*})/\tau$, two positive numbers below $1/\tau$. Then~\eqref{eq:eigen} reads
+\begin{equation*}
+\mu\,\dd p_{s_*}=a_1(\alpha\,\dd q_{s_*}+R_1),\qquad \mu\,\dd q_{s_*}=a_2(\beta\,\dd p_{s_*}+R_2).
+\end{equation*}
+Multiplying the first equation by $\mu$ and inserting the second one, we obtain
+\begin{equation}
+\label{eq:mu}
+(\mu^2+\omega^2)\,\dd p_{s_*}=a_1a_2\alpha R_2+a_1\mu R_1,\qquad \omega^2=-a_1a_2\alpha\beta>0 .
+\end{equation}
+Here the sign of $\alpha\beta$ enters. We have $\mu^2+\omega^2=(\mu+i\omega)(\mu-i\omega)$. Both factors have real part $\re\mu\ge1$, so their moduli are at least $1$. One of the two moduli is at least $\abs\mu$, because $\abs{\mu+i\omega}^2+\abs{\mu-i\omega}^2=2\abs\mu^2+2\omega^2$. So
+$\abs{\mu^2+\omega^2}\ge\abs\mu\ge1$, and~\eqref{eq:mu} gives
+\begin{equation*}
+\abs{\dd p_{s_*}}\le a_1a_2\abs\alpha\abs{R_2}+a_1\abs{R_1}\le c_1\frac\nu{\tau^3}N .
+\end{equation*}
+The same bound holds for $\dd q_{s_*}$. Together with~\eqref{eq:off}, all entries of the eigenvector have modulus at most $c_1\tau^{-3}e^{-c_0/\tau}N$. For small $\tau$ this is less than $N$, which contradicts the choice of $N$. So $\re\lambda<0$ for every eigenvalue, if $\tau$ is small enough.
+\end{proof}
+
+\subsection{The game and its mixed equilibrium}
+
+Theorem~\ref{res:mixed_equilibria_unstable_refutation} needs an example in which the slopes have opposite signs and in which \emph{every} equilibrium is regular. Let $m=1$, $\delta=\frac12$, and let the stage payoffs $(u^1,u^2)$ and the function $\varphi$ be
+\begin{equation}
+\label{eq:game}
+\begin{array}{c|cc}
+ (u^1,u^2)& 0 & 1\\ \hline
+0 & (49,\,0) & (-51,\,-18)\\
+1 & (76,\,-6) & (0,\,0)
+\end{array}
+\qquad\qquad
+\begin{array}{c|cc}
+ \varphi& 0 & 1\\ \hline
+0 & -33 & -51\\
+1 & -6 & 0
+\end{array}
+\end{equation}
+Player~$1$ chooses the row. The function $\varphi$ is an exact potential: when player~$1$ switches from $0$ to $1$, $u^1$ and $\varphi$ both increase by $27$ if player~$2$ plays $0$ and by $51$ if player~$2$ plays $1$, and when player~$2$ switches from $0$ to $1$, $u^2$ and $\varphi$ both decrease by $18$ if player~$1$ plays $0$ and
+increase by $6$ if player~$1$ plays $1$.
+
+\begin{lemma}
+\label{lem:example}
+The following profile $\theta$ is an equilibrium. Both players play $0$ after $00$ and after $01$, and both play $1$ after $11$. After $10$, player~$1$ plays $0$ with probability $\frac13$ and player~$2$ plays $0$ with probability $\frac25$. Its only mixing state is $10$, the other states are pure,
+and its slopes are $\alpha=-\frac{225}{13}$ and $\beta=\frac{315}{13}$.
+\end{lemma}
+
+\begin{proof}
+We claim that the values in the states $00,01,10,11$ are $V=(98,98,38,0)$ and $W=(0,0,-6,0)$. With these values, $X_{ab}=u^1(a,b)+\frac12V_{ab}$ and $Y_{ab}=u^2(a,b)+\frac12W_{ab}$ are
+\begin{equation*}
+(X_{00},X_{01},X_{10},X_{11})=(98,-2,95,0),\qquad (Y_{00},Y_{01},Y_{10},Y_{11})=(0,-18,-9,0).
+\end{equation*}
+After $00$ and $01$ the profile $00$ is played, which is worth $98$ and $0$. After $11$ the profile $11$ is played, which is worth $0$ and $0$. After $10$, the actions $0$ and $1$ of player~$1$ are worth $\frac25\cdot98-\frac35\cdot2=38$ and $\frac25\cdot95=38$, and those of player~$2$ are worth
+$-\frac23\cdot9=-6$ and $-\frac13\cdot18=-6$. So the values solve the Bellman equation, and both players are indifferent after $10$. After $00$ and $01$ the gains from the action $0$ are $X_{00}-X_{10}=3$ and $Y_{00}-Y_{01}=18$. After $11$ they are $X_{01}-X_{11}=-2$ and $Y_{10}-Y_{11}=-9$. Hence
+$\theta$ is an equilibrium whose states $00$, $01$ and $11$ are pure.
+
+The profile $10$ is played after $10$ with probability $w_*=\frac23\cdot\frac25=\frac4{15}$, and not after the other states. Thus $1-\delta w_*=\frac{13}{15}$. Moreover
+$e_1=\frac13\cdot100+\frac23\cdot95=\frac{290}3$, $\zeta_1=-\frac25$, $e_2=\frac25\cdot9-\frac35\cdot18=-\frac{36}5$ and $\zeta_2=\frac23$. By~\eqref{eq:slopes}
+\begin{equation*}
+\alpha=5-\frac12\cdot\frac25\cdot\frac{290}3\cdot\frac{15}{13}=5-\frac{290}{13}=-\frac{225}{13},\qquad
+\beta=27-\frac12\cdot\frac23\cdot\frac{36}5\cdot\frac{15}{13}=27-\frac{36}{13}=\frac{315}{13}. \qedhere
+\end{equation*}
+\end{proof}
+
+The direct effects $5$ and $27$ have the same sign, as they must in a potential game. The continuation value of player~$1$ reverses the sign of the first one: if player~$2$ plays $0$ more often after $10$, the state $10$ becomes more valuable for player~$1$, and this favours the action $1$, which keeps the play there.
+
+\subsection{All equilibria of the game are regular}
+
+\begin{lemma}
+\label{lem:regular-game}
+Every equilibrium of the repeated game with the stage game~\eqref{eq:game}, $m=1$ and $\delta=\frac12$ is regular.
+\end{lemma}
+
+\begin{proof}
+Let $\theta$ be an equilibrium, with the notation of~\eqref{eq:AB}. We first show that all states are pure or mixing, then we determine the possible patterns, and finally we apply Lemma~\ref{lem:kernel} to each.
+
+\emph{Step 1: bounds.} We show $-9\le W_s\le0$ and $0\le V_s\le98$. The payoffs of player~$2$ are at most $0$, so $W_s\le0$. Let $W_{\min}$ be the smallest value of player~$2$. The actions $0$ and $1$ are worth at least
+$-6(1-p_s)+\frac12W_{\min}$ and $-18p_s+\frac12W_{\min}$ in state $s$. The larger of $-6(1-p_s)$ and $-18p_s$ is at least $-\frac92$, with equality for $p_s=\frac14$. So
+$W_{\min}\ge-\frac92+\frac12W_{\min}$ and $W_{\min}\ge-9$. It follows that
+\begin{equation}
+\label{eq:Y-signs}
+Y_{00}-Y_{01}=18+\tfrac12(W_{00}-W_{01})>0,\qquad Y_{10}-Y_{11}=-6+\tfrac12(W_{10}-W_{11})<0 .
+\end{equation}
+So $p_s=1$ implies $q_s=1$, and $p_s=0$ implies $q_s=0$. Player~$1$ can play $1$ always and then gets no negative payoff, so $V_s\ge0$. Let $V_{\max}$ be the largest value of player~$1$. If $p_s=0$, then $q_s=0$ and $V_s=X_{11}\le\frac12V_{\max}$. If $p_s>0$, the action $0$ is optimal, and $V_s=q_sX_{00}+(1-q_s)X_{01}\le49+\frac12V_{\max}$. In both cases
+$V_{\max}\le49+\frac12V_{\max}$, that is $V_{\max}\le98$. It follows that
+\begin{equation}
+\label{eq:X01}
+X_{01}-X_{11}=-51+\tfrac12(V_{01}-V_{11})\le-2<0 .
+\end{equation}
+
+\emph{Step 2: $X_{00}\ne X_{10}$.} Suppose that $X_{00}=X_{10}$. Then $49+\frac12V_{00}=76+\frac12V_{10}$, so $V_{00}-V_{10}=54$. The gain of player~$1$ in $s$ is $(1-q_s)(X_{01}-X_{11})$, which is negative unless $q_s=1$. If $q_s=1$, then $V_s=X_{00}=X_{10}$. If $q_s<1$, then $p_s=0$, so $q_s=0$ and $V_s=X_{11}$. Every value is thus $X_{00}=49+\frac12V_{00}$ or
+$X_{11}=\frac12V_{11}$, and $V_{00}$ and $V_{10}$ are different. If $V_{00}=X_{00}$, then $V_{00}=98$ and $V_{10}=X_{11}$. Now $V_{11}=X_{11}$ gives $X_{11}=0$, and $V_{11}=X_{00}=98$ gives $X_{11}=49$, so that $V_{00}-V_{10}$ is $98$ or $49$. If $V_{00}=X_{11}$, then $V_{10}=X_{00}=49+\frac12X_{11}$, and $V_{00}-V_{10}=\frac12X_{11}-49\le0$, since $X_{11}=\frac12V_{11}\leq49$. None of these numbers is $54$.
+
+\emph{Step 3: every state is pure or mixing.} If $p_s=1$, then $q_s=1$, the action $0$ is optimal for player~$1$, and by Step~2 it is strictly better. For player~$2$ it is so by~\eqref{eq:Y-signs}. If $p_s=0$, then $q_s=0$, and both strict preferences follow from~\eqref{eq:X01} and~\eqref{eq:Y-signs}. If $0<p_s<1$, player~$1$ is indifferent:
+\begin{equation}
+\label{eq:indiff}
+q_s(X_{00}-X_{10})+(1-q_s)(X_{01}-X_{11})=0 .
+\end{equation}
+By~\eqref{eq:X01} and Step~2, $q_s$ is neither $0$ nor $1$, and the state is mixing. So in a pure state either $00$ or $11$ is played. In a mixing state, $X_{00}-X_{10}>0$ by~\eqref{eq:indiff}. Equation~\eqref{eq:indiff} and the analogous equation for player~$2$,
+$p_s(Y_{00}-Y_{01})+(1-p_s)(Y_{10}-Y_{11})=0$, determine $q_s$ and $p_s$ from the numbers $X_{ab}$, $Y_{ab}$. Therefore
+\begin{equation}
+\label{eq:same}
+\text{all mixing states have the same $p_s$, the same $q_s$ and the same values.}
+\end{equation}
+
+\emph{Step 4: patterns.} If $X_{00}<X_{10}$, there is no mixing state, and~\eqref{eq:kernel} gives $\dd p=\dd q=0$. Let $X_{00}>X_{10}$ from now on, that is,
+\begin{equation}
+\label{eq:54}
+V_{00}-V_{10}>54 .
+\end{equation}
+
+In state $11$ the profile $11$ is played. To see this, note first that $V_{10}\ge q_{10}X_{10}+(1-q_{10})X_{11}\ge\min\{76,\frac12V_{11}\}$, as the action $1$ is available. Since $V_{11}\le98$, this gives $V_{10}\ge\frac12V_{11}$. If $00$ were played in state $11$, then
+$V_{11}=X_{00}=49+\frac12V_{00}$, so $V_{10}\ge\frac{49}2+\frac14V_{00}$ and $V_{00}-V_{10}\le\frac34\cdot98-\frac{49}2=49$, against~\eqref{eq:54}. If state $11$ were mixing with $q=q_{11}$, then on the one hand
+$V_{11}=qX_{00}+(1-q)X_{01}\le98q$, because $X_{00}\le98$ and $X_{01}\le-2$. On the other hand $V_{11}=qX_{10}+(1-q)X_{11}=q(76+\frac12V_{10})+(1-q)\frac12V_{11}$, and with $V_{10}\geq\frac12V_{11}$ this gives $V_{11}(2+q)\ge304q$. Together $98(2+q)\ge304$, which is false for $q\le1$. So $11$ is played in state $11$, and
+\begin{equation*}
+V_{11}=W_{11}=0,\qquad X_{11}=Y_{11}=0 .
+\end{equation*}
+
+In state $10$ the profile $00$ is not played, since otherwise $V_{10}=49+\frac12V_{00}$ and $V_{00}-V_{10}=\frac12V_{00}-49\le0$. In state $00$ the profile $11$ is not played, since otherwise $V_{00}=X_{11}=0$. Both contradict~\eqref{eq:54}. Two cases remain: in state $10$ either $11$ is played, or the state is mixing.
+
+\emph{Step 5: $11$ is played in state $10$.} Then $V_{10}=W_{10}=0$, $X_{10}=76$ and $Y_{10}=-6$. In a solution of~\eqref{eq:kernel}, $\dd V$ and $\dd W$ vanish in the states $10$ and $11$: for $s=11$, $\dd V_{11}=\frac12\dd V_{11}$, and $\dd V_{10}=\frac12\dd V_{11}$. In a mixing state $s$ the action $1$ of player~$1$ is worth $V_s=76q_s$, so
+\begin{equation}
+\label{eq:step5}
+\dd V_s=76\,\dd q_s .
+\end{equation}
+We go through the possibilities for the states $00$ and $01$. If neither is mixing, \eqref{eq:kernel} gives $\dd p=\dd q=0$.
+
+\emph{(a) Only state $01$ is mixing.} Then $00$ is played in $00$, and $V_{00}=98$, $W_{00}=0$, $\dd V_{00}=\dd W_{00}=0$. Write $p,q,V,W$ for the quantities of the state $01$. The actions $0$ of the two players and the action $1$ of player~$2$ are worth
+\begin{equation*}
+V=98q+(1-q)\bigl(-51+\tfrac12V\bigr),\qquad W=-6(1-p),\qquad W=p\bigl(-18+\tfrac12W\bigr).
+\end{equation*}
+We differentiate the first equation and insert~\eqref{eq:step5} and $V=76q$:
+\begin{equation*}
+76\,\dd q=\bigl(149-\tfrac12V+38(1-q)\bigr)\dd q,\qquad\text{so}\qquad(111-76q)\,\dd q=0 .
+\end{equation*}
+Differentiating the two equations for $W$ and subtracting gives $(24-\frac12W-3p)\,\dd p=0$. Both factors are positive, so $\dd p=\dd q=0$.
+
+\emph{(b) Only state $00$ is mixing, and $00$ is played in state $01$.} Let $p,q,V,W$ belong to the state $00$. Then $V_{01}=49+\frac12V$, $W_{01}=\frac12W$, $X_{01}=-\frac{53}2+\frac14V$ and $Y_{01}=-18+\frac14W$. The three equations are
+\begin{equation*}
+V=q\bigl(49+\tfrac12V\bigr)+(1-q)\bigl(-\tfrac{53}2+\tfrac14V\bigr),\qquad W=\tfrac12pW-6(1-p),\qquad W=p\bigl(-18+\tfrac14W\bigr).
+\end{equation*}
+The first one gives $76\,\dd q=\bigl(\frac{151}2+\frac14V\bigr)\dd q+\bigl(\frac14+\frac14q\bigr)76\,\dd q$, and with $V=76q$ this is $(\frac{37}2+38q)\,\dd q=0$. So $\dd q=0$. The other two give
+\begin{equation*}
+\bigl(24+\tfrac14W\bigr)\dd p+\tfrac14p\,\dd W=0,\qquad \bigl(1-\tfrac14p\bigr)\dd W=\bigl(-18+\tfrac14W\bigr)\dd p .
+\end{equation*}
+We multiply the first equation by $1-\frac14p$ and insert the second. The terms with $pW$ cancel, and $(24+\frac14W-\frac{21}2p)\,\dd p=0$ remains. The factor is at least $24-\frac94-\frac{21}2>0$, so $\dd p=0$.
+
+\emph{(c) Only state $00$ is mixing, and $11$ is played in state $01$.} Then $V_{01}=W_{01}=0$, $X_{01}=-51$, $Y_{01}=-18$, and for the state $00$
+\begin{equation*}
+V=q\bigl(49+\tfrac12V\bigr)-51(1-q),\qquad W=\tfrac12pW-6(1-p),\qquad W=-18p .
+\end{equation*}
+The first equation gives $76\,\dd q=(100+\frac12V+38q)\,\dd q$, that is $(24+76q)\,\dd q=0$. The other two give $-18\,\dd p=(6+\frac12W)\,\dd p-9p\,\dd p$, that is $(24+\frac12W-9p)\,\dd p=0$, where the factor is at least $24-\frac92-9>0$. So $\dd p=\dd q=0$.
+
+\emph{(d) Both $00$ and $01$ are mixing.} By~\eqref{eq:same} they have the same $p$, $q$, $V$ and $W$. Thus $X_{00}-X_{01}=100$ and $Y_{00}-Y_{01}=18$. By~\eqref{eq:dA} and~\eqref{eq:step5}, in both states $s$
+\begin{equation*}
+76\,\dd q_s=100\,\dd q_s+38\bigl(q\,\dd q_{00}+(1-q)\,\dd q_{01}\bigr).
+\end{equation*}
+So $\dd q_{00}=\dd q_{01}$, and then $62\,\dd q_{00}=0$. For player~$2$, \eqref{eq:dB} gives
+\begin{equation*}
+\dd W_s=(Y_{00}+6)\,\dd p_s+\tfrac12p\,\dd W_{00},\qquad \dd W_s=Y_{01}\,\dd p_s+\tfrac12p\,\dd W_{01}.
+\end{equation*}
+The difference is $24\,\dd p_s+\frac12p(\dd W_{00}-\dd W_{01})=0$, so $\dd p_{00}=\dd p_{01}$. The equations then give $\dd W_{00}=\dd W_{01}$ and $24\,\dd p_s=0$.
+
+\emph{Step 6: state $10$ is mixing.} If state $00$ were mixing too, \eqref{eq:same} would give $V_{00}=V_{10}$, against~\eqref{eq:54}. So $00$ is played in state $00$, and $V_{00}=X_{00}=98$, $W_{00}=Y_{00}=0$. Let $p,q,V,W$ belong to the state $10$. The action $1$ of player~$1$ is worth
+\begin{equation}
+\label{eq:step6}
+V=q\bigl(76+\tfrac12V\bigr),\qquad\text{that is}\qquad V=\frac{152q}{2-q}.
+\end{equation}
+
+If $11$ were played in state $01$, then $V_{01}=0$, and the action $0$ would give $V=98q-51(1-q)=149q-51$. With~\eqref{eq:step6}, $(149q-51)(2-q)=152q$, that is $149q^2-197q+102=0$. The discriminant is $197^2-4\cdot149\cdot102=38809-60792<0$.
+
+If state $01$ were mixing, \eqref{eq:same} would give $V_{01}=V$ and $q_{01}=q$, and the action $0$ would give $V=98q+(1-q)(-51+\frac12V)$, that is $\frac12(1+q)V=149q-51$. With~\eqref{eq:step6}, $76q(1+q)=(149q-51)(2-q)$, that is $225q^2-273q+102=0$. The discriminant is $273^2-4\cdot225\cdot102=74529-91800<0$.
+
+So $00$ is played in state $01$, and $V_{01}=98$, $W_{01}=0$, $X_{01}=-2$, $Y_{01}=-18$. The derivatives of the values vanish in the states $00$, $01$ and $11$. The action $0$ of player~$1$ is worth $V=98q-2(1-q)=100q-2$, and the actions $1$ and $0$ of player~$2$ are worth
+\begin{equation*}
+W=-18p,\qquad W=(1-p)\bigl(-6+\tfrac12W\bigr).
+\end{equation*}
+From these two equations $-18\,\dd p=(6-\frac12W)\,\dd p-9(1-p)\,\dd p$, that is $(15-\frac12W+9p)\,\dd p=0$, and since $-\frac12W=9p$ the factor is $15+18p>0$. So $\dd p=0$. For player~$1$, \eqref{eq:step6} gives $100\,\dd q=(76+\frac12V)\,\dd q+50q\,\dd q$, and with $\frac12V=50q-1$ this is $(25-100q)\,\dd q=0$. If $q=\frac14$, then $V=100q-2=23$, but $q(76+\frac12V)=\frac14\cdot87.5\ne23$, against~\eqref{eq:step6}. So $q\neq\frac14$ and
+$\dd q=0$.
+
+In all cases $\dd p=\dd q=0$ in every solution of~\eqref{eq:kernel}, and $\theta$ is regular by Lemma~\ref{lem:kernel}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{res:mixed_equilibria_unstable_refutation}]
+The game~\eqref{eq:game} with $m=1$ and $\delta=\frac12$ is a repeated potential game, and it is regular by Lemma~\ref{lem:regular-game}. The profile $\theta$ of Lemma~\ref{lem:example} is a mixed equilibrium. It satisfies the assumptions of Proposition~\ref{prop:one-state}, and $\alpha\beta<0$. Let $r>0$ and $\bar\tau>0$. By the
+proposition, for every small enough $\tau\in(0,\bar\tau)$ there is a rest point within distance $r$ of $\theta$ all of whose eigenvalues have negative real parts. It is not linearly unstable.
+\end{proof}
+
+\section{The Prisoners' dilemma with patient players}
+\label{sec:pd}
+
+The payoffs in~\eqref{eq:game} were chosen to make every equilibrium regular. We now show that the same effect occurs in the Prisoners' dilemma~\eqref{eq:pd}, the example of Cartea et al., for every $g>0$. Let $m=1$. For $x,y\in(0,1)$ let $\sigma(x,y)$ be the strategy profile in which
+both players play $C$ after $CC$ and $D$ after $DC$ and after $DD$, and in which, after $CD$, player~$1$ plays $C$ with probability $x$ and player~$2$ plays $C$ with probability $y$. So the players cooperate as long as nobody deviates. If player~$1$ deviates, or both do, they defect forever. If player~$2$ alone deviates, both randomise, and
+the players may return to cooperation.
+
+\begin{theorem}
+\label{res:prisoners_dilemma_mixed_learnable}
+Let $g>0$, $0\le\delta<1$ and $m=1$ in the repeated Prisoners' dilemma~\eqref{eq:pd}.
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+\item If
+\begin{equation}
+\label{eq:patience}
+4g(1-\delta)<\delta\bigl(1+g(1-\delta)\bigr),
+\end{equation}
+then there are $x\in(\frac12,1)$ and $y\in(0,1)$ such that $\sigma(x,y)$ is a regular mixed equilibrium with the following two properties. For every $r>0$ there is a $\tau_0>0$ such that for every $\tau\in(0,\tau_0)$ \SBRD{} has a rest point within distance $r$ of $\sigma(x,y)$. And there are $r>0$ and $\tau_0>0$ such that
+for every $\tau\in(0,\tau_0)$ every rest point within distance $r$ of $\sigma(x,y)$ is linearly stable.
+\item If $\sigma(x,y)$ is an equilibrium for some $x,y\in(0,1)$, then $4g(1-\delta)\le\delta(1+g(1-\delta))$.
+\end{enumerate}
+\end{theorem}
+
+Condition~\eqref{eq:patience} says that the players are patient. Divided by $1-\delta$, it reads
+\begin{equation}
+\label{eq:patience-L}
+4g<\delta(L+g),\qquad L=\frac1{1-\delta}.
+\end{equation}
+The right-hand side increases in $\delta$. At $\delta_0=(1+3g)/(2+3g)$ we have $L=2+3g$, $\delta_0L=L-1=1+3g$ and $g(1-\delta_0)<1$, so the inequality holds there, and it holds for all $\delta\in[\delta_0,1)$. For every $g>0$ there is thus a $\delta_0<1$ such that for all $\delta\in(\delta_0,1)$ the game has a mixed equilibrium with linearly stable rest points
+arbitrarily close to it for all small $\tau$. For $g=1$ the exact condition is $\delta>3-\sqrt5\approx0.764$. At $g=1$ and $\delta=0.9$ the proof gives the equilibrium with $x\approx0.886$ and $y\approx0.094$.
+
+Mixed equilibria of this game have been studied before. Doraszelski and Escobar~\cite[Example~2]{doraszelski2010} give a regular one in which both players mix after cooperation, for a description of the game with two states. Bhaskar et al.~\cite{bhaskar2008} have a continuum of equilibria that mix in every state, and Dutta and Siconolfi~\cite{dutta2010} study
+mixed equilibria with one-period memory in general. None of these works treats learning. Stable mixed equilibria are known for other games. In one-shot games, Hofbauer and Hopkins~\cite[Theorem~4.5]{hofbauer2005} have stable ones in rescaled zero-sum games, and Ellison and Fudenberg~\cite{ellison2000} show that some mixed
+equilibria are locally stable under smoothed fictitious play. For stochastic games, Geng et al.~\cite{geng2026} give a criterion for an actor-critic rule with entropy regularisation and compute a stable mixed equilibrium of a game of Matching Pennies with two states. Under gradient play, fully mixed equilibria of Markov potential games are unstable~\cite[Theorem~4]{zhang2021}; by
+Corollary~\ref{cor:pd} the game here is not of that class. Theorem~\ref{res:prisoners_dilemma_mixed_learnable} contrasts with the remark of Ashkenazi-Golan et al.~\cite[Section~6]{ashkenazigolan2026}, made about other learning rules, that
+strategies with indifferent players are not natural candidates for what algorithms learn.
+
+Under~\eqref{eq:patience} the game itself is not regular. Indeed, \eqref{eq:patience-L} gives $4g<\delta(L+g)=L-1+\delta g$, so $L-1>(4-\delta)g>g$, that is $\delta>g/(1+g)$, and Theorem~\ref{res:pure_equilibria_sbrd_stable}(iii) applies. The theorem therefore complements Theorem~\ref{res:mixed_equilibria_unstable_refutation}, in which the whole game is regular.
+
+\begin{proof}[Proof of Theorem~\ref{res:prisoners_dilemma_mixed_learnable}]
+We use the notation of Section~\ref{sec:mixed} with $C$ as the action $0$ and $D$ as the action $1$, so that the states $00,01,10,11$ are $CC,CD,DC,DD$.
+
+\emph{The conditions after $CD$.} Let $x,y\in(0,1)$ and consider $\sigma(x,y)$. After $CC$ the players cooperate forever and after $DC$ and $DD$ they defect forever. Hence $V_{CC}=W_{CC}=L$ and $V_s=W_s=0$ for $s=DC,DD$. We abbreviate $\nu_1=V_{CD}$ and $\nu_2=W_{CD}$. After $CD$, the actions $C$ and $D$ of player~$1$ are worth
+\begin{equation*}
+A^0=yL+(1-y)(-g+\delta\nu_1),\qquad A^1=(1+g)y,
+\end{equation*}
+since $1+\delta L=L$, and those of player~$2$ are worth
+\begin{equation*}
+B^0=xL-(1-x)g,\qquad B^1=x(1+g+\delta\nu_2).
+\end{equation*}
+If player~$1$ is indifferent, then $\nu_1=A^1=(1+g)y$, and indifference means $\xi(y)=0$ with
+\begin{equation*}
+\xi(y)=yL+(1-y)\bigl(-g+\delta(1+g)y\bigr)-(1+g)y .
+\end{equation*}
+If player~$2$ is indifferent, then $\nu_2=B^0=xL-(1-x)g$, and indifference means $\psi(x)=0$ with
+\begin{equation}
+\label{eq:psi}
+\psi(x)=xL-(1-x)g-x\bigl(1+g+\delta(xL-(1-x)g)\bigr)=\delta(L+g)\,x(1-x)-g .
+\end{equation}
+For the last equality we used $L-1=\delta L$: the terms are $x(L-1)-g-\delta x^2L+\delta x(1-x)g$, and $x\delta L-\delta x^2L=\delta Lx(1-x)$.
+
+\emph{Part (ii).} If $\sigma(x,y)$ with $x,y\in(0,1)$ is an equilibrium, player~$2$ is indifferent after $CD$, so $\psi(x)=0$. Since $x(1-x)\le\frac14$, we get $g\le\frac14\delta(L+g)$. Multiplication by $4(1-\delta)$ gives the assertion.
+
+\emph{The equilibrium of part (i).} Assume~\eqref{eq:patience-L}. Then $\delta(L+g)>0$, and the equation $x(1-x)=g/(\delta(L+g))$ has a right-hand side in $(0,\frac14)$. It has exactly one root $x\in(\frac12,1)$, which we take. The function $\xi$ is a quadratic polynomial with leading coefficient $-\delta(1+g)<0$, so it is strictly concave. We have $\xi(0)=-g<0$ and
+$\xi(1)=L-1-g>0$, as shown before the proof. So $\xi$ has exactly one root $y$ in $(0,1)$. With these $x$ and $y$ both players are indifferent after $CD$.
+
+In the other states both players strictly prefer what they do. After $CC$ the opponent plays $C$. Player~$1$ loses $L-(1+g)>0$ by playing $D$. Player~$2$ loses $L-(1+g+\delta\nu_2)$. Since $B^0=B^1$, this is
+$L-\frac1x\bigl(xL-(1-x)g\bigr)=\frac{1-x}xg>0$. After $DC$ and $DD$ the opponent plays $D$. By playing $C$, player~$1$ gains $-g+\delta\nu_1$. From $\xi(y)=0$ we get $(1-y)(-g+\delta\nu_1)=-y(L-1-g)<0$, so this is a loss. Player~$2$ gains $-g<0$ by playing $C$. So $\sigma(x,y)$ is an equilibrium by Lemma~\ref{lem:one-shot}. Its only mixing state is $CD$, the
+other three states are pure, and the profiles played in them are $CC$, $DD$ and $DD$. It is mixed, since $0<x<1$.
+
+\emph{The slopes.} By definition, the slope $\alpha$ is the derivative of the gain $A^0-A^1$ after $CD$ with respect to $y$, when $\nu_1$ adjusts and $x$ is fixed. The value is $\nu_1=xA^0+(1-x)A^1=A^1+x(A^0-A^1)$, and $A^1=(1+g)y$ does not depend on $\nu_1$. So $\nu_1$ has the derivative $(1+g)+x\alpha$. In $\xi$ the value $\nu_1$ is
+replaced by $(1+g)y$, whose derivative is $1+g$, and $\nu_1$ enters $A^0$ with the coefficient $\delta(1-y)$. The derivatives of $A^0-A^1$ and of $\xi$ therefore differ by $\delta(1-y)x\alpha$:
+\begin{equation*}
+\alpha=\xi'(y)+\delta(1-y)x\,\alpha,\qquad\text{that is}\qquad\alpha=\frac{\xi'(y)}{1-\delta x(1-y)} .
+\end{equation*}
+Since $\xi$ is concave with $\xi(y)=0$ and $\xi(1)>0$, we have $\xi'(y)\ge\xi(1)/(1-y)>0$, so $\alpha>0$.
+
+For player~$2$, $\nu_2=yB^0+(1-y)B^1=B^0-(1-y)(B^0-B^1)$, where $B^0$ does not depend on $\nu_2$, and $\nu_2$ enters $B^0-B^1$ with the coefficient $-\delta x$. In $\psi$ the value $\nu_2$ is replaced by $B^0$. In the same way
+\begin{equation*}
+\beta=\psi'(x)+\delta x(1-y)\,\beta,\qquad\text{that is}\qquad\beta=\frac{\psi'(x)}{1-\delta x(1-y)}=\frac{\delta(L+g)(1-2x)}{1-\delta x(1-y)} .
+\end{equation*}
+This is negative because $x>\frac12$. So $\alpha\beta<0$, and Proposition~\ref{prop:one-state} gives the regularity of $\sigma(x,y)$ and the two properties in~(i).
+\end{proof}
+
+The sign of $\beta$ has an interpretation. After $CD$, a higher probability $x$ of cooperation by player~$1$ makes cooperation more attractive for player~$2$ through the chance of returning to $CC$. But it also raises the value of the state $CD$ itself, in which player~$2$ defects against a cooperating opponent, and $CD$ is repeated when player~$2$ defects. For
+$x>\frac12$ the second effect is the stronger one. Player~$1$ cooperates more if player~$2$ does so, and player~$2$ cooperates less if player~$1$ cooperates more. This is the pattern of Matching Pennies, in a game whose stage game has a potential.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+An exact potential of the stage game says less about learning in the repeated game than it does about learning without recall. With recall and $\delta>0$, it extends to a potential of the repeated game only if the payoffs of the players agree up to constants
+(Theorem~\ref{res:markov_potential_characterisation}). Without such an extension, solutions of the smoothed best response dynamics need not converge to rest points (Theorem~\ref{res:sbrd_convergence_repeated_potential_refutation}). Near strict equilibria, no potential is needed: for small perturbations each has a rest point that attracts a ball
+of fixed radius (Theorem~\ref{res:pure_equilibria_sbrd_stable}). Near mixed equilibria the potential does not decide between stability and instability, because continuation values can reverse the effect that one player's behaviour has on the other's incentives (Theorems~\ref{res:mixed_equilibria_unstable_refutation}
+and~\ref{res:prisoners_dilemma_mixed_learnable}).
+
+These results are about the differential equation. The learning process itself is random, and several questions about it are open. Does state-dependent smooth fictitious play converge with probability one in every repeated potential game? Theorem~\ref{res:sbrd_convergence_repeated_potential_refutation} removes the argument by convergence of \SBRD{}, but it does not exhibit a
+learning process that fails to converge. Does the process converge with positive probability to the rest point near a given strict equilibrium, in every game with bounded recall? A theorem of Bena\"im~\cite[Theorem~7.3]{benaim1999} gives such a conclusion for an attractor of the limiting equation, provided that the basin of the attractor can be reached and that the process
+follows the equation closely enough. By Theorem~\ref{res:pure_equilibria_sbrd_stable} the rest point is such an attractor, so the two conditions remain to be checked. For actor-critic learning, Possnig~\cite{possnig2026} shows that asymptotically stable rest points are reached with positive probability and linearly unstable ones are not. A corresponding theorem for
+smooth fictitious play would turn Theorem~\ref{res:prisoners_dilemma_mixed_learnable} into a statement about learned behaviour.
+
+Other questions concern the dynamics. The example of Section~\ref{sec:cycle} has three players and one value of $\tau$. Are there two-player repeated potential games with a solution that does not converge to rest points, and can this happen for arbitrarily small $\tau$? For mixed equilibria, Proposition~\ref{prop:one-state} decides the case of one mixing state when the
+slopes have opposite signs. It would be of interest to have a criterion for equilibria that mix in several states, for recall $m\ge2$, and for more than two players or actions, and to know whether there is a natural class of repeated potential games in which all mixed equilibria are unstable after all.
