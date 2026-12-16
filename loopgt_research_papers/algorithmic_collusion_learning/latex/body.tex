@@ -43,11 +43,16 @@ potential belongs to the game without perturbation. The dynamics belong to the p
 each player is also paid for the entropy of their own mixed actions. Cartea et al.\ state that
 the perturbed game then has a potential as well (their Lemma~2), and that this perturbed potential yields a
 strict Lyapunov function of \SBRD{}, a function that increases along every solution that is not at rest
-(their Proposition~1). On these statements they build two theorems: the learning process converges with
-probability one in repeated potential games (their Theorem~2), and, if moreover all
-equilibria are regular, it converges with positive probability to a rest point near any
-given pure equilibrium (their Theorem~3). Here an equilibrium is \emph{regular} if the
-equilibrium conditions determine it to first order, and a game is regular if all its equilibria are.
+(their Proposition~1).
+
+On these statements they build two theorems about the learning process, both for small perturbations. Their Theorem~2
+says that in a repeated potential game there is, for every $\eps>0$, a threshold for $\tau$ below which play converges with
+probability one to a connected set of $\eps$-subgame perfect equilibria, the profiles in which no player can gain more than
+$\eps$ by a deviation, in any state. Their Theorem~3 assumes moreover that all equilibria are regular. It says that for small $\tau$ play converges with positive
+probability to a rest point near any given pure equilibrium. Here an equilibrium is \emph{regular} if the
+equilibrium conditions determine it to first order, and a game is regular if all its equilibria are. From Theorem~3 they
+derive the folk theorem of their title, a folk theorem for learning (their Theorem~4). It is about feasible payoff profiles in which every player gets more than
+the pure minmax payoff, the lowest payoff to which the others can hold a player with pure actions. Their Corollary~1 is about Nash reversion, where the players repeat a given action profile if it was played last and play an equilibrium of the stage game otherwise.
 
 Which stochastic games are Markov potential games is a question of its own. Leonardos et
 al.~\cite{leonardos2021} and Zhang, Ren and Li~\cite{zhang2021} give sufficient
@@ -82,7 +87,7 @@ of~\cite{cartea2026}.
 
 A potential of the unperturbed game is not yet one of the perturbed game. With recall, a player's action today can
 determine whether another player mixes tomorrow. It then changes the entropy that the other player is paid for, but not
-the player's own. Our Proposition~\ref{prop:perturbed} turns this remark into a short proof that, for $m\ge1$, $\delta>0$ and at least two
+the player's own. Our Proposition~\ref{prop:perturbed} turns this observation into a short proof that, for $m\ge1$, $\delta>0$ and at least two
 actions, no repeated potential game has a potential once payoffs are perturbed, not even if all players have the same stage
 payoff. The perturbed potential from which Cartea et al.\ obtain their Lyapunov function thus exists only without recall or without
 weight on the future, and in these two cases it does increase along the dynamics.
@@ -90,7 +95,9 @@ weight on the future, and in these two cases it does increase along the dynamics
 Theorem~\ref{res:sbrd_convergence_repeated_potential_refutation} shows that without a potential convergence itself
 can fail. There are a repeated potential game and a perturbation $\tau>0$ for which a
 solution of \SBRD{} does not converge to the set of rest points. Our example has three players,
-two actions, $m=1$ and $\delta=\tau=\frac12$.
+two actions, $m=1$ and $\delta=\tau=\frac12$. It has one fixed perturbation and is about the dynamics, whereas
+Theorem~2 of Cartea et al.\ is about the learning process when $\tau$ is small. The example therefore removes the general argument
+by which they prove their theorem, the convergence of all solutions of \SBRD{} to rest points, and it does not contradict the theorem itself.
 
 Theorem~\ref{res:pure_equilibria_sbrd_stable} shows what survives. It uses no potential, and it
 requires regularity only of the equilibrium in question, not of the game. Every regular
@@ -101,8 +108,14 @@ stable, and every solution $x(t)$ that starts in the ball satisfies
 \norm{x(t)-p}\le e^{-ct}\,\norm{x(0)-p}\qquad(t\ge0)
 \end{equation*}
 for some $c>0$. In the Prisoners' dilemma with $m=1$ and $\delta>g/(1+g)$ this applies to Nash
-reversion, the strategy that cooperates after mutual cooperation and defects otherwise, although
+reversion, which here means to cooperate after mutual cooperation and to defect otherwise, although
 this game has equilibria that are not regular.
+
+This bears on the folk theorem for learning, which Cartea et al.\ derive from their Theorem~3. Their proof of Theorem~3 goes through their
+Lemmas~1 and~2 and their Proposition~1, and the potentials that these provide do not exist in general, by our Theorem~\ref{res:markov_potential_characterisation}
+and Proposition~\ref{prop:perturbed}. Our Theorem~\ref{res:pure_equilibria_sbrd_stable} does not need these potentials. It supplies the part of their theorem that concerns the dynamics,
+for every regular pure equilibrium. What is left for the learning process are the two conditions of a theorem of
+Bena\"im~\cite[Theorem~7.3]{benaim1999} on convergence to an attractor with positive probability. We state them in Section~\ref{sec:conclusion}.
 
 Theorems~\ref{res:mixed_equilibria_unstable_refutation}
 and~\ref{res:prisoners_dilemma_mixed_learnable} are about mixed equilibria. A rest point is linearly
@@ -111,20 +124,23 @@ has a positive real part. The former theorem refutes
 the conjecture in the sense of linear stability: a regular repeated potential game has a
 mixed equilibrium with rest points arbitrarily close to it, for arbitrarily small $\tau$, that
 are not linearly unstable. The latter theorem treats the
-Prisoners' dilemma with $m=1$. If
+Prisoners' dilemma with $m=1$ and a particular kind of profile. Both players cooperate after mutual cooperation. They defect after mutual defection, and also
+if player~$1$ alone has defected. If player~$2$ alone has defected, both randomise. If
 \begin{equation*}
 4g(1-\delta)<\delta\bigl(1+g(1-\delta)\bigr),
 \end{equation*}
-which holds for every $g>0$ once the players are patient enough, then there is a regular mixed equilibrium
+which holds for every $g>0$ once the players are patient enough, then some profile of this kind is a regular mixed equilibrium
 such that, for all small $\tau$, rest points of \SBRD{} exist near it and all of them are linearly stable.
-The inequality cannot be relaxed beyond equality for equilibria of this form.
+Up to equality, the inequality is also necessary for a profile of this kind to be an equilibrium. Under this
+inequality the game itself is not regular, as we show in Section~\ref{sec:pd}. The Prisoners' dilemma thus lies outside the conjecture, which is about regular games and is refuted by
+Theorem~\ref{res:mixed_equilibria_unstable_refutation} alone.
 
 \paragraph{Why these results hold.}
 A potential records the sum of the gains along a sequence of unilateral changes, and this sum must vanish
 around a cycle. With recall, a player can make their own later actions depend on what another
 player does now. We let one player deviate while another reacts, with one period of delay, to the
 deviation. Around the resulting cycle the immediate gains cancel and the later ones do not, unless the
-two players have the same interests. The difficulty was to find a cycle that isolates the difference of interests.
+payoffs of the two players change by the same amount when the second one reacts. The difficulty was to find a cycle that isolates this comparison.
 
 For the failure of convergence, the difficulty is that \SBRD{} lives in a space of high dimension and
 its solutions are hard to follow. We choose a game with so much symmetry that a plane is invariant, and
@@ -391,7 +407,8 @@ potential game if and only if at least one of the following holds:
 \end{enumerate}
 \end{theorem}
 
-For the Prisoners' dilemma, condition (c) singles out one value of $g$.
+If condition (c) holds, we say that the players have \emph{common interests}. Their stage payoffs may then still differ by constants. If the constants are zero, all players have the same
+stage payoff. For the Prisoners' dilemma, condition (c) singles out one value of $g$.
 
 \begin{corollary}
 \label{cor:pd}
@@ -516,15 +533,15 @@ positive probabilities.
 
 Cartea et al.~\cite[Lemma~2]{cartea2026} state that $\G(\tau)$ inherits a potential from $\G(0)$, and their Proposition~1 takes the Lyapunov function of \SBRD{} from it. By our
 Proposition~\ref{prop:perturbed} above, this argument does not apply to games with $m\ge1$ and $\delta>0$, and common interests are no exception. A Lyapunov function of another
-form may still exist there. Whether all solutions of \SBRD{} converge to the set of rest points under condition~(c) is an open question, to which we return in
+form may still exist there. Whether all solutions of \SBRD{} converge to the set of rest points when the players have common interests is an open question, to which we return in
 Section~\ref{sec:conclusion}. Outside the three cases of Theorem~\ref{res:markov_potential_characterisation}, convergence can fail, as the next section shows.
 
 \section{A solution that does not converge to rest points}
 \label{sec:cycle}
 
 Cartea et al.~\cite{cartea2026} assert, through their Lemmas~1 and~2 and their Proposition~1, that \SBRD{} has a strict Lyapunov function in every repeated potential game.
-Every solution would then converge to the set of rest points. Section~\ref{sec:potential} has shown that the potentials on which this argument relies are missing when $m\ge1$ and $\delta>0$, unless interests
-are common, and that the perturbed game has none even then. This leaves open whether the conclusion is true for another reason. The following theorem shows that it is not true for the whole class.
+Every solution would then converge to the set of rest points. Section~\ref{sec:potential} has shown that the potentials on which this argument relies are missing when $m\ge1$ and $\delta>0$, unless the players have
+common interests, and that the perturbed game has none even then. This leaves open whether the conclusion is true for another reason. The following theorem shows that it is not true for the whole class.
 
 \begin{theorem}
 \label{res:sbrd_convergence_repeated_potential_refutation}
@@ -684,6 +701,17 @@ of rest points is closed, because $\BR(\frac12;\cdot)$ is continuous. So $\theta
 Figure~\ref{fig:portrait} shows the directions of motion on the plane and the orbit of the proof. The proof does not need the closed curve, but the picture explains the mechanism. When coordination after unanimous profiles is better than after others ($X>Z$),
 unanimity is valuable, $K$ is large, and both degrees of coordination rise, $X$ quickly and $Z$ slowly. As $Z$ catches up, unanimity loses its extra value, $K$ falls, and coordination breaks down, again faster after unanimous profiles. When $X$ and $Z$ are both low
 and close to each other, the direct payoff $\ell$ from unanimity makes them rise again.
+
+The example has one fixed perturbation. A change of units carries it to every other one.
+
+\begin{remark}
+\label{rem:scaling}
+\emph{For every $\tau>0$, the game~\eqref{eq:majority-game} with all payoffs multiplied by $2\tau$, $m=1$ and $\delta=\frac12$ is a repeated potential game in which \SBRD{} with the perturbation $\tau$ has a solution that does not converge to the set of
+rest points.} To see this, multiply all stage payoffs and the perturbation parameter of a repeated game by the same number $c>0$. The entropy cost is then multiplied by $c$, so by the Bellman equation~\eqref{eq:bellman} and by~\eqref{eq:action-value} all values and action values are multiplied
+by $c$. In~\eqref{eq:logit} the factor cancels. The smoothed best response, the weights and hence \SBRD{} do not change. For $c=2\tau$ the perturbation $\frac12$ of Theorem~\ref{res:sbrd_convergence_repeated_potential_refutation} becomes $\tau$.
+\end{remark}
+
+Consequently, no threshold for $\tau$ below which all solutions converge to the set of rest points can be the same for all repeated potential games. Whether each repeated potential game has a threshold of its own is open, and we return to this question in Section~\ref{sec:conclusion}.
 
 \section{Pure equilibria attract}
 \label{sec:pure}
@@ -903,7 +931,8 @@ There are a regular repeated potential game and a mixed equilibrium $\theta$ of 
 
 So linear instability, which would keep the learning process away from all rest points near $\theta$, is not a general property of mixed equilibria in this class. Whether the process itself can converge to such a mixed equilibrium remains open, and we return to this question in Section~\ref{sec:conclusion}.
 
-With recall, the gain of a player depends on the other's mixed action through two channels: the stage payoff and the continuation values. The second one need not respect the symmetry that the potential gives to the first. If it
+With recall, the mixed action of the other player acts on the gain of a player through two channels. It changes the probabilities of the current action profiles, each of which is worth a stage payoff now and a continuation value later, and it changes the continuation values themselves.
+The second channel need not respect the symmetry that a potential gives to the stage payoffs. If it
 reverses the sign of $\alpha'$ but not that of $\beta'$, the eigenvalues become $-1\pm i\sqrt{\abs{\alpha'\beta'}}/\tau$, and the instability is gone. We now make this precise for two players, two actions and recall $m=1$.
 The result is a criterion, Proposition~\ref{prop:one-state}, that we use for Theorem~\ref{res:mixed_equilibria_unstable_refutation} and again in Section~\ref{sec:pd}.
 
@@ -986,7 +1015,8 @@ therefore change by $\dd g^1=\alpha\,\dd q$ and $\dd g^2=\beta\,\dd p$ with
 \beta&=Y_{00}-Y_{01}-Y_{10}+Y_{11}+\frac{\delta\zeta_2e_2}{1-\delta w_*}.
 \end{aligned}
 \end{equation}
-We call $\alpha$ and $\beta$ the \emph{slopes} of $\theta$. The first four terms are the direct effect, which has the same sign for both players in a game without recall that has a potential. The fraction is the effect of the continuation value. A change of a player's own mixed action has
+We call $\alpha$ and $\beta$ the \emph{slopes} of $\theta$. The first four terms are the \emph{direct effect}, which holds the continuation values fixed. It is not the effect of the stage payoffs alone, because the numbers $X_{ab}$ and $Y_{ab}$ contain the continuation values at $\theta$. The fraction is the effect of the change of the continuation value.
+If $\delta=0$, only the stage payoffs remain, and a potential $\varphi$ makes the two slopes equal: both are $\varphi(0,0)-\varphi(0,1)-\varphi(1,0)+\varphi(1,1)$. A change of a player's own mixed action has
 no effect on their own value to first order, because the gain is zero.
 
 \begin{proposition}
@@ -1116,7 +1146,10 @@ $e_1=\frac13\cdot100+\frac23\cdot95=\frac{290}3$, $\zeta_1=-\frac25$, $e_2=\frac
 \end{equation*}
 \end{proof}
 
-The direct effects $5$ and $27$ have the same sign, as they must in a potential game. The continuation value of player~$1$ reverses the sign of the first one: if player~$2$ plays $0$ more often after $10$, the state $10$ becomes more valuable for player~$1$, and this favours the action $1$, which keeps the play there.
+The stage payoffs alone would give the effect $24$ for both players, and the continuation values at $\theta$ turn these numbers into the direct effects $5$ and $27$. That the direct effects still have the same sign is due to the pure states. In the mixing state player~$1$ is indifferent, so $X_{00}-X_{10}$ and $X_{01}-X_{11}$ have opposite signs, and their difference, the direct effect for player~$1$,
+has the sign of $X_{00}-X_{10}$. In the same way, the direct effect for player~$2$ has the sign of $Y_{00}-Y_{01}$. Consider the $2\times2$ game with the payoffs $X_{ab}$ and $Y_{ab}$. If the two signs were opposite, the best replies in this game would run around in a circle, and it would have no equilibrium in pure actions. But in a pure state the players play a strict equilibrium of this game.
+
+The change of the continuation value of player~$1$ reverses the sign of the first slope: if player~$2$ plays $0$ more often after $10$, the state $10$ becomes more valuable for player~$1$, and this favours the action $1$, which keeps the play there.
 
 \subsection{All equilibria of the game are regular}
 
@@ -1276,7 +1309,7 @@ equilibria are locally stable under smoothed fictitious play. For stochastic gam
 Corollary~\ref{cor:pd} the game here is not of that class. Theorem~\ref{res:prisoners_dilemma_mixed_learnable} contrasts with the remark of Ashkenazi-Golan et al.~\cite[Section~6]{ashkenazigolan2026}, made about other learning rules, that
 strategies with indifferent players are not natural candidates for what algorithms learn.
 
-Under~\eqref{eq:patience} the game itself is not regular. Indeed, \eqref{eq:patience-L} gives $4g<\delta(L+g)=L-1+\delta g$, so $L-1>(4-\delta)g>g$, that is $\delta>g/(1+g)$, and Theorem~\ref{res:pure_equilibria_sbrd_stable}(iii) applies. The theorem therefore complements Theorem~\ref{res:mixed_equilibria_unstable_refutation}, in which the whole game is regular.
+Under~\eqref{eq:patience} the game itself is not regular. Indeed, \eqref{eq:patience-L} gives $4g<\delta(L+g)=L-1+\delta g$, so $L-1>(4-\delta)g>g$, that is $\delta>g/(1+g)$, and Theorem~\ref{res:pure_equilibria_sbrd_stable}(iii) applies. The game thus lies outside the conjecture of Cartea et al., which is about regular games. The theorem complements Theorem~\ref{res:mixed_equilibria_unstable_refutation}, in which the whole game is regular and which alone refutes the conjecture.
 
 \begin{proof}[Proof of Theorem~\ref{res:prisoners_dilemma_mixed_learnable}]
 We use the notation of Section~\ref{sec:mixed} with $C$ as the action $0$ and $D$ as the action $1$, so that the states $00,01,10,11$ are $CC,CD,DC,DD$.
@@ -1329,18 +1362,24 @@ $x>\frac12$ the second effect is the stronger one. Player~$1$ cooperates more if
 \section{Conclusion}
 \label{sec:conclusion}
 
-An exact potential of the stage game says less about learning in the repeated game than it does about learning without recall. With recall and $\delta>0$, it extends to a potential of the unperturbed repeated game only if the payoffs of the players agree up to constants
+An exact potential of the stage game says less about learning in the repeated game than it does about learning without recall. With recall and $\delta>0$, it extends to a potential of the unperturbed repeated game only if the players have common interests, that is, if their payoffs agree up to constants
 (Theorem~\ref{res:markov_potential_characterisation}), and to one of the perturbed game not even then (Proposition~\ref{prop:perturbed}). Without common interests, solutions of the smoothed best response dynamics need not converge to rest points (Theorem~\ref{res:sbrd_convergence_repeated_potential_refutation}). Near strict equilibria, no potential is needed: for small perturbations each has a rest point that attracts a ball
 of fixed radius (Theorem~\ref{res:pure_equilibria_sbrd_stable}). Near mixed equilibria the potential does not decide between stability and instability, because continuation values can reverse the effect that one player's behaviour has on the other's incentives (Theorems~\ref{res:mixed_equilibria_unstable_refutation}
 and~\ref{res:prisoners_dilemma_mixed_learnable}).
 
-These results are about the differential equation. The learning process itself is random, and several questions about it are open. Does state-dependent smooth fictitious play converge with probability one in every repeated potential game? Theorem~\ref{res:sbrd_convergence_repeated_potential_refutation} removes the argument by convergence of \SBRD{}, but it does not exhibit a
-learning process that fails to converge. Does the process converge with positive probability to the rest point near a given strict equilibrium, in every game with bounded recall? A theorem of Bena\"im~\cite[Theorem~7.3]{benaim1999} gives such a conclusion for an attractor of the limiting equation, provided that the basin of the attractor can be reached and that the process
-follows the equation closely enough. By Theorem~\ref{res:pure_equilibria_sbrd_stable} the rest point is such an attractor, so the two conditions remain to be checked. For actor-critic learning, Possnig~\cite{possnig2026} shows that asymptotically stable rest points are reached with positive probability and linearly unstable ones are not.
+These results are about the differential equation. The learning process itself is random, and several questions about it are open. The first is the one that Theorem~2 of Cartea et al.\ addresses. Is there, for every repeated potential game and every $\eps>0$, a threshold $\tilde\tau>0$ such that for every $\tau\in(0,\tilde\tau)$ state-dependent smooth fictitious play converges with probability one to a connected set of
+$\eps$-subgame perfect equilibria? Their proof uses the convergence of all solutions of \SBRD{} to rest points, and our Theorem~\ref{res:sbrd_convergence_repeated_potential_refutation} shows that this convergence does not hold in general. By Remark~\ref{rem:scaling}, an argument through the dynamics would have to use that $\tau$ is small in comparison with the payoffs of the game.
+
+The second question is about pure equilibria, and the folk theorem for learning depends on it. Does the process converge with positive probability to the rest point near a given regular pure equilibrium, in every game with bounded recall? A theorem of Bena\"im~\cite[Theorem~7.3]{benaim1999} gives such a conclusion for an attractor of the limiting equation, provided that the basin of the attractor can be reached and that the process
+follows the equation closely enough. By Theorem~\ref{res:pure_equilibria_sbrd_stable} the rest point is such an attractor, whether or not the game has a potential, so the two conditions remain to be checked. If they hold, the conclusion of Theorem~3 of Cartea et al., from which they derive their folk theorem, follows without the potentials of their Lemmas~1 and~2.
+For actor-critic learning, Possnig~\cite{possnig2026} shows that asymptotically stable rest points are reached with positive probability and linearly unstable ones are not.
 
 The same gap between the equation and the process remains for mixed equilibria. Theorem~\ref{res:mixed_equilibria_unstable_refutation} refutes the conjecture of Cartea et al.\ in its form for the linear stability of \SBRD{}. Can the learning process itself converge, with positive probability, to a rest point near a mixed equilibrium, in the
 game of Theorem~\ref{res:mixed_equilibria_unstable_refutation} or in the Prisoners' dilemma of Theorem~\ref{res:prisoners_dilemma_mixed_learnable}? A theorem like Possnig's for smooth fictitious play would turn the linear stability in Theorem~\ref{res:prisoners_dilemma_mixed_learnable} into a statement about learned behaviour.
 
-Other questions concern the dynamics. Do all solutions of \SBRD{} converge to the set of rest points when the players have the same stage payoff, with $m\ge1$ and $\delta>0$? The unperturbed game then has a potential and the perturbed game has none, so
-an answer needs either a Lyapunov function that is not a potential or an example like that of Section~\ref{sec:cycle}. The example of Section~\ref{sec:cycle} has three players and one value of $\tau$. Are there two-player repeated potential games with a solution that does not converge to rest points, and can this happen for arbitrarily small $\tau$? For mixed equilibria, Proposition~\ref{prop:one-state} decides the case of one mixing state when the
-slopes have opposite signs. It would be of interest to have a criterion for equilibria that mix in several states, for recall $m\ge2$, and for more than two players or actions, and to know whether there is a natural class of repeated potential games in which all mixed equilibria are unstable after all.
+Other questions concern the dynamics. Does every repeated potential game have a threshold for $\tau$ below which all solutions of \SBRD{} converge to the set of rest points? By Remark~\ref{rem:scaling} such a threshold has to depend on the game. The example of Section~\ref{sec:cycle} has three players. Are there two-player repeated potential games with a solution that does not converge to rest points?
+Do all solutions converge to the set of rest points, for every $\tau>0$, when the players have common interests, with $m\ge1$ and $\delta>0$? The unperturbed game then has a potential and the perturbed game has none, so
+an answer needs either a Lyapunov function that is not a potential or an example like that of Section~\ref{sec:cycle}.
+
+For mixed equilibria, Proposition~\ref{prop:one-state} gives a criterion for two players with two actions and recall one. It decides the case in which there is exactly one mixing state, all other states are pure, the profile that the mixing state records is not played in any pure state, and the slopes have opposite signs. Open cases are those in which
+the slopes have the same sign, in which that profile is played in some pure state, so that the values of the pure states move as well, or in which players randomise in several states or only one of them randomises in a state. It would also be of interest to have a criterion for recall $m\ge2$ and for more than two players or actions, and to know whether there is a natural class of repeated potential games in which all mixed equilibria are unstable after all.
