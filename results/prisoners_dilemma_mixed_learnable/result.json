@@ -5,7 +5,7 @@
   "result_class": "property",
   "claim": "In the repeated Prisoners' dilemma of Cartea, Chang, Penalva and Waldon (2026), Appendix B, with recall 1, gain g > 0 and delta in [0, 1) with 4g(1-delta) < delta(1+g(1-delta)), so for every g > 0 once delta is close to 1, the profile that plays C after CC, D after DC and DD and suitable mixed actions after CD is a regular subgame perfect equilibrium that is not pure; for small tau the learning dynamics (SBRD) have rest points near it, and all rest points near it are linearly stable.",
   "trust_level": "L1",
-  "status": "candidate",
+  "status": "verified",
   "lean_theorem": "LoopGT.AlgorithmicCollusion.PrisonersDilemmaMixedLearnable.prisonersDilemmaMixedLearnable",
   "certificates": [],
   "review_verdict": "APPROVE",

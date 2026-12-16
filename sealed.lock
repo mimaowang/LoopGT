@@ -2451,6 +2451,27 @@
       ],
       "sealed_at": "2026-12-16T02:25:20+00:00"
     },
+    "algorithmic_collusion:prisoners_dilemma_mixed_learnable": {
+      "domain": "algorithmic_collusion",
+      "files": {
+        "domains/algorithmic_collusion/claims/prisoners_dilemma_mixed_learnable.json": "d4d667cfe70640449a04f4710888c3dc1aa97dedc8e11ae1a98ab71e0dfc8ddd",
+        "lean/LoopGT/Domains/AlgorithmicCollusion/Claims/PrisonersDilemmaMixedLearnable.lean": "19b7e705575189ca4ed58b249128c3f1dfc87b8396367a5be6455c1397b59ef6"
+      },
+      "imports": {
+        "lean/LoopGT/Domains/AlgorithmicCollusion/Challenges/MixedEquilibriaUnstable.lean": "867b97c5935dc414ff1888da4a2e1152275790e6abf9b7357d405dd597bd3a0a",
+        "lean/LoopGT/Domains/AlgorithmicCollusion/Setup.lean": "dbd5b0b04614c654d308e75e12db518bf42a793422352365ddc26dc005c37501"
+      },
+      "kind": "claim",
+      "review": {
+        "backend": "claude-code",
+        "endpoint": null,
+        "file": "results/prisoners_dilemma_mixed_learnable/review.md",
+        "model": "claude-opus-5-5",
+        "run_id": "20261216T085658Z-reviewer-claude-code-7456",
+        "sha256": "c52a0dd404cdd430aad7992638a88e78f1983b791ba8298be5ffb51645d7ed0d"
+      },
+      "sealed_at": "2026-12-16T09:20:06+00:00"
+    },
     "algorithmic_collusion:sbrd_convergence_repeated_potential_refutation": {
       "derived": {
         "axioms": [
