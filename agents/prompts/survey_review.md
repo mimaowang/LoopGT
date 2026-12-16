@@ -47,7 +47,10 @@ in `notes/` or in `runs/`.
 
 Drop a new question that fails one of these, and give the reason: the
 result that answers it, with its citation; the standard argument; the
-result it restates; what is vague; or why it is on another model. Keep
+result it restates; what is vague; or why it is on another model. If your
+own argument answers it and you found no source that does, write the argument
+in the question's section, step by step, and say what you did not check: the
+operator can have it developed as a claim (`auto-research --lead`). Keep
 every question that the register holds, and write in your review what is
 wrong with it, for the next survey.
 

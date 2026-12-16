@@ -88,6 +88,14 @@ review that the operator names, whatever the claim's last review says
 is a later round, reviewed as usual. A round that changes another claim is a
 problem, and then no Reviewer starts.
 
+A claim the operator asked for
+==============================
+
+With ``lead`` the Researcher of the first round develops the answer that the
+survey's review gives to a question it dropped, not a claim of its own choice
+(``leads``). On a branch that already holds a claim the round goes on with that
+claim, as without it.
+
 The round limit
 ===============
 
@@ -123,6 +131,7 @@ from loopgt.launcher import runner
 from loopgt.pipelines import claim_review
 from loopgt.pipelines import delivery
 from loopgt.pipelines import interruption
+from loopgt.pipelines import leads
 from loopgt.pipelines import new_review
 from loopgt.pipelines import pipeline
 from loopgt.pipelines import research_outcome
@@ -134,7 +143,8 @@ RESEARCHER_ROLE = 'researcher'
 def researcher_task(domain: str,
                     re_review: str | None = None,
                     earlier: Sequence[research_outcome.ResearchOutcome] = (),
-                    revise: revision.Revision | None = None) -> str:
+                    revise: revision.Revision | None = None,
+                    lead: leads.Lead | None = None) -> str:
     """Returns the Researcher's task for one unattended round.
 
     Args:
@@ -143,6 +153,8 @@ def researcher_task(domain: str,
             instead of developing a claim.
         earlier: The candidates this invocation already finished.
         revise: What to revise, instead of developing a claim.
+        lead: The claim to develop, instead of one that the Researcher
+            chooses.
     """
     if revise:
         first = revise.instruction(domain)
@@ -158,8 +170,8 @@ def researcher_task(domain: str,
         first = (
             f'Domain: {domain}. Follow agents/prompts/research_loop.md for one '
             'unattended round: if this branch already holds a claim whose last '
-            'review says REVISE, run that claim\'s next round; otherwise '
-            'develop one new claim.')
+            'review says REVISE, run that claim\'s next round; otherwise ' +
+            (lead.instruction() if lead else 'develop one new claim') + '.')
     parts = [
         first + ' Stop after the round\'s research commit, with nothing left '
         'uncommitted. Start no Reviewer and write no review file: when your '
@@ -168,6 +180,8 @@ def researcher_task(domain: str,
     ]
     if revise:
         parts.append(revise.quotation())
+    if lead:
+        parts.append(lead.quotation())
     if earlier:
         lines = [
             f'*   {result_id} on the branch {outcome.branch}: '
@@ -277,7 +291,8 @@ def _round_task(domain: str, options: research_outcome.ResearchOptions,
                      resumed.re_review, resumed.revise)
     re_review = options.re_review if number == 1 else None
     revise = options.revise if number == 1 else None
-    text = researcher_task(domain, re_review, earlier, revise)
+    lead = options.lead if number == 1 else None
+    text = researcher_task(domain, re_review, earlier, revise, lead)
     return _Task(text, text, re_review, revise.claim if revise else None)
 
 

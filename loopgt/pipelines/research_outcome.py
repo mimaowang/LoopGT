@@ -22,6 +22,7 @@ from loopgt.launcher import run_record
 from loopgt.pipelines import claim_review
 from loopgt.pipelines import delivery
 from loopgt.pipelines import interruption
+from loopgt.pipelines import leads
 from loopgt.pipelines import pipeline
 from loopgt.pipelines import revision
 from loopgt.pipelines import stall
@@ -52,6 +53,9 @@ class ResearchOptions:
             developing a claim.
         revise: What to revise in the first round, instead of developing a
             claim.
+        lead: The claim to develop in the first round, instead of one that
+            the Researcher chooses. A branch that already holds a claim goes
+            on with that claim.
         bot: The Researcher, every run it starts and the Reviewer act on
             GitHub as the bot, the review commit is the bot's, and delivery
             pushes and opens the pull request as the bot (``delivery``, "Who
@@ -63,6 +67,7 @@ class ResearchOptions:
     candidates: int = 1
     re_review: str | None = None
     revise: revision.Revision | None = None
+    lead: leads.Lead | None = None
     bot: bool = False
 
 

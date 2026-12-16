@@ -823,7 +823,7 @@ entry per candidate, and with `--survey` one object.
 | `auto-challenge <d> <question>` | lists the misreadings of an open question, then drafts, calibrates, reviews and seals its challenge, on a sealed or frozen Setup; continues an existing draft from its calibration (`docs/review_modes.md`, "Challenge"). The new hypothesis of a merged reduction it reviews as submitted, giving it only a calibration, and registers its question once it seals it (`docs/review_modes.md`, "Solutions"). It refuses a sealed challenge: one without a calibration in force the owner calibrates with `attest` (`docs/review_modes.md`, "What `attest` requires") | itself, with `--deliver commit` or more: the draft, with the domain's record of runs, then the seal (with `results/README.md` if the seal changes a row, and `frontier.md` and `questions.json` if it registered the question), on a `seal/` branch |
 | `auto-solve <question>` | the Solvers of a paper's `solve` stage on one sealed or frozen, calibrated challenge, from `main` (below, "Solving one challenge"); seals nothing | itself, with `--deliver commit` (default) or more: one branch per direction with a verified solution, `agent/solve-<claim>`, holding one commit: the solution, the record of its runs and what its Solvers searched without success |
 | `auto-solve <question> --informal` | Informal Provers on one sealed or frozen, calibrated challenge, from `main`: each proves a direction in natural language, and agents check each draft (below, "Informal provers on one challenge"); seals nothing | itself, with `--deliver commit` (default) or more: one branch per accepted draft, `agent/informal-<question>-<side>-<value>`, holding two commits: the research, then the review with the record of its runs; nothing before the checks have passed `informal-selftest` |
-| `auto-research <d>` | one round of `agents/prompts/research_loop.md`: a Researcher, then a refuter and a Reviewer on its claim (below). `--candidates <n>`: after a final outcome below `SUBSTANTIVE`, a new candidate on a new branch, up to `n` (default 1). `--re-review <claim>`: first a new review of a claim judged under an earlier rubric (`docs/review_modes.md`). `--revise <claim> <review>`: first a revision of an unsealed claim by the required changes in a review file, whatever its last review says (`docs/review_modes.md`). `--survey`: no claim and no review, but a survey of the open questions (below) | on an `agent/` branch per candidate: the Researcher the research, then `auto-research` itself the review, with the record of runs; with `--survey`, the Researcher `frontier.md`, then `auto-research` the record of runs |
+| `auto-research <d>` | one round of `agents/prompts/research_loop.md`: a Researcher, then a refuter and a Reviewer on its claim (below). `--candidates <n>`: after a final outcome below `SUBSTANTIVE`, a new candidate on a new branch, up to `n` (default 1). `--re-review <claim>`: first a new review of a claim judged under an earlier rubric (`docs/review_modes.md`). `--revise <claim> <review>`: first a revision of an unsealed claim by the required changes in a review file, whatever its last review says (`docs/review_modes.md`). `--lead <question>`: the claim that the last survey's review describes for a question it dropped, not one that the Researcher chooses (below, "Survey"). `--survey`: no claim and no review, but a survey of the open questions (below) | on an `agent/` branch per candidate: the Researcher the research, then `auto-research` itself the review, with the record of runs; with `--survey`, the Researcher `frontier.md`, then `auto-research` the record of runs |
 | `blind-review <claim>` | one Reviewer on a claim, at one commit and without its earlier reviews (below) | nothing |
 | `informal-selftest <d>` | an Informal Prover that writes the blueprint of a verified solution, then the checks of an informal proof on that draft and on copies of it that code makes wrong (`docs/review_modes.md`, "Informal results") | nothing; the drafts and the outcome stay in `runs/informal_selftest/<d>/` |
 | `scout <d> --questions <file>` | one Reviewer that searches the literature on your open questions, chooses the seed paper of a new domain, fetches the texts that are open to read into `notes/sources/<d>/` and writes a report there, which ends with the `auto-paper` command to run next (below, "Sources for a paper") | nothing |
@@ -900,7 +900,7 @@ results on the branch it starts from and the notes on this machine
 (`agents/prompts/survey.md`). It ends its run with how far its search went,
 which the record of the run keeps. It develops no claim. It starts on a home
 branch, `main` or the branch of a paper, and takes none of `--candidates`,
-`--re-review` and `--revise`.
+`--re-review`, `--revise` and `--lead`.
 
 A question need not ask for a number: the survey lists a property to
 decide, or the existence of an equilibrium, as a statement to prove or
@@ -934,6 +934,13 @@ challenge for it (`loopgt/records/frontier.py`, `unstated`).
     review and commits both. A review that cannot start, fails, commits,
     changes another file or has no well-formed order is a problem of the
     survey, which is not delivered.
+*   A question that the review drops because its own argument answers it may
+    still be a new result. It has no number and is not in `frontier.md`, so
+    no later run would find it. `auto-research <d> --lead <question>` has a
+    Researcher develop that answer as a claim, from the question's section in
+    the review, `loopgt/pipelines/leads.py`. The claim is searched, refuted
+    and reviewed like any other. Run on the claim's branch, the same command
+    goes on with its next round.
 *   Each question keeps its id, a slug in its `Id` part, and its number in
     the register, `Q13`, for good: both appear in links and citations
     (`loopgt/records/questions.py`). After the Researcher's

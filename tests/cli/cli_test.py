@@ -16,6 +16,7 @@ from loopgt.pipelines import auto_solve
 from loopgt.pipelines import blind_review
 from loopgt.pipelines import challenge
 from loopgt.pipelines import interruption
+from loopgt.pipelines import leads
 from loopgt.pipelines import limit_wait
 from loopgt.pipelines import paper
 from loopgt.pipelines import research
@@ -261,8 +262,22 @@ class ReviseTest(fake_repo.TestCase):
         self.assertIn('error: no/review.md is outside the repository', output)
         self.rounds.assert_not_called()
 
+    def test_a_lead_is_read_and_passed_on(self):
+        path = self.root / 'domains/toy/frontier_review_agent.md'
+        path.parent.mkdir(parents=True)
+        path.write_text('## `q`\n\nBy hand.\n\n## Order\n\n```json\n'
+                        '[{"id": "q", "verdict": "drop", "reason": "Yes."}]\n'
+                        '```\n')
+        code, _ = self._main('--lead', 'q')
+        self.assertEqual(code, 0)
+        self.rounds.assert_called_once_with(
+            self.root.resolve(), 'toy',
+            research_outcome.ResearchOptions(lead=leads.Lead(
+                'q', 'domains/toy/frontier_review_agent.md', 'Yes.')))
+
     def test_it_excludes_the_other_kinds_of_first_round(self):
-        for flags in (['--survey'], ['--re-review', 'better_bound']):
+        for flags in (['--survey'], ['--re-review',
+                                     'better_bound'], ['--lead', 'q']):
             with self.assertRaises(SystemExit):
                 self._main('--revise', 'better_bound', 'review.md', *flags)
         self.rounds.assert_not_called()

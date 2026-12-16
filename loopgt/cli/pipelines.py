@@ -26,6 +26,7 @@ from loopgt.pipelines import challenge
 from loopgt.pipelines import correct
 from loopgt.pipelines import delivery
 from loopgt.pipelines import estimate
+from loopgt.pipelines import leads
 from loopgt.pipelines import paper
 from loopgt.pipelines import paper_statement
 from loopgt.pipelines import pipeline
@@ -480,6 +481,8 @@ def _cmd_auto_research(args: argparse.Namespace, root: pathlib.Path,
             candidates=args.candidates,
             re_review=args.re_review,
             revise=revise,
+            lead=(leads.read(root, args.domain, args.lead)
+                  if args.lead else None),
             bot=args.bot))
     print(
         json.dumps([dataclasses.asdict(outcome) for outcome in outcomes],
@@ -755,6 +758,13 @@ def _add_research_command(commands) -> None:
         'changes in the file REVIEW, whatever its last review says, instead of '
         'developing a claim; run it on the branch of its pull request '
         '(docs/review_modes.md)')
+    kind_group.add_argument(
+        '--lead',
+        metavar='QUESTION',
+        help='develop the claim that the review of the last survey describes '
+        'for QUESTION, which it dropped because an argument answers it, '
+        'instead of one that the Researcher chooses; on a branch with a claim, '
+        'go on with that claim (docs/agents.md, "Survey")')
     common.add_pipeline_flags(
         research_parser, 'the research and the review are committed on an '
         'agent/ branch in any case, so none and commit are the same',

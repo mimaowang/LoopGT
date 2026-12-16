@@ -35,6 +35,9 @@ claim needs. In an interactive session you do step 4 yourself.
 *   If the task asks for a revision of a claim by the required changes of a
     review that it quotes, go to "A revision the operator asked for" in
     step 4, whatever the claim's own last review says.
+*   If the task asks for the answer that a survey's review gives to a
+    question, go to "An answer from the survey's review" in step 2 for your
+    candidate.
 *   If the task names candidates that this session already took to a
     final outcome on other branches, read their reviews first
     (`git show <branch>:results/<id>/review.md`) and develop a different
@@ -122,6 +125,28 @@ OUTCOME: no claim
 `auto-research` counts such a round as complete and, if more candidates
 were asked for, starts the next one. Never end a message with that line
 in any other case: a round that stops for another reason ends without it.
+
+### An answer from the survey's review
+
+The task names a question that the review of the last survey dropped because
+an argument answers it. The section of that question in
+`domains/<d>/frontier_review_agent.md` describes the answer. It is the one
+candidate of this round: write it in `notes/candidates_<topic>.md` as above,
+and no other two. What differs from a candidate of your own:
+
+*   The section is a sketch by one agent that nobody checked. Check every step
+    yourself, and run the cheapest tests first, also on instances that the
+    section does not compute.
+*   The review looked for an answer to the question, not for the claim's
+    baseline. Do step 1 for it in full.
+*   State the answer in the form of the question, or stronger. If you can
+    prove only a part, for example for a smaller range of the parameters,
+    claim that part, and say in `claim.md` what it leaves open.
+*   Say in `evidence.md` that the argument comes from that section, and what
+    you changed in it.
+*   If a step of it fails and you cannot repair it, or the literature already
+    contains the answer, the round ends with no claim, as above. Name the
+    step or the source in `notes/no_claim_<run id>.md`.
 
 ## 3. Develop
 
