@@ -1631,7 +1631,7 @@ as a paper, in `loopgt_research_papers/<name>/`. `auto-writeup` is a task
 of the executor ("Actions, the executor and the Orchestrator") with a
 fixed order, so no Orchestrator is asked. `paper.pdf` is an article for
 peer review: it is about game theory, and one footnote of its title says
-that LoopGT obtained it. What a reader of the repository relies on, the
+that LoopGT obtained it and cites the preprint on LoopGT. What a reader of the repository relies on, the
 Lean theorem and the levels of each result, is in the `README.md` beside
 it, which code alone writes from the records.
 
@@ -1676,14 +1676,16 @@ it, which code alone writes from the records.
     merges. Its README names the runs of every version. `--notes` with
     `--update` are notes on the published text, and need no new result.
 *   **What code writes.** `latex/main.tex`, the frame: the class and the
-    packages, the title with the footnote on how the paper was made, the
-    author "LoopGT", and the theorem environments. It reads the writer's
+    packages, the colour of citations and addresses, the title with the
+    footnote on how the paper was made, the author "LoopGT", and the
+    theorem environments. It reads the writer's
     `macros.tex`, `abstract.tex` and `body.tex` only after the title is
     typeset, so no command of theirs decides what the title, the author
     and the footnote are. `latex/references.bib`,
     one entry for each source record of the domain and of the covered
     results, keyed by first author and year, as the records were at the
-    build: a paper cites these keys and no other. And `README.md`: how the
+    build: a paper cites these keys and no other, and the footnote cites
+    the preprint, the last entry. And `README.md`: how the
     paper was made, the table of what each theorem rests on, with the
     number of the theorem in the text, its Lean theorem, its file, its
     trust level and its review level, the hashes of the PDF and of the
@@ -1692,7 +1694,7 @@ it, which code alone writes from the records.
     The first typesets a temporary copy of the plain `.tex` and `.bib`
     files of `latex/`: `pdflatex`, `bibtex`, `pdflatex` twice. The second
     typesets, elsewhere, a source that code wrote: the pages of that PDF,
-    taken in as pages. The writer's TeX does not run in it, so no command
+    taken in as pages, with the colour of the links and without the links. The writer's TeX does not run in it, so no command
     of the text can change the PDF's author, or what the PDF does when it
     is opened. Of the first run the README takes one thing, the number of
     each theorem, and only if it is a number, as 2, 1.3 or A.1. TeX runs
@@ -1705,8 +1707,9 @@ it, which code alone writes from the records.
     the first reads configuration files that are code, the second reads
     and writes where it is told. A run that does not end is stopped with
     everything it started. The build needs `pdflatex` and `bibtex` of a
-    TeX distribution with `pdfpages` and the Latin Modern fonts, and
-    `pdfinfo` and `pdftotext` from Poppler; nothing in CI builds a paper.
+    TeX distribution with `hyperref`, `pdfpages` and the Latin Modern
+    fonts, and `pdfinfo` and `pdftotext` from Poppler; nothing in CI
+    builds a paper.
 *   **What code checks of a draft.** The form of the writer's files: the
     three are there, and hold nothing of the frame, such as `\title` or
     `\author`; they read each other only; each covered result has
