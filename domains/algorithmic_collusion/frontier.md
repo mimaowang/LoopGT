@@ -1,4 +1,4 @@
-Written by agents, not reviewed.
+Written by agents and reviewed by an agent, not by a person.
 
 # Open questions on `algorithmic_collusion`
 
@@ -118,80 +118,36 @@ equilibrium that is not pure need not be linearly unstable in a regular one
 *   **Beyond the Setup.** Nothing: `IsPotentialGame`, `NEU`,
     `feasiblePayoffs`, `pureMinmax` and `IsRegularGame` are in it.
 
-## Can patient players learn a mixed equilibrium of the repeated Prisoners' dilemma?
+## Are belief-free equilibria of the Prisoners' dilemma limits of rest points with longer recall?
 
-*   **Id.** `prisoners_dilemma_mixed_learnable`
-*   **Question.** In the Prisoners' dilemma of Appendix B with recall $m = 1$:
-    is there, for every $g > 0$, a $\bar{\delta} < 1$ such that for every
-    $\delta \in (\bar{\delta}, 1)$ the game $G_{1}(0)$ has an SPE $\theta$ that
-    is not pure and that has, for every $r > 0$, a $\bar{\tau} > 0$ such that
-    for every $\tau \in (0, \bar{\tau})$ some rest point of (SBRD) within
-    distance $r$ of $\theta$ is linearly stable? A proof answers yes. A $g > 0$
-    for which discount factors arbitrarily close to $1$ have no such
-    equilibrium answers no.
-*   **Lower bound.** None: the answer is not a value. No mixed equilibrium of
-    the repeated Prisoners' dilemma is known in the literature to be stable
-    under (SBRD).
-*   **Upper bound.** None: the answer is not a value. For $m = 0$ a mixed
-    equilibrium of a two-player rescaled partnership game is unstable under the
-    logit dynamics for small $\tau$: J. Hofbauer and E. Hopkins, *Learning in
-    perturbed asymmetric games*, Games and Economic Behavior 52 (2005) 133-152,
-    https://doi.org/10.1016/j.geb.2004.06.006, Theorems 4.6 and 4.9. [CCPW26],
-    Section 4.3, conjectures that mixed equilibria cannot be learned in a
-    regular repeated potential game. G. Ashkenazi-Golan, D. Mergoni Cecchelli,
-    E. Plumb and C. Possnig, arXiv:2411.12725v3 (2026), Section 6, remark
-    without proof that strategies that leave a player indifferent, belief-free
-    equilibria among them, "are not natural candidates for learning
-    algorithms". Bhaskar, Mailath and Morris (2008), Theorem 2: for generic
-    payoff shocks of their class, no completely mixed equilibrium of their
-    class is the limit of one-recall equilibria of the perturbed game.
-*   **Our claims.** `mixed_equilibria_unstable_refutation` (verified, a
-    solution without a grade, review level `agent`): the conjecture of
-    [CCPW26] is false in an asymmetric two-player potential game with $m = 1$
-    and $\delta = 1/2$, near an equilibrium that mixes in one state. That game
-    is no Prisoners' dilemma, and the result says "not linearly unstable", not
-    "linearly stable".
-*   **Beyond the Setup.** The vector field of (SBRD) as a function of $\theta$
-    and the tangent space, as the sealed challenge
-    `algorithmic_collusion@mixed_equilibria_unstable` defines them, and linear
-    stability of a rest point.
-
-## Can payoffs between the mixed and the pure minmax be learned?
-
-*   **Id.** `mixed_minmax_folk_theorem_learning`
-*   **Question.** Take a stage game with $I \ge 3$ players and an exact
-    potential that satisfies NEU, a feasible payoff profile $v$ in which every
-    player gets strictly more than the minmax payoff in mixed actions, and an
-    $\epsilon > 0$. Are there always a $\bar{\delta} < 1$ and an $m$ such that
-    for every $\delta \in (\bar{\delta}, 1)$ the game $G_{m}(0)$ has an SPE
-    $\theta$ with a state in which the normalized payoffs are within
-    $\epsilon$ of $v$, and with, for every $r > 0$, a $\bar{\tau} > 0$ such that
-    for every $\tau \in (0, \bar{\tau})$ some rest point of (SBRD) within $r$ of
-    $\theta$ is linearly stable? A proof answers yes; one stage game, $v$ and
-    $\epsilon$ for which it fails answer no.
-*   **Lower bound.** None: the answer is not a value. With the pure minmax in
-    place of the mixed one, pure equilibria with these payoffs exist:
-    M. Barlo, G. Carmona and H. Sabourian, *Bounded memory Folk Theorem*,
-    Journal of Economic Theory 163 (2016) 728-774,
-    https://doi.org/10.1016/j.jet.2016.03.001, Theorem 1 (read in the working
-    paper of 2011, where it assumes a full-dimensional set of payoffs or
-    two players); [CCPW26], Theorem 4, adds their learnability for regular
-    games. For Q-learning and gradient rules the pure minmax is also the bound:
-    Ashkenazi-Golan et al., arXiv:2411.12725v3, Theorems 3.6, 4.1 and 5.2.
-*   **Upper bound.** None: the answer is not a value. [CCPW26], footnote 18,
-    claims the mixed version for more than two players: it takes the
-    equilibria in behavior strategies of Barlo et al. (2016), Theorem 2 (not
-    read; as [CCPW26] quotes it), and says that they can be made strict, hence
-    pure. That step fails: in a pure $m$-recall SPE a player can best respond
-    to the pure profile of the others in every state, so no player gets less
-    than the pure minmax payoff. The equilibria that the question needs are
-    therefore not pure, and [CCPW26], Theorem 3, does not cover them.
-*   **Our claims.** None on the question.
-    `mixed_equilibria_unstable_refutation` (verified, a solution without a
-    grade, review level `agent`) shows, in one two-player game, that an
-    equilibrium that is not pure need not be linearly unstable.
-*   **Beyond the Setup.** The minmax payoff in mixed actions (the Setup has
-    `pureMinmax`), and the linear stability of a rest point.
+*   **Id.** `belief_free_limit_longer_recall`
+*   **Question.** In the Prisoners' dilemma of Appendix B with $g > 0$, let
+    $\theta$ be a one-recall SPE of $G_{1}(0)$ in which both players mix in
+    every state and each is indifferent between $C$ and $D$ whatever the other
+    plays (the equilibria of Bhaskar, Mailath and Morris 2008, Theorem 1, with
+    their loss equal to the gain $g$). Read $\theta$ as an $m$-recall profile
+    that looks only at the last action profile. Is there, for every such $g$,
+    $\delta$ and $\theta$, a recall $m \ge 2$ such that for every $r > 0$ some
+    $\bar{\tau} > 0$ has, for every $\tau \in (0, \bar{\tau})$, a rest point of
+    (SBRD) for $G_{m}(\tau)$ within $r$ of $\theta$? A proof answers yes; one
+    $\theta$ for which no $m$ works answers no.
+*   **Lower bound.** None: the answer is not a value. With unbounded recall
+    every symmetric completely mixed equilibrium of this class is such a limit,
+    for shocks with bounded support: Bhaskar, Mailath and Morris (2008),
+    Theorem 3.
+*   **Upper bound.** None: the answer is not a value. With one recall none of
+    them is the limit of equilibria of the perturbed game, for generic shock
+    distributions on $[0, 1]$: the same paper, Theorem 2; for special
+    distributions some are. The paper leaves open whether a finite recall
+    greater than one suffices (Introduction and Remark 2, where it withdraws an
+    earlier proof that it does not). It perturbs the payoff of $C$ by a shock
+    with bounded support; the question takes the entropy perturbation of
+    [CCPW26], whose equilibria are the rest points of (SBRD) ([CCPW26],
+    Proposition 2.1).
+*   **Our claims.** None.
+*   **Beyond the Setup.** The reading of a one-recall profile as an $m$-recall
+    profile. The equilibria are `IsSPE` for `prisonersDilemma`, and the limit
+    is stated with `IsRestPoint`.
 
 ## Does (SBRD) converge in repeated games with identical interests?
 
@@ -226,68 +182,6 @@ equilibrium that is not pure need not be linearly unstable in a regular one
 *   **Beyond the Setup.** Solutions of (SBRD) and their convergence to the
     rest points, as the sealed challenge
     `algorithmic_collusion@sbrd_convergence_repeated_potential` defines them.
-
-## Is there a folk theorem for the time-average payoffs of learned equilibria?
-
-*   **Id.** `time_average_folk_theorem`
-*   **Question.** Take a stage game with an exact potential that satisfies NEU,
-    a feasible payoff profile $v$ in which every player gets strictly more than
-    the pure minmax payoff, and an $\epsilon > 0$. Are there always a
-    $\bar{\delta} < 1$ and an $m$ such that for every
-    $\delta \in (\bar{\delta}, 1)$ the game $G_{m}(0)$ has a regular pure SPE
-    $\theta$ with the following property: for some $r > 0$ and
-    $\bar{\tau} > 0$, at every rest point $\theta'$ of (SBRD) within $r$ of
-    $\theta$ for a $\tau \in (0, \bar{\tau})$, the time-average payoff
-    $\sum_{s} \Gamma(s) u^{i}(\theta'_{s})$ of every player $i$ is within
-    $\epsilon$ of $v^{i}$? Here $\Gamma$ is the stationary distribution of the
-    states under $\theta'$. A proof answers yes; one stage game, $v$ and
-    $\epsilon$ for which it fails answer no.
-*   **Lower bound.** None: the answer is not a value. For payoffs discounted
-    from the first visit to a suitable state in place of time averages, the
-    claim is [CCPW26], Theorem 4 (for regular games), with the equilibria of
-    Barlo, Carmona and Sabourian (2016), Theorem 1. For a strict equilibrium of
-    the stage game played in every state, the time average tends to its payoff
-    as $\tau \to 0$.
-*   **Upper bound.** None: the answer is not a value. [CCPW26], Section 5.1,
-    says without proof that for Nash reversion in the Prisoners' dilemma the
-    time-average payoff after convergence is near the payoff of $DD$, not of
-    $CC$, because both players must err at once to return to cooperation. No
-    source was found that treats time averages at the rest points for other
-    equilibria.
-*   **Our claims.** None.
-*   **Beyond the Setup.** Nothing: the stationary distribution
-    (`IsStationaryDist`), the rest points and `expectedPayoff` are in it.
-
-## Are belief-free equilibria of the Prisoners' dilemma limits of rest points with longer recall?
-
-*   **Id.** `belief_free_limit_longer_recall`
-*   **Question.** In the Prisoners' dilemma of Appendix B with $g > 0$, let
-    $\theta$ be a one-recall SPE of $G_{1}(0)$ in which both players mix in
-    every state and each is indifferent between $C$ and $D$ whatever the other
-    plays (the equilibria of Bhaskar, Mailath and Morris 2008, Theorem 1, with
-    their loss equal to the gain $g$). Read $\theta$ as an $m$-recall profile
-    that looks only at the last action profile. Is there, for every such $g$,
-    $\delta$ and $\theta$, a recall $m \ge 2$ such that for every $r > 0$ some
-    $\bar{\tau} > 0$ has, for every $\tau \in (0, \bar{\tau})$, a rest point of
-    (SBRD) for $G_{m}(\tau)$ within $r$ of $\theta$? A proof answers yes; one
-    $\theta$ for which no $m$ works answers no.
-*   **Lower bound.** None: the answer is not a value. With unbounded recall
-    every symmetric completely mixed equilibrium of this class is such a limit,
-    for shocks with bounded support: Bhaskar, Mailath and Morris (2008),
-    Theorem 3.
-*   **Upper bound.** None: the answer is not a value. With one recall none of
-    them is the limit of equilibria of the perturbed game, for generic shock
-    distributions on $[0, 1]$: the same paper, Theorem 2; for special
-    distributions some are. The paper leaves open whether a finite recall
-    greater than one suffices (Introduction and Remark 2, where it withdraws an
-    earlier proof that it does not). It perturbs the payoff of $C$ by a shock
-    with bounded support; the question takes the entropy perturbation of
-    [CCPW26], whose equilibria are the rest points of (SBRD) ([CCPW26],
-    Proposition 2.1).
-*   **Our claims.** None.
-*   **Beyond the Setup.** The reading of a one-recall profile as an $m$-recall
-    profile. The equilibria are `IsSPE` for `prisonersDilemma`, and the limit
-    is stated with `IsRestPoint`.
 
 ## Does (SBRD) converge in the repeated Prisoners' dilemma at every perturbation?
 
