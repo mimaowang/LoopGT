@@ -1,0 +1,16 @@
+I've written the review to `domains/algorithmic_collusion/frontier_review_agent.md`. All eight questions are new; I keep five and drop three. I changed no other tracked file and committed nothing. `freeze check` passes, and the order block lists each id once.
+
+**Kept, most important first**
+1. `sbrd_convergence_small_perturbation`: this is the range of `τ` in which the source claims its Theorem 2, and the published proof fails there.
+2. `belief_free_limit_longer_recall`: Bhaskar, Mailath and Morris (2008) pose it, and I found no later answer. The survey slightly overstates their Theorem 2, and the review gives the correction.
+3. `patient_repeated_games_not_regular`: it decides whether the source's folk theorem from learning applies to any game with patient players.
+4. `sbrd_convergence_identical_interests`: none of the 30 orbits I extended was still cycling, which is weak support for a yes.
+5. `sbrd_convergence_prisoners_dilemma`: the answer is probably no. At `g = τ = 1/20`, `δ = 3/4`, three integrators agree on a periodic orbit. This is numerical evidence, not a proof.
+
+**Dropped**
+- **`prisoners_dilemma_mixed_learnable`:** an explicit equilibrium answers it yes for every `g > 0` and patient players. My argument is a hand sketch backed by high-precision computation, and it should become a claim.
+- **`mixed_minmax_folk_theorem_learning` and `time_average_folk_theorem`:** as posed, a 1986 example by Fudenberg and Maskin answers both no. The first is worth listing again with a corrected condition.
+
+**For the owner:** the Setup's `NEU` copies the source's footnote literally (`c, d > 0`), so it admits games where all players have identical payoffs. That is the kind of game the condition is meant to exclude. I did not write this to `notes/frozen_issues.md`, because this run may only write the review.
+
+**Not read:** I could not read the published source article or the published Barlo, Carmona and Sabourian (2016). I used the thesis and a 2011 working paper instead, so the source's footnote on the mixed minmax is unchecked.

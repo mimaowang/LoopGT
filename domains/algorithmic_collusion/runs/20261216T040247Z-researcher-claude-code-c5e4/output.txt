@@ -1,0 +1,45 @@
+The survey is done: I rewrote `domains/algorithmic_collusion/frontier.md` with eight new open questions and committed it as `a67f771`. It passes the pipeline's form check and the freeze check, and nothing else in the tree changed. `questions.json` is untouched, because its three questions were already `answered`.
+
+The domain's Setup is at review level `agent`. The file's first line says no one has reviewed it. My decisions and numerical leads are in `notes/survey_algorithmic_collusion_1216.md`, which is not committed.
+
+## Findings for the owner
+- **Footnote 12 of the source fails.** It says almost all of these repeated games are regular. Bhaskar, Mailath and Morris (2008, Theorem 1) give a continuum of one-recall equilibria in the Prisoners' dilemma once δ is near 1, so that game is not regular there. I confirmed sample equilibria in exact arithmetic. It deserves an entry in `findings.md`.
+- **Our refutation of Q33 covers one noise level only (τ = 1/2).** The source's Theorem 2 is about small τ, which stays open.
+
+## How far the search went
+- **The source:** I re-read Sections 4 to 6, Lemmas 8 to 10 and Appendix B.
+- **Papers citing it:**
+  - I searched the web only, with no citation database; the earlier Q34 search had used OpenAlex and Semantic Scholar.
+  - I read parts of Ashkenazi-Golan et al. (v3, 11 December 2026).
+  - I only keyword-searched Wang and Wu (2026).
+- **Papers it builds on:**
+  - I read most of Bhaskar, Mailath and Morris in the 2006 working paper, and checked the key passages in the published version.
+  - I read the relevant parts of Doraszelski and Escobar and of Hofbauer and Hopkins.
+  - For Barlo et al. I read Theorem 1 in the 2011 working paper.
+  - For Baudin and Laraki I used an earlier local copy.
+- **Not read:** Hofbauer and Sandholm (2002), Ely and Välimäki (2002), Harsanyi (1973), and Theorem 2 of Barlo et al. (2016). The file marks each of these.
+
+## Variants considered, by axis
+
+| Axis | Listed | Left out, and why |
+|---|---|---|
+| Solution concept | mixed and belief-free equilibria | mixed equilibria under identical interests: a standard argument seems to show they are unstable |
+| Quantity | time-average payoffs, mixed minmax | convergence rates and basin sizes: posed only in general terms |
+| Class of games | identical interests, Prisoners' dilemma, regular games | when the perturbed game is a Markov potential game, and exactly when the Prisoners' dilemma is regular: both look like short claims |
+| Information | longer recall | different recall per player: no precise question in a source; other monitoring or Q-learning: another model |
+| Time | small τ, patient players | convergence of play itself: needs a probability measure on paths, listed under "Proposals" |
+
+## The questions, in order
+1. `sbrd_convergence_small_perturbation`: it decides whether the convergence behind Theorem 2 survives in its own range of τ.
+2. `patient_repeated_games_not_regular`: a yes would leave the source's folk theorem without games to apply to near the limit.
+3. `prisoners_dilemma_mixed_learnable`: it tests the "mixed equilibria cannot be learned" view in the standard example.
+4. `mixed_minmax_folk_theorem_learning`: footnote 18 claims this, but its argument has a gap.
+5. `sbrd_convergence_identical_interests`: this is the one class where the unperturbed potential argument still works.
+6. `time_average_folk_theorem`: the source treats time averages only informally, for one strategy.
+7. `belief_free_limit_longer_recall`: Bhaskar, Mailath and Morris leave this open, but it is narrower.
+8. `sbrd_convergence_prisoners_dilemma`: a single example over all τ, and the first question covers the more important range.
+
+## Numerical leads
+These are floating-point observations (L5), not results, and they are not in the file:
+- **Question 8:** the dynamics settle into a cycle in the Prisoners' dilemma at g = 0.125, δ = 0.879, τ = 0.075. The cycle disappears by about τ = 0.04.
+- **Question 3:** an asymmetric mixed rest point stays stable down to τ = 0.005 in both cases I followed.
