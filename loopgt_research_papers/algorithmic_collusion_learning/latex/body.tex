@@ -51,8 +51,10 @@ probability one to a connected set of $\eps$-subgame perfect equilibria, the pro
 $\eps$ by a deviation, in any state. Their Theorem~3 assumes moreover that all equilibria are regular. It says that for small $\tau$ play converges with positive
 probability to a rest point near any given pure equilibrium. Here an equilibrium is \emph{regular} if the
 equilibrium conditions determine it to first order, and a game is regular if all its equilibria are. From Theorem~3 they
-derive the folk theorem of their title, a folk theorem for learning (their Theorem~4). It is about feasible payoff profiles in which every player gets more than
-the pure minmax payoff, the lowest payoff to which the others can hold a player with pure actions. Their Corollary~1 is about Nash reversion, where the players repeat a given action profile if it was played last and play an equilibrium of the stage game otherwise.
+derive the folk theorem of their title, a folk theorem for learning (their Theorem~4). It is about the payoff profiles that are feasible, which means that they are convex combinations of the
+payoff profiles of the stage game, and in which every player gets at least the pure minmax payoff, the lowest payoff to which the others can hold a player with pure actions. The theorem assumes that the
+repeated potential game is regular and that its payoffs satisfy the condition of \emph{nonequivalent utilities} (NEU), by which no player's payoff function is a positive affine transformation of another player's. It says that for every such payoff profile $v$ and every $\eps>0$,
+if the recall $m$ is long enough, $\delta$ is close enough to $1$ and $\tau$ is small enough, then play converges with positive probability to an $\eps$-subgame perfect equilibrium whose average payoff is within $\eps$ of $v$ in the continuation game from a suitable state. Their Corollary~1 is about Nash reversion, where the players repeat a given action profile if it was played last and play an equilibrium of the stage game otherwise.
 
 Which stochastic games are Markov potential games is a question of its own. Leonardos et
 al.~\cite{leonardos2021} and Zhang, Ren and Li~\cite{zhang2021} give sufficient
@@ -112,8 +114,8 @@ reversion, which here means to cooperate after mutual cooperation and to defect 
 this game has equilibria that are not regular.
 
 This bears on the folk theorem for learning, which Cartea et al.\ derive from their Theorem~3. Their proof of Theorem~3 goes through their
-Lemmas~1 and~2 and their Proposition~1, and the potentials that these provide do not exist in general, by our Theorem~\ref{res:markov_potential_characterisation}
-and Proposition~\ref{prop:perturbed}. Our Theorem~\ref{res:pure_equilibria_sbrd_stable} does not need these potentials. It supplies the part of their theorem that concerns the dynamics,
+Lemmas~1 and~2 and their Proposition~1. For $m\ge1$ and $\delta>0$, the potentials that the two lemmas provide are missing in every game to which the folk theorem applies, and not only in some. The condition NEU excludes
+payoffs that agree up to constants, as we explain after Corollary~\ref{cor:pd}, so the unperturbed game has no potential by our Theorem~\ref{res:markov_potential_characterisation}. It also excludes games with a single action, so the perturbed game has none by Proposition~\ref{prop:perturbed}. Our Theorem~\ref{res:pure_equilibria_sbrd_stable} does not need these potentials. It supplies the part of their theorem that concerns the dynamics,
 for every regular pure equilibrium. What is left for the learning process are the two conditions of a theorem of
 Bena\"im~\cite[Theorem~7.3]{benaim1999} on convergence to an attractor with positive probability. We state them in Section~\ref{sec:conclusion}.
 
@@ -420,6 +422,13 @@ $g=-\frac12$. In particular, it is a repeated potential game but not a Markov po
 The difference $u^1-u^2$ is $0$ at $CC$ and at $DD$, it is $-(1+2g)$ at $CD$, and it is $1+2g$ at $DC$. It is constant if and only if
 $g=-\frac12$. The stage game has an exact potential for every $g$, and conditions (a) and (b) fail.
 \end{proof}
+
+The theorem also applies to the games in the folk theorem for learning of Cartea et al.~\cite[Theorem~4]{cartea2026}. The condition NEU in that theorem says that for no two players $i\ne j$ there are a real number $c$ and a number $d>0$ with
+\begin{equation*}
+u^i(a)=c+d\,u^j(a)\qquad\text{at every action profile $a$.}
+\end{equation*}
+This is the usual form of the condition, which we use here; footnote~17 of~\cite{cartea2026} asks for $c>0$ and, read literally, would still admit games in which all players have the same payoff function, because the equation then holds only with $c=0$, unless the payoffs are constant. If the players have common interests, then $u^i=c+u^j$ with a constant $c$, and NEU fails. In particular, it fails if there is only one action. By
+Theorem~\ref{res:markov_potential_characterisation}, a repeated potential game with $m\ge1$ and $\delta>0$ that satisfies NEU is therefore never a Markov potential game. So the potential of Lemma~1 of~\cite{cartea2026}, on which the proof of the folk theorem relies, is missing in every game with $m\ge1$ and $\delta>0$ to which that theorem applies.
 
 Parts of the theorem are known. That (a) and (c) are sufficient follows from conditions for general stochastic games
 by Leonardos et al.~\cite[Proposition~3.2 and Remark~3]{leonardos2021}; Zhang et al.~\cite[Lemma~7]{zhang2021} also cover transitions that do not depend
@@ -915,7 +924,7 @@ that adds $1$ to every probability of $C$ and $-1$ to every probability of $D$ t
 
 Mixed equilibria behave differently in games without recall. Hofbauer and Hopkins~\cite[Theorems~4.6 and~4.9]{hofbauer2005} show that, near a regular mixed equilibrium of a two-player game that is a rescaled
 partnership game, rest points of the logit dynamics are unstable for small $\tau$. Potential games belong to this class. The reason is visible with two actions. Let each player have a \emph{gain}, the action value of the one action minus that of the other. In a game with a potential,
-the gain of player $1$ depends on the mixed action of player $2$ in the same direction as the gain of player~$2$ depends on that of player~$1$. The linearised logit dynamics then have the form
+the gain of player $1$ depends on the mixed action of player $2$ in the same direction as the gain of player~$2$ depends on that of player~$1$. The linearised logit dynamics then have the following form, where $\alpha'$ and $\beta'$ are, up to positive factors, the effects of the other player's mixed action on the gains of players $1$ and~$2$:
 \begin{equation*}
 \begin{pmatrix}-1&\alpha'/\tau\\ \beta'/\tau&-1\end{pmatrix},\qquad \alpha'\beta'>0,
 \end{equation*}
