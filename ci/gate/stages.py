@@ -637,8 +637,8 @@ def _seal_paths(units: tuple[str, ...]) -> Callable[[str], bool]:
     second review of a claim graded ``SUBSTANTIVE``, with its run in the
     claim's record of runs and its published files, and the register and
     the list of questions of its domain, where ``seal_solutions`` retires
-    what a solution settles, and the result review checks how
-    (``retirements``)."""
+    what a solution settles and ``seal_claim`` what a claim answers in full,
+    and the result review checks how (``retirements``)."""
     files = {freeze.SEAL_NAME, INDEX_PATH}
     folders = []
     for unit in units:

@@ -890,7 +890,7 @@ def check(root: pathlib.Path,
     # The challenge of a reduction's new hypothesis, which solution_rules
     # checks, is the one challenge that such a pull request may add.
     hypotheses = solution_rules.hypothesis_files(root, base, head, solved)
-    retiring = retirements.sealed(root, base, head, solved, strict)
+    retiring = retirements.retiring(root, base, head, touched, solved, strict)
     report.problems.extend(retirements.problems(root, base, head, retiring))
     _check_frontier([
         path for path in changed

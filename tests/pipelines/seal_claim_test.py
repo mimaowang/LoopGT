@@ -9,6 +9,8 @@ from loopgt.pipelines import delivery
 from loopgt.pipelines import pipeline
 from loopgt.pipelines import seal_claim
 from loopgt.pipelines import second_review
+from loopgt.records import frontier
+from loopgt.records import questions
 from tests import fake_repo
 
 _CLAIM = 'better_bound'
@@ -33,8 +35,9 @@ class _SecondReviewer:
         calls: How many times it ran.
     """
 
-    def __init__(self, grade='SUBSTANTIVE', verdict='APPROVE'):
-        self._text = f'Second.\n\nSIGNIFICANCE: {grade}\nVERDICT: {verdict}\n'
+    def __init__(self, grade='SUBSTANTIVE', verdict='APPROVE', answers=''):
+        self._text = (f'Second.\n\n{answers}SIGNIFICANCE: {grade}\n'
+                      f'VERDICT: {verdict}\n')
         self.calls = 0
 
     def __call__(self, argv, cwd, env, stdin):
@@ -59,11 +62,12 @@ class SealClaimCase(fake_repo.TestCase):
         _add_backend(self.root, 'other')
         fake_repo.init_git(self.root)
 
-    def _review(self, grade, recorded=None):
+    def _review(self, grade, recorded=None, body='Looks right.'):
         """Writes an approving review with this grade, and the record."""
         self.review_run = fake_repo.review(self.root,
                                            f'toy:{_CLAIM}',
-                                           significance=grade).run_id
+                                           significance=grade,
+                                           body=body).run_id
         (self.root / _RESULT / 'result.json').write_text(
             fake_repo.result_record('APPROVE', _OLD_RESEARCH_RUN,
                                     self.review_run,
@@ -318,6 +322,87 @@ class SealClaimTest(SealClaimCase):
         with self.assertRaisesRegex(pipeline.PipelineError, 'agent/'):
             self._seal_claim(delivery.COMMIT)
         self.assertEqual(seal.level(self.root, f'toy:{_CLAIM}'), seal.DRAFT)
+
+
+@unittest.skipUnless(shutil.which('git'), 'git is not installed')
+class AnsweredQuestionTest(SealClaimCase):
+    """The seal of a claim retires the open questions that its reviews say
+    it answers in full."""
+
+    _FULL = 'ANSWERS: how_bad full\n'
+
+    def setUp(self):
+        super().setUp()
+        text = ''
+        for number, question in enumerate(('how_bad', 'other'), 1):
+            fake_repo.write_question(self.root,
+                                     question=question,
+                                     number=number)
+            text = frontier.with_question(
+                text, f'The question {question}', {
+                    **{
+                        label: 'Some text.' for label in frontier.PARTS
+                    }, 'Id': f'`{question}`'
+                }, 'Open questions on `toy`')
+        (self.root / 'domains/toy/frontier.md').write_text(text)
+        self._prove()
+
+    def _open(self) -> list[str]:
+        """The questions that the register and the list both hold open."""
+        register = questions.load(self.root, 'toy')
+        text = (self.root / 'domains/toy/frontier.md').read_text()
+        found = [
+            name for name, record in register.items()
+            if record['status'] == questions.OPEN
+        ]
+        self.assertEqual(questions.mismatches(text, register, complete=True),
+                         [])
+        return found
+
+    def test_a_question_answered_in_full_is_retired_with_the_seal(self):
+        self._review('INCREMENTAL', body=f'Right.\n\n{self._FULL}')
+        outcome = self._seal_claim(delivery.COMMIT)
+        self.assertEqual(outcome.retired, ('how_bad',))
+        self.assertEqual(self._open(), ['other'])
+        self.assertEqual(
+            questions.load(self.root, 'toy')['how_bad']['answered_by'], _CLAIM)
+        files = fake_repo.git(self.root, 'show', '--name-only', '--format=',
+                              outcome.delivered.commits[0]).split()
+        self.assertEqual(sorted(files), [
+            'domains/toy/frontier.md', 'domains/toy/questions.json',
+            'results/README.md', f'{_RESULT}/result.json', 'sealed.lock'
+        ])
+
+    def test_a_question_stays_open_unless_the_review_says_full(self):
+        for body in ('Right.', 'Right.\n\nANSWERS: none',
+                     'Right.\n\nANSWERS: how_bad part',
+                     'Right.\n\nANSWERS: unknown_one full'):
+            with self.subTest(body=body):
+                self._review('INCREMENTAL', body=body)
+                self.assertEqual(self._seal_claim().retired, ())
+                self.assertEqual(self._open(), ['how_bad', 'other'])
+                seal.unseal(self.root, f'toy:{_CLAIM}')
+
+    def test_both_reviews_have_to_say_it(self):
+        self._review('SUBSTANTIVE', body=f'Right.\n\n{self._FULL}')
+        for said, retired in (('', ()), ('ANSWERS: how_bad part\n', ()),
+                              (self._FULL, ('how_bad',))):
+            with self.subTest(second=said):
+                outcome = self._seal_claim(second=_SecondReviewer(answers=said))
+                self.assertEqual(outcome.status, 'approved')
+                self.assertEqual(outcome.retired, retired)
+                fake_repo.git(self.root, 'reset', '-q', '--hard')
+                fake_repo.git(self.root, 'clean', '-qfd', '-e', 'runs', '-e',
+                              fake_repo.PROVED_FILE)
+                shutil.rmtree(self.root / 'runs' / outcome.second_review_run)
+
+    def test_a_claim_that_does_not_hold_answers_nothing(self):
+        (self.root / fake_repo.PROVED_FILE).write_text('')
+        self._review('INCREMENTAL', body=f'Right.\n\n{self._FULL}')
+        outcome = self._seal_claim()
+        self.assertFalse(outcome.holds)
+        self.assertEqual(outcome.retired, ())
+        self.assertEqual(self._open(), ['how_bad', 'other'])
 
 
 @unittest.skipUnless(shutil.which('git'), 'git is not installed')

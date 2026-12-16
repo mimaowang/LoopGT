@@ -88,7 +88,7 @@ A source that you could not read goes under **Unverified sources**.
 ## C. Write
 
 Write `results/<id>/review.md`, with the sections that
-`agents/roles/reviewer.md`, step 6, asks for, in its formats: **Required
+`agents/roles/reviewer.md`, step 7, asks for, in its formats: **Required
 changes**, **Source checks**, **Suggestions**, **Unverified sources** and
 **Source records**. Before them, one more section:
 

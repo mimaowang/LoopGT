@@ -110,14 +110,39 @@ Procedure (the order matters):
         search found nothing close enough to compare, or you cannot tell
         whether a standard argument gives the claim, the grade is at most
         `INCREMENTAL`; say what search or argument would raise it.
-6.  Write `results/<id>/review.md`, replacing any earlier review. It has
+6.  Say which open questions the claim answers. After your own search, and
+    only then, read `domains/<d>/questions.json` and, in
+    `domains/<d>/frontier.md`, the section of each question with the status
+    `open` that the theorem could answer. For each one that it answers,
+    decide how much of it:
+    *   `full`: the theorem, as your own reading of the Lean statement has
+        it, decides the question as its section asks it: for every game,
+        parameter and case that the question covers, in the form of an
+        answer that it asks for. Nothing of it is left for another result.
+    *   `part`: anything less, such as a special case, one direction of an
+        equivalence, one side of a bound, or an assumption that the question
+        does not make.
+
+    That a claim and a question have the same name, or that the claim says
+    it answers the question, shows neither. If you cannot tell, it is
+    `part`. A question answered in full leaves the list of open questions
+    when the claim is sealed, so say in the review, in a section **Open
+    questions**, what the question asks and what the theorem gives, for
+    each question that you name. This changes neither the verdict nor the
+    grade.
+7.  Write `results/<id>/review.md`, replacing any earlier review. It has
     a section **Required changes** (numbered, in the format below; "none"
     if there are none), a section **Source checks** (a table with one row
     per record of `sources.json`: the source, whether you read the text, and
     "right" or what is wrong), a section **Suggestions**, a section
     **Unverified sources** and a section **Source records** (both in the
-    format below), each under a Markdown heading with exactly that title,
-    and ends with exactly these two lines, in this order:
+    format below), each under a Markdown heading with exactly that title.
+    Then comes one line for each open question of step 6, by its id, or
+    `ANSWERS: none`:
+
+        ANSWERS: <question id> full | part
+
+    and the review ends with exactly these two lines, in this order:
 
         SIGNIFICANCE: SUBSTANTIVE | INCREMENTAL | KNOWN
         VERDICT: APPROVE | REVISE | REJECT
