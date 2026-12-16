@@ -1,0 +1,246 @@
+{
+  "sources": [
+    {
+      "authors": [
+        "Á. Cartea",
+        "P. Chang",
+        "J. Penalva",
+        "H. Waldon"
+      ],
+      "title": "Algorithmic collusion and a folk theorem from learning with bounded rationality",
+      "venue": "Games and Economic Behavior 157, pages 1-21",
+      "year": 2026,
+      "doi": "10.1016/j.geb.2025.11.012",
+      "arxiv": null,
+      "links": [
+        "https://doi.org/10.1016/j.geb.2025.11.012"
+      ],
+      "read": "full",
+      "note": "Read in the owner's copy of the published version. Section 4.3 asks if mixed equilibria can be learned in a regular repeated potential game, conjectures that they cannot, and leaves it open. The result does not answer this question, not even in part: no game that it covers is regular (evidence.md).",
+      "full_names": [
+        "Álvaro Cartea",
+        "Patrick Chang",
+        "José Penalva",
+        "Harrison Waldon"
+      ],
+      "uses": [
+        {
+          "role": "model",
+          "place": "Sections 2-4, Definition 4, Appendix B",
+          "value": null
+        }
+      ]
+    },
+    {
+      "authors": [
+        "P. Chang"
+      ],
+      "title": "Algorithmic collusion: theory & practice",
+      "venue": "DPhil thesis, University of Oxford",
+      "year": 2025,
+      "doi": "10.5287/ora-2zzb1a9gw",
+      "arxiv": null,
+      "links": [
+        "https://ora.ox.ac.uk/objects/uuid:c8a7e461-02ac-41f0-940e-c6830632c58f"
+      ],
+      "read": "full",
+      "note": "Read in the chapter with the same model only; page 45 repeats the question and the conjecture on mixed equilibria of regular repeated potential games and calls it open. Cited for that; the result does not answer it, because no game that it covers is regular.",
+      "uses": []
+    },
+    {
+      "authors": [
+        "J. Hofbauer",
+        "E. Hopkins"
+      ],
+      "title": "Learning in perturbed asymmetric games",
+      "venue": "Games and Economic Behavior 52(1), pages 133-152",
+      "year": 2005,
+      "doi": "10.1016/j.geb.2004.06.006",
+      "arxiv": null,
+      "links": [
+        "https://doi.org/10.1016/j.geb.2004.06.006"
+      ],
+      "read": "full",
+      "note": "Read in the owner's copy. One-shot two-player games. Theorems 4.6 and 4.9: mixed equilibria of rescaled partnership games are unstable under the logit dynamics for small perturbations. Theorem 4.5: for rescaled zero-sum games all eigenvalues have a negative real part, by the computation that the mixing block of the result's Jacobian resembles. No recall and no continuation values, so it contains no part of the result.",
+      "full_names": [
+        "Josef Hofbauer",
+        "Ed Hopkins"
+      ],
+      "uses": []
+    },
+    {
+      "authors": [
+        "U. Doraszelski",
+        "J. F. Escobar"
+      ],
+      "title": "A theory of regular Markov perfect equilibria in dynamic stochastic games: Genericity, stability, and purification",
+      "venue": "Theoretical Economics 5, pages 369-402",
+      "year": 2010,
+      "doi": "10.3982/TE632",
+      "arxiv": null,
+      "links": [
+        "https://econtheory.org/ojs/index.php/te/article/viewFile/20100369/4290/157",
+        "https://doi.org/10.3982/TE632"
+      ],
+      "read": "full",
+      "note": "Example 2 (pp. 378-379) has a regular symmetric mixed equilibrium of the repeated Prisoners' dilemma with the same payoffs, in a game with two states, where both players mix after cooperation. It is a different equilibrium from that of the result, and the paper does not treat learning dynamics.",
+      "uses": [
+        {
+          "role": "contains_result",
+          "place": "Example 2, pp. 378-379",
+          "value": "that the repeated Prisoners' dilemma has a regular mixed equilibrium with one-period memory; nothing on learning"
+        }
+      ]
+    },
+    {
+      "authors": [
+        "V. Bhaskar",
+        "G. J. Mailath",
+        "S. Morris"
+      ],
+      "title": "Purification in the infinitely-repeated prisoners' dilemma",
+      "venue": "Review of Economic Dynamics 11(3), pages 515-528",
+      "year": 2008,
+      "doi": "10.1016/j.red.2007.10.004",
+      "arxiv": null,
+      "links": [
+        "https://economics.mit.edu/sites/default/files/publications/morris-purificationintheinfinitelyrepeatedprisoner.pdf",
+        "https://doi.org/10.1016/j.red.2007.10.004"
+      ],
+      "read": "full",
+      "note": "Theorem 1 gives a four-dimensional manifold of equilibria with one-period memory under two inequalities, which have a continuum of completely mixed solutions at every g and delta that the result covers, so no game of the result is regular (evidence.md). Theorem 2: for generic shocks these are not limits of equilibria with one-period memory of the perturbed game. The equilibrium of the result mixes in one state only and is not among them.",
+      "full_names": [
+        "V. Bhaskar",
+        "George J. Mailath",
+        "Stephen Morris"
+      ],
+      "uses": []
+    },
+    {
+      "authors": [
+        "G. Ashkenazi-Golan",
+        "D. Mergoni Cecchelli",
+        "E. Plumb",
+        "C. Possnig"
+      ],
+      "title": "The Bounds of Algorithmic Collusion; $Q$-learning, Gradient Learning, and the Folk Theorem",
+      "venue": "arXiv preprint",
+      "year": 2026,
+      "doi": null,
+      "arxiv": "2411.12725v3",
+      "links": [
+        "https://arxiv.org/abs/2411.12725v3"
+      ],
+      "read": "full",
+      "note": "Read in Section 6; the rest searched for mixed equilibria and indifference. A remark in Section 6 says, for other learning rules and without proof, that strategies in which a player is indifferent are not natural candidates for learning algorithms. Cited as the contrary expectation.",
+      "uses": []
+    },
+    {
+      "authors": [
+        "R. Zhang",
+        "Z. Ren",
+        "N. Li"
+      ],
+      "title": "Gradient play in stochastic games: stationary points, convergence, and sample complexity",
+      "venue": "arXiv preprint",
+      "year": 2021,
+      "doi": null,
+      "arxiv": "2106.00198v5",
+      "links": [
+        "https://arxiv.org/abs/2106.00198v5"
+      ],
+      "read": "full",
+      "note": "Read in Theorem 4 with Remark 2: fully mixed equilibria of Markov potential games are saddle points of the total potential and unstable under gradient play. Another learning rule, and the game of the result is not a Markov potential game. Cited for contrast.",
+      "uses": []
+    },
+    {
+      "authors": [
+        "C. Possnig"
+      ],
+      "title": "Monitoring, Market Primitives, and the Stability of Algorithmic Collusion",
+      "venue": "University of Waterloo, working paper",
+      "year": 2026,
+      "doi": null,
+      "arxiv": null,
+      "links": [
+        "https://cjmpossnig.github.io/papers/RLColl_0.pdf"
+      ],
+      "read": "full",
+      "note": "Version of 20 March 2026, read in Theorems 1 and 2 and their setting. For actor-critic learning, asymptotically stable rest points are learned with positive probability and linearly unstable ones are not. Cited for what linear stability means for a learning rule; it has no mixed equilibrium of the Prisoners' dilemma.",
+      "uses": []
+    },
+    {
+      "authors": [
+        "P. K. Dutta",
+        "P. Siconolfi"
+      ],
+      "title": "Mixed strategy equilibria in repeated games with one-period memory",
+      "venue": "International Journal of Economic Theory 6(1), pages 167-187",
+      "year": 2010,
+      "doi": "10.1111/j.1742-7363.2009.00128.x",
+      "arxiv": null,
+      "links": [
+        "https://doi.org/10.1111/j.1742-7363.2009.00128.x"
+      ],
+      "read": "abstract",
+      "note": "No open copy found. The abstract announces a characterisation of equilibria with one-period memory that are mixed; it does not mention learning.",
+      "full_names": [
+        "Prajit K. Dutta",
+        "Paolo Siconolfi"
+      ],
+      "uses": []
+    },
+    {
+      "authors": [
+        "G. Ellison",
+        "D. Fudenberg"
+      ],
+      "title": "Learning Purified Mixed Equilibria",
+      "venue": "Journal of Economic Theory 90(1), pages 84-115",
+      "year": 2000,
+      "doi": "10.1006/jeth.1999.2581",
+      "arxiv": null,
+      "links": [
+        "https://doi.org/10.1006/jeth.1999.2581"
+      ],
+      "read": "abstract",
+      "note": "Known from the abstract and from what Hofbauer and Hopkins (2005) report. One-shot games: some mixed equilibria are locally stable under smoothed fictitious play.",
+      "full_names": [
+        "Glenn Ellison",
+        "Drew Fudenberg"
+      ],
+      "uses": []
+    },
+    {
+      "authors": [
+        "Y. Geng",
+        "X. Chen",
+        "W. Barfuss",
+        "L. Liu",
+        "X. Wang",
+        "S. Tang",
+        "F. Fu"
+      ],
+      "title": "Exploration stabilizes learning dynamics and promotes cooperation in stochastic games",
+      "venue": "arXiv preprint",
+      "year": 2026,
+      "doi": null,
+      "arxiv": "2601.07142v2",
+      "links": [
+        "https://arxiv.org/abs/2601.07142v2"
+      ],
+      "read": "full",
+      "note": "Read in the abstract, Section 1, Theorem 1, Proposition 1 and Section 5; the appendix with the proofs was not read. Entropy-regularised actor-critic learning: a criterion for the stability of an interior equilibrium, and by computation convergence to a mixed equilibrium of a constant-sum two-state Matching Pennies game. Cited because it shows that a stable mixed equilibrium of a stochastic game is not new as a phenomenon; it has none of a repeated Prisoners' dilemma.",
+      "full_names": [
+        "Yuxin Geng",
+        "Xingru Chen",
+        "Wolfram Barfuss",
+        "Longzhao Liu",
+        "Xin Wang",
+        "Shaoting Tang",
+        "Feng Fu"
+      ],
+      "uses": []
+    }
+  ]
+}

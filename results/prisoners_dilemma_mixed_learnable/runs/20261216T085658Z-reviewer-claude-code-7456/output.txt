@@ -1,0 +1,19 @@
+I finished the round 2 review of `prisoners_dilemma_mixed_learnable`: the verdict is **APPROVE**, graded **INCREMENTAL**, with no required changes. It answers none of the domain's open questions.
+
+**Soundness**
+- **Audit:** the theorem is `proved` with the standard axioms only, as are all 41 theorems of the domain. The frozen files are unchanged.
+- **Text against theorem:** I read the Lean statement on its own first. The title, `claim.md` and the summary claim no more than it proves.
+- **Round 1 changes:** both are done. The text no longer says the result answers the source's question about regular games, or that the survey question is open in this domain.
+- **Refutation report:** it found no counterexample, and neither did I. I recomputed its instances exactly, including the 16×16 determinant that shows the equilibrium is regular.
+- **My own checks:**
+  - No equilibrium of this form turned up at 3,709 random points outside the condition on `g` and `δ`.
+  - The rest points near the equilibrium were stable at all six points I computed (numerical evidence only).
+  - The remark that no covered game is regular held at all 200 random games I tested.
+
+**Significance:** my search found no earlier stable mixed equilibrium of a repeated Prisoners' dilemma under this kind of learning, so the result is new. The gain is small, because the project's own `mixed_equilibria_unstable_refutation` already refuted the published conjecture by the same method. The mixing also happens only off the cooperative path.
+
+**For a person to look at**
+- **Unread sources:** I could not get the full text of Dutta and Siconolfi (2010) or Ellison and Fudenberg (2000). Both are listed as unverified, and I don't expect either to change the verdict.
+- **Summary wording (optional fix):** `summary.md` slightly misquotes the source's Theorem 3. The theorem requires the game to be regular, not just the equilibrium.
+
+I wrote `review.md` and `review_literature.md` and committed nothing. `review_refutation.md` already showed as modified when I started, and I left it alone.
