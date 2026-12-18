@@ -7,6 +7,7 @@ from loopgt.records import sources
 from loopgt.website import bounds_bar
 from loopgt.website import graph
 from loopgt.website import layout
+from loopgt.website import markdown
 from loopgt.website import markup
 from loopgt.website.markup import el
 from loopgt.website.markup import join
@@ -275,7 +276,7 @@ def _around(page: layout.Page, model: models.Model) -> markup.Html | None:
             rows.append(
                 el(
                     'li', page.link(paper.label, layout.paper_path(paper)),
-                    ' · ', el('span', paper.title, class_='reftitle'),
+                    ' · ', el('span', page.title(paper), class_='reftitle'),
                     el('span', ' · ', wording.read(paper.read), class_='unread')
                     if paper.read != sources.FULL else None,
                     el('span', ' — ', join(*links, sep='; '), class_='why')))
@@ -311,7 +312,7 @@ def identifiers(paper_text: papers.Text) -> list[markup.Html]:
 
 def _record(page: layout.Page, paper: papers.Paper) -> markup.Html:
     venues = el('ul',
-                *(el('li', found.venue or found.title, ' ',
+                *(el('li', found.venue or page.inline(found.title), ' ',
                      page.unread(found.read) if len(paper.texts) > 1 else None)
                   for found in paper.texts),
                 class_='plain')
@@ -383,7 +384,7 @@ def _head(page: layout.Page, paper: papers.Paper) -> markup.Html:
                  ' / ',
                  paper.label,
                  class_='crumbs'),
-              el('h1', paper.title),
+              el('h1', page.title(paper)),
               el('p', byline, class_='byline'),
               el('p', join(*first, sep=' '), ' ', join(*tags, sep=' ')),
               class_='head')
@@ -503,5 +504,5 @@ def render(page: layout.Page, paper: papers.Paper) -> str:
                        _graph(page, paper),
                        el('div', main, side, class_='columns'),
                        description=wording.paper_description(
-                           paper.title, paper.names),
+                           markdown.plain(paper.title), paper.names),
                        current=wording.PAPERS)

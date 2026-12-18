@@ -3,8 +3,10 @@
 import itertools
 import unittest
 
+from loopgt.website import build
 from loopgt.website import papers
 from tests import fake_repo
+from tests import website_fixture as fixture
 
 
 def _entry(unit='r1', position=0, seen=0, **fields):
@@ -327,6 +329,32 @@ class NameTest(unittest.TestCase):
                                    ('Journal', None, 'Journal')):
             self.assertEqual(
                 papers.venue(fake_repo.source(venue=venue, year=year)), shown)
+
+
+class TitleTest(fixture.SiteTestCase):
+    """The title of a paper on the pages."""
+
+    def test_a_formula_in_a_title_is_set(self):
+        records = fixture.better_bound_sources()
+        for record in records[1:3]:
+            record['title'] = 'The $k$-ratio of trees'
+        self.commit({
+            'results/better_bound/sources.json': fixture.sources_json(*records)
+        })
+        files = build.files(self.corpus())
+        page = next(content for path, content in files.items()
+                    if 'ratio-of-trees' in path)
+        self.assertRegex(page, r'<h1>The <math>.*?</math>-ratio of trees</h1>')
+        # In words where no markup can stand: in the description, the graph
+        # and the index of the search.
+        about = page[page.index('name="description"'):]
+        self.assertIn('The k-ratio of trees', about[:about.index('>')])
+        self.assertIn('The k-ratio of', page[page.index('class="graph"'):])
+        self.assertIn('The k-ratio of trees', files['search.json'])
+        for path, content in files.items():
+            if path.endswith(('.html', '.json')):
+                with self.subTest(path=path):
+                    self.assertNotIn('$k$', content)
 
 
 if __name__ == '__main__':

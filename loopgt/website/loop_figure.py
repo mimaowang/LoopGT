@@ -116,8 +116,8 @@ def _loops(pen: sketch.Pen) -> list[markup.Html]:
                     t**3 * end, u**3 * (_TRACK - _RADIUS - 8) +
                     3 * u * t * top + t**3 * (_TRACK - _RADIUS - 10)))
     middle = (start + end) / 2
-    # The pill fits its words: about seven units a letter, and a margin.
-    width = max(380, 7 * len(figure_wording.LOOP_PEOPLE) + 40)
+    # The pill fits its words: about eight units a letter, and a margin.
+    width = 7.8 * len(figure_wording.LOOP_PEOPLE) + 40
     found += [
         _path(pen.through(arc, jitter=1, step=40), 'loop loop-people'),
         _path(pen.head((end, _TRACK - _RADIUS - 10), (0, 1)), 'head-people'),

@@ -159,7 +159,7 @@ class PagesTest(fixture.SiteTestCase):
         more = figure_wording.LOOP_MORE
         self.assertIn(f'<p class="more"><a href="method.html">{more}</a>', page)
         # Its numbers below say what a line below the loop would.
-        self.assertNotIn('loop-counts', page)
+        self.assertNotIn('class="loop-counts"', page)
 
     def test_the_method_shows_both_pictures_before_its_text(self):
         page = build.files(self.corpus())['method.html']
@@ -186,9 +186,9 @@ class PagesTest(fixture.SiteTestCase):
     def test_the_font_comes_with_its_license_and_from_the_site(self):
         files = build.files(self.corpus())
         self.assertIsInstance(files[layout.FONT], bytes)
-        self.assertTrue(files[layout.FONT].startswith(b'wOF2'))
+        self.assertTrue(files[layout.FONT].startswith(b'wOFF'))
         self.assertIn('SIL Open Font License', files[layout.FONT_LICENSE])
-        self.assertIn(f'url("{layout.FONT}")', files[layout.STYLE])
+        self.assertIn(f'url("{layout.FONT}")', files['index.html'])
         policy = re.search(
             r'http-equiv="Content-Security-Policy" '
             r'content="([^"]*)"', files['index.html'])

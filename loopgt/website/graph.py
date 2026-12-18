@@ -12,6 +12,7 @@ import dataclasses
 from loopgt.records import ledger
 from loopgt.records import sources
 from loopgt.website import layout
+from loopgt.website import markdown
 from loopgt.website import markup
 from loopgt.website.markup import el
 from loopgt.website import papers
@@ -269,4 +270,4 @@ def of_paper(page: layout.Page, paper: papers.Paper) -> markup.Html | None:
     if not rows:
         return None
     return draw(wording.GRAPH_LABEL.format(paper=paper.label),
-                Box(paper.label, paper.title, 'black'), rows)
+                Box(paper.label, markdown.plain(paper.title), 'black'), rows)

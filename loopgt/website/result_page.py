@@ -7,6 +7,7 @@ from loopgt.website import bounds_bar
 from loopgt.website import history
 from loopgt.website import informal_view
 from loopgt.website import layout
+from loopgt.website import markdown
 from loopgt.website import markup
 from loopgt.website.markup import el
 from loopgt.website.markup import join
@@ -97,7 +98,9 @@ def _literature(page: layout.Page,
         paper = page.corpus.table.paper_of(entry)
         record = entry.record
         place = join(
-            page.link(paper.label, layout.paper_path(paper), title=paper.title),
+            page.link(paper.label,
+                      layout.paper_path(paper),
+                      title=markdown.plain(paper.title)),
             page.unread(record.get('read'), ' '), _rechecked(result, record))
         uses = record.get('uses') or ()
         for use in uses:

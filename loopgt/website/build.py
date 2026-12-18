@@ -85,7 +85,7 @@ def files(corpus: corpus_lib.Corpus) -> dict[str, str | bytes]:
     found[layout.SITEMAP] = sitemap(found)
     found[layout.NOT_FOUND] = pages.not_found(
         layout.Page(corpus, layout.NOT_FOUND, absolute=True))
-    for name in (layout.STYLE, layout.SCRIPT, layout.ICON, layout.FONT_LICENSE):
+    for name in (layout.SCRIPT, layout.ICON, layout.FONT_LICENSE):
         found[name] = (_STATIC / name).read_text(encoding='utf-8')
     found[layout.FONT] = (_STATIC / layout.FONT).read_bytes()
     return found

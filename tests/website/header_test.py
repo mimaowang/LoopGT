@@ -124,8 +124,6 @@ class HeaderTest(fixture.SiteTestCase):
         self.assertLess(heading.start(), main.index('class="sketch loop"'))
         self.assertIn(f'aria-label="{wording.SITE_NAME}: {wording.TAGLINE}"',
                       heading.group(1))
-        # The pages may carry no style of their own.
-        self.assertNotIn('<style', page)
         shown = xml.etree.ElementTree.fromstring(
             heading.group(1).replace('<svg ', f'<svg xmlns="{_SVG[1:-1]}" ', 1))
         readme = xml.etree.ElementTree.fromstring(wordmark.readme('dark'))
@@ -134,18 +132,61 @@ class HeaderTest(fixture.SiteTestCase):
             return [(element.tag, {
                 name: value
                 for name, value in element.attrib.items()
-                if name not in ('stroke', 'fill', 'transform', 'x', 'y')
+                if name not in ('stroke', 'fill', 'transform', 'x', 'y',
+                                'opacity')
             }, element.text)
                     for element in picture.iter()
                     if element.tag not in (f'{_SVG}svg', f'{_SVG}title',
-                                           f'{_SVG}style')]
+                                           f'{_SVG}style', f'{_SVG}animate',
+                                           f'{_SVG}set')]
 
-        # The same letters, light, line and timing; the theme colours them.
+        # The same letters, light and line; the theme colours them.
         self.assertEqual(drawing(shown), drawing(readme))
+        # An animation in the page's picture starts when the page has loaded:
+        # the name would show, vanish and come back.
+        self.assertNotRegex(heading.group(1), '<(animate|set)')
+
+    def test_the_name_is_drawn_at_the_pace_of_the_readme(self):
+        readme = xml.etree.ElementTree.fromstring(wordmark.readme('dark'))
         css = (_REPO_ROOT / 'loopgt/website/static/site.css').read_text()
-        for rule in ('.run-tail', '.draw', '.line', '.run'):
-            self.assertIn(f'.hero-name {rule} {{', css)
-        self.assertIn('prefers-reduced-motion', css)
+
+        def times(rule):
+            """When the animation of a rule starts, and how long it takes."""
+            found = re.search(
+                rf'\.hero-name {re.escape(rule)} {{[^}}]*'
+                r'animation: [\w-]+ ([\d.]+)s linear ([\d.]+)s', css)
+            length, start = map(float, found.groups())
+            return start, length
+
+        def moments(element):
+            """The moments of an animation of the README, in seconds."""
+            animation = element.find(f'{_SVG}animate')
+            length = float(animation.get('dur')[:-1])
+            return [
+                length * float(part)
+                for part in animation.get('keyTimes').split(';')
+            ]
+
+        parts = {}
+        for path in readme.iter(f'{_SVG}path'):
+            if path.get('class') == 'draw':
+                _, start, end, _ = moments(path)
+                parts[f'.draw:nth-child({len(parts) + 1})'] = start, end - start
+        self.assertEqual(len(parts), 6)
+        _, start, end = moments(readme.find(f'{_SVG}text'))
+        parts['.line'] = start, end - start
+        for path in readme.iter(f'{_SVG}path'):
+            if path.get('class') != 'draw':
+                run = path.find(f'{_SVG}animate')
+                parts[f'.{path.get("class").split()[1]}'] = (float(
+                    run.get('begin')[:-1]), float(run.get('dur')[:-1]))
+        # The README holds its moments as hundredths of three seconds.
+        for rule, (start, length) in parts.items():
+            with self.subTest(rule=rule):
+                self.assertAlmostEqual(times(rule)[0], start, delta=0.02)
+                self.assertAlmostEqual(times(rule)[1], length, delta=0.02)
+        self.assertEqual(times('.light')[0], times('.run-head')[0])
+        self.assertIn('  .hero-name * {\n    animation: none !important;', css)
 
     def test_the_icon_is_the_infinity_of_the_name(self):
         files = build.files(self.corpus())
