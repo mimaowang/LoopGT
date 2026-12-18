@@ -153,8 +153,7 @@ _README_TOP = 18
 _README_LINE_GAP = 56
 # The style of the picture: the light's tail is fainter than its head, and
 # a reader who asks for less motion sees everything at once, without it.
-# The site's style sheet has the same rules for ``hero``, since the pages
-# may not carry a style of their own.
+# The site's style sheet has the same rules for ``hero``, and its animations.
 _README_STYLE = """
 .run-tail { stroke-opacity: 0.4; }
 @media (prefers-reduced-motion: reduce) {
@@ -178,32 +177,33 @@ def _at(seconds: float) -> str:
     return _number(seconds / _INTRO)
 
 
-def _drawn(path: str, start: float, end: float) -> markup.Html:
+def _drawn(path: str, start: float, end: float, timed: bool) -> markup.Html:
     """Returns a letter that appears at start and is drawn by end.
 
     Its own attributes show it whole, so that a viewer that does not
     animate shows it; the animations hide it until start.
     """
+    animations = (el('animate',
+                     attributeName='stroke-dashoffset',
+                     values='1;1;0;0',
+                     keyTimes=f'0;{_at(start)};{_at(end)};1',
+                     dur=f'{_INTRO}s',
+                     fill='freeze'),
+                  el('animate',
+                     attributeName='opacity',
+                     values='0;0;1;1',
+                     keyTimes=f'0;{_at(start)};{_at(start + 0.02)};1',
+                     dur=f'{_INTRO}s',
+                     fill='freeze'))
     return el('path',
-              el('animate',
-                 attributeName='stroke-dashoffset',
-                 values='1;1;0;0',
-                 keyTimes=f'0;{_at(start)};{_at(end)};1',
-                 dur=f'{_INTRO}s',
-                 fill='freeze'),
-              el('animate',
-                 attributeName='opacity',
-                 values='0;0;1;1',
-                 keyTimes=f'0;{_at(start)};{_at(start + 0.02)};1',
-                 dur=f'{_INTRO}s',
-                 fill='freeze'),
+              animations if timed else None,
               class_='draw',
               d=path,
               pathLength='1',
               stroke_dasharray='1 1')
 
 
-def _light(loop: str, colour: str) -> markup.Html:
+def _light(loop: str, colour: str, timed: bool) -> markup.Html:
     """Returns the light that runs around the infinity: a bright head in
     front of a fainter tail. It shows once the letters are drawn."""
     runs = []
@@ -217,24 +217,26 @@ def _light(loop: str, colour: str) -> markup.Html:
                   to=_number(-ahead - 1),
                   dur=f'{_LOOP}s',
                   begin=f'{_LOOP_START}s',
-                  repeatCount='indefinite'),
+                  repeatCount='indefinite') if timed else None,
                class_=f'run run-{name}',
                d=loop,
                pathLength='1',
                stroke_dasharray=f'{dash} {_number(1 - dash)}',
                stroke_dashoffset=_number(-ahead)))
-    return el('g',
-              *runs,
-              el('set',
+    appears = el('set',
                  attributeName='opacity',
                  to='1',
-                 begin=f'{_LOOP_START}s'),
+                 begin=f'{_LOOP_START}s')
+    return el('g',
+              *runs,
+              appears if timed else None,
               stroke=colour,
-              opacity='0',
+              opacity='0' if timed else None,
               class_='light')
 
 
-def _drawing(ink: str, line: str, light: str) -> tuple[markup.Html, ...]:
+def _drawing(ink: str, line: str, light: str,
+             timed: bool) -> tuple[markup.Html, ...]:
     """Returns the name, drawn letter by letter, and the line below it, set
     out on the README's picture.
 
@@ -242,15 +244,17 @@ def _drawing(ink: str, line: str, light: str) -> tuple[markup.Html, ...]:
         ink: The colour of the letters.
         line: The colour of the line.
         light: The colour of the light that runs around the infinity.
+        timed: Whether the picture holds its animations.
     """
     paths, width = _paths()
     top = _CAP - STROKE / 2 - 0.5
     height = _DESC + STROKE / 2 + 0.5 - top
     canvas_width = _README_SIZE[0]
     left = (canvas_width - width * _README_SCALE) / 2
+    drawn = [_drawn(path, *times, timed) for path, times in zip(paths, _DRAWN)]
     name = el('g',
-              *(_drawn(path, *times) for path, times in zip(paths, _DRAWN)),
-              _light(paths[1], light),
+              drawn,
+              _light(paths[1], light, timed),
               transform=(f'translate({_number(left)} '
                          f'{_number(_README_TOP - top * _README_SCALE)}) '
                          f'scale({_README_SCALE})'),
@@ -266,7 +270,7 @@ def _drawing(ink: str, line: str, light: str) -> tuple[markup.Html, ...]:
                   values='0;0;1',
                   keyTimes=f'0;{_at(_LINE_SHOWN)};1',
                   dur=f'{_INTRO}s',
-                  fill='freeze'),
+                  fill='freeze') if timed else None,
                class_='line',
                x=_number(canvas_width / 2),
                y=_number(_README_TOP + height * _README_SCALE +
@@ -296,7 +300,7 @@ def readme(theme: str) -> str:
     return el('svg',
               el('title', title),
               el('style', markup.Html(_README_STYLE)),
-              *_drawing(*_README_COLOURS[theme]),
+              *_drawing(*_README_COLOURS[theme], timed=True),
               xmlns='http://www.w3.org/2000/svg',
               viewBox=f'0 0 {canvas_width} {canvas_height}',
               width=str(canvas_width),
@@ -310,13 +314,17 @@ def hero() -> markup.Html:
     animated the same, in the colours of the site's theme.
 
     It is part of the page, so that the theme that the reader chooses on the
-    site colours it, and the site's style sheet styles it (``.hero-name``):
-    the pages may load no picture and carry no style of their own. It names
-    the site, as the heading of the page.
+    site colours it, and the site's style sheet styles and animates it
+    (``.hero-name``). Animations in the picture would start only once the
+    page has loaded: the name would show, vanish and come back. It names the
+    site, as the heading of the page.
     """
     left, top, width, height = _HERO_VIEW
     return el('svg',
-              *_drawing('currentColor', 'currentColor', 'currentColor'),
+              *_drawing('currentColor',
+                        'currentColor',
+                        'currentColor',
+                        timed=False),
               viewBox=f'{left} {top} {width} {height}',
               width=str(_HERO_WIDTH),
               height=_number(_HERO_WIDTH * height / width),

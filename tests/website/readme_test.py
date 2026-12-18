@@ -44,7 +44,7 @@ class ReadmeTest(unittest.TestCase):
                     self.assertEqual(picture.get('class'), f'sketch {name}')
                     self.assertNotIn('var(--', content)
                     self.assertNotIn('<script', content)
-                    self.assertIn('url(data:font/woff2;base64,', content)
+                    self.assertIn('url(data:font/woff;base64,', content)
                     # The license of the font goes with it.
                     license_ = picture.find(f'{_SVG}metadata').text
                     self.assertIn('Reserved Font Name Virgil', license_)

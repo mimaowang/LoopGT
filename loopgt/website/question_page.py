@@ -222,7 +222,7 @@ def _cites(page: layout.Page, question: models.Question) -> markup.Html | None:
         return None
     rows = [
         el('li', page.link(paper.label, layout.paper_path(paper)), ' · ',
-           el('span', paper.title, class_='reftitle'),
+           el('span', page.title(paper), class_='reftitle'),
            page.unread(paper.read, ' ')) for paper in found
     ]
     return layout.section(wording.CHALLENGE_CITES,

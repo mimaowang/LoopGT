@@ -54,7 +54,7 @@ def _style(theme: str) -> str:
     rules = _VARIABLE.sub(lambda found: colours[found.group(1)], rules)
     font = base64.b64encode((_STATIC / layout.FONT).read_bytes()).decode()
     return rules.replace(f'url("{layout.FONT}")',
-                         f'url(data:font/woff2;base64,{font})')
+                         f'url(data:font/woff;base64,{font})')
 
 
 def _standalone(picture: markup.Html, theme: str) -> str:

@@ -1,11 +1,12 @@
 // The theme, the search of the site, the filters of the list of papers, the
-// buttons that copy a line for an agent, and the menu of a narrow screen.
+// buttons that copy a line for an agent, the menu of a narrow screen, the
+// pages that a reader is about to open, and the pictures that move.
 // Everything works on files that were built with the site; nothing is sent
 // anywhere.
 //
-// The page loads this script in its head, without `defer`, so that a theme
-// the reader chose applies before anything is shown: the light theme, or the
-// dark one, would otherwise flash first. The rest waits for the document.
+// The page shows before this script arrives (`defer`). The few lines that
+// cannot wait, which apply a theme that the reader chose, stand in the page
+// itself (layout.py, _FIRST).
 //
 // The panel under the search box of every page searches as the reader types.
 // It fetches the index once, on the first keystroke. The list of papers shows
@@ -654,6 +655,56 @@ function startMenu() {
   }
 }
 
+/** How long the pointer rests on a link before its page is fetched, in ms. */
+const REST = 65;
+
+/**
+ * Fetches a page of the site once the pointer rests on a link to it, or a
+ * finger touches the link, so that the page is there when the reader opens
+ * it. The browser keeps it as it keeps every page of the site. A reader who
+ * asks to save data gets nothing ahead.
+ */
+function startAhead() {
+  if (navigator.connection && navigator.connection.saveData) return;
+  const pageOf = (url) => url.split('#')[0];
+  const fetched = new Set([pageOf(location.href)]);
+  let resting = 0;
+  const look = (event, wait) => {
+    clearTimeout(resting);
+    const link = event.target.closest('a[href]');
+    if (!link || link.origin !== location.origin) return;
+    const page = pageOf(link.href);
+    if (!link.pathname.endsWith('.html') || fetched.has(page)) return;
+    resting = setTimeout(() => {
+      fetched.add(page);
+      fetch(page, {priority: 'low'}).catch(() => {});
+    }, wait);
+  };
+  document.addEventListener('pointerover', (event) => look(event, REST));
+  document.addEventListener(
+      'touchstart', (event) => look(event, 0), {passive: true});
+}
+
+/**
+ * Stops a picture that moves while it is out of view: the name at the top of
+ * the overview and the loop. It goes on from there when it is back.
+ */
+function startPictures() {
+  const pictures = document.querySelectorAll('svg.hero-name, svg.sketch');
+  if (!pictures.length) return;
+  const observer = new IntersectionObserver((entries) => {
+    for (const {target, isIntersecting} of entries) {
+      target.toggleAttribute('data-still', !isIntersecting);
+      if (isIntersecting) {
+        target.unpauseAnimations();
+      } else {
+        target.pauseAnimations();
+      }
+    }
+  });
+  for (const picture of pictures) observer.observe(picture);
+}
+
 /** Runs the search and the filters of the page that has them. */
 async function start() {
   const query = new URLSearchParams(location.search);
@@ -685,18 +736,12 @@ async function start() {
 if (typeof document === 'undefined') {
   module.exports = {normalise, tokens, search, panelGroups, step, nextTheme};
 } else {
-  applyTheme(chosenTheme());
-  const ready = () => {
-    startThemeButton();
-    startSlash();
-    startFilters();
-    startCopyButtons();
-    startMenu();
-    start();
-  };
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', ready);
-  } else {
-    ready();
-  }
+  startThemeButton();
+  startSlash();
+  startFilters();
+  startCopyButtons();
+  startMenu();
+  startAhead();
+  startPictures();
+  start();
 }

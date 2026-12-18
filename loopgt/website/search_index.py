@@ -78,7 +78,7 @@ def _paper(page: layout.Page, paper: papers.Paper) -> dict[str, Any]:
     byline = ' · '.join(filter(None, (', '.join(paper.names), paper.venue)))
     number = len(page.corpus.citing(paper))
     return {
-        'title': paper.title,
+        'title': markdown.plain(paper.title),
         'by': byline,
         'url': layout.paper_path(paper),
         'read': _unread(paper.read),

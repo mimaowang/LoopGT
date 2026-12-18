@@ -81,7 +81,9 @@ def card(page: layout.Page, paper: papers.Paper) -> markup.Html:
         rows.append(el('li', wording.read(paper.read), class_='unread'))
     return el('article',
               el('p', byline, class_='byline'),
-              page.link(paper.title, layout.paper_path(paper), class_='title'),
+              page.link(page.title(paper),
+                        layout.paper_path(paper),
+                        class_='title'),
               el('ul', *rows, class_='plain') if rows else None,
               class_='card')
 
@@ -403,7 +405,7 @@ def _reference(page: layout.Page, paper: papers.Paper) -> markup.Html:
             why.append(wording.by_claims(len(claims)))
     return el(
         'li', page.link(paper.label, layout.paper_path(paper)), ' · ',
-        el('span', paper.title, class_='reftitle'),
+        el('span', page.title(paper), class_='reftitle'),
         el('span', ' · ', wording.read(paper.read), class_='unread')
         if paper.read != sources.FULL else None,
         el('span', ' — ', *why, class_='why'))
@@ -554,8 +556,8 @@ def question_list(page: layout.Page) -> str:
                el('h2', page.link(model.title, layout.model_path(model.name))),
                el('p',
                   bounds_bar.standing(page, [model]),
-                  *((' · ', page.paper(source, source.title)) if source else
-                    ()),
+                  *((' · ',
+                     page.paper(source, page.title(source))) if source else ()),
                   class_='byline'),
                el('ol',
                   *(chain.question_row(page, model, question)

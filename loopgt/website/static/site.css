@@ -1,10 +1,12 @@
-/* The one style sheet of the site. It loads nothing.
+/* The one style sheet of the site. Every page holds it (layout.py, _style),
+   without these comments, and it loads nothing but the font of the pictures
+   of the method.
 
    Every colour is a variable with the same role in both themes. The light
    theme is the default; the dark one follows the reader's system setting,
    unless the reader chose a theme with the button in the header, which
    sets data-theme on the root element (site.js). The two dark blocks hold
-   the same values: tests/website_theme_test.py checks that, and the
+   the same values: tests/website/theme_test.py checks that, and the
    contrast of every pair of text and background. */
 
 :root {
@@ -442,6 +444,13 @@ header {
   color: var(--soft);
 }
 
+/* Its place is kept until the script has come and shows it, so that the
+   header does not move; a reader without scripts has neither. */
+:root[data-script] .theme[hidden] {
+  display: block !important;
+  visibility: hidden;
+}
+
 .theme::before {
   font-size: 17px;
   line-height: 1;
@@ -761,30 +770,93 @@ footer .wide {
   color: var(--ink);
 }
 
+/* The letters are drawn one by one, then the line below them fades in and
+   the light starts, at the pace of the README's picture (wordmark.py,
+   _DRAWN) and from the first moment that the page shows. */
+.hero-name .draw:nth-child(1) {
+  animation: draw 0.45s linear 0.1s backwards;
+}
+
+.hero-name .draw:nth-child(2) {
+  animation: draw 1.2s linear 0.45s backwards;
+}
+
+.hero-name .draw:nth-child(3) {
+  animation: draw 0.25s linear 1.35s backwards;
+}
+
+.hero-name .draw:nth-child(4) {
+  animation: draw 0.45s linear 1.5s backwards;
+}
+
+.hero-name .draw:nth-child(5) {
+  animation: draw 0.6s linear 1.75s backwards;
+}
+
+.hero-name .draw:nth-child(6) {
+  animation: draw 0.5s linear 2.1s backwards;
+}
+
 .hero-name .line {
   fill: var(--soft);
   font-family: var(--sans);
   font-weight: 400;
+  animation: show 0.6s linear 2.4s backwards;
 }
 
 .hero-name .light {
   stroke: var(--link);
+  animation: show 0.1s linear 2.7s backwards;
 }
 
 .hero-name .run-tail {
   stroke-opacity: 0.4;
+  animation: run-tail 2.6s linear 2.7s infinite;
+}
+
+.hero-name .run-head {
+  animation: run-head 2.6s linear 2.7s infinite;
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+
+  2% {
+    opacity: 1;
+  }
+}
+
+@keyframes show {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes run-tail {
+  to {
+    stroke-dashoffset: -1;
+  }
+}
+
+@keyframes run-head {
+  to {
+    stroke-dashoffset: -1.15;
+  }
+}
+
+/* Out of view it stands still (site.js, startPictures). */
+.hero-name[data-still] * {
+  animation-play-state: paused !important;
 }
 
 /* A reader who asks for less motion sees the name and the line at once,
    without the light. */
 @media (prefers-reduced-motion: reduce) {
-  .hero-name .draw {
-    stroke-dashoffset: 0 !important;
-    opacity: 1 !important;
-  }
-
-  .hero-name .line {
-    opacity: 1 !important;
+  .hero-name * {
+    animation: none !important;
   }
 
   .hero-name .run {
@@ -1374,6 +1446,11 @@ details > summary {
     margin-left: auto;
   }
 
+  /* The badges and the date beside a title may take two lines. */
+  .row .aside {
+    white-space: normal;
+  }
+
   /* The values on the line of bounds, without their decimals. */
   .bounds-bar .more {
     display: none;
@@ -1745,12 +1822,13 @@ details.refs h3 {
 /* The pictures of the method, drawn as by hand (sketch.py): the loop
    (loop_figure.py) and who does what (roles_figure.py). Their words are
    in Virgil, by Ellinor Rapp, under the SIL Open Font License
-   (virgil-license.md). Blue is the agents' work, green what a machine
-   checks, violet what people do. */
+   (virgil-license.md), cut to the characters that they use (font.py). Blue
+   is the agents' work, green what a machine checks, violet what people
+   do. */
 
 @font-face {
-  font-family: "Virgil";
-  src: url("virgil.woff2") format("woff2");
+  font-family: "Method Sketch";
+  src: url("sketch.woff") format("woff");
   font-display: swap;
 }
 
@@ -1790,7 +1868,7 @@ details.refs h3 {
 }
 
 .sketch {
-  font-family: "Virgil", "Segoe Print", "Bradley Hand", cursive;
+  font-family: "Method Sketch", "Segoe Print", "Bradley Hand", cursive;
 }
 
 .sketch path {
@@ -2103,6 +2181,11 @@ details.refs h3 {
 
 .roles .words-ground {
   fill: var(--page);
+}
+
+/* Out of view it stands still (site.js, startPictures). */
+.sketch[data-still] * {
+  animation-play-state: paused;
 }
 
 /* A reader who asks for less motion sees the loop still: no dots, no

@@ -1,5 +1,8 @@
 """Tests for the light and dark themes of the site: colours and contrast."""
 
+import base64
+import hashlib
+import html
 import json
 import pathlib
 import re
@@ -16,6 +19,8 @@ _STATIC = (pathlib.Path(__file__).resolve().parents[2] / 'loopgt' / 'website' /
            'static')
 _CSS = (_STATIC / 'site.css').read_text()
 _SCRIPT = _STATIC / 'site.js'
+# The script that stands in every page.
+_FIRST = layout._FIRST  # pylint: disable=protected-access
 
 # Text and what it stands on, by the roles of the variables. Every pair must
 # keep a contrast of at least 4.5 to 1 in both themes: text, links, badges,
@@ -156,36 +161,85 @@ class ColoursTest(unittest.TestCase):
                         contrast(colours[text], colours[ground]), _MINIMUM)
 
 
-class PageTest(fixture.SiteTestCase):
-    """The pages load the theme without a flash and without a new request."""
+def _digest(content: str) -> str:
+    """What a policy calls a style or a script that stands in a page."""
+    found = hashlib.sha256(content.encode()).digest()
+    return f"'sha256-{base64.b64encode(found).decode()}'"
 
-    def test_head_loads_the_script_without_defer_and_nothing_inline(self):
+
+class PageTest(fixture.SiteTestCase):
+    """The pages show at once, in the theme that the reader chose."""
+
+    def test_a_page_holds_its_style_and_waits_for_no_other_file(self):
         files = build.files(self.corpus())
         self.assertEqual(
             sorted(path for path in files
                    if not path.endswith(('.html', '.xml', '.json', '.md',
                                          '.txt'))),
-            ['favicon.svg', 'site.css', 'site.js', 'virgil.woff2'])
+            ['favicon.svg', 'site.js', 'sketch.woff'])
         for path, content in files.items():
             if not path.endswith('.html'):
                 continue
             with self.subTest(path=path):
                 head = content[:content.index('</head>')]
-                scripts = re.findall(r'<script([^>]*)>(.*?)</script>', head,
-                                     re.S)
-                self.assertEqual(len(scripts), 1)
-                attributes, body = scripts[0]
-                self.assertEqual(body, '')
-                self.assertNotIn('defer', attributes)
-                self.assertNotIn('async', attributes)
+                style, = re.findall(r'<style>(.*?)</style>', head, re.S)
+                first, later = re.findall(r'<script([^>]*)>(.*?)</script>',
+                                          head, re.S)
+                # What applies the theme stands in the page; the rest waits.
+                self.assertEqual(first, ('', _FIRST))
                 self.assertRegex(
-                    attributes, f'src="(?:(\\.\\./)*|'
-                    f'{re.escape(wording.pages_url())})site\\.js"')
-                self.assertEqual(len(re.findall('<script', content)), 1)
+                    later[0], f'^ src="(?:(\\.\\./)*|'
+                    f'{re.escape(wording.pages_url())})site\\.js" defer$')
+                self.assertEqual(later[1], '')
+                self.assertNotIn('rel="stylesheet"', content)
+                self.assertEqual(content.count('<script'), 2)
+                self.assertEqual(content.count('<style'), 1)
                 self.assertNotIn('<img', content)
                 self.assertNotIn(' style=', content)
-                self.assertIn('content="' +
-                              layout._POLICY.replace("'", '&#x27;') + '"', head)  # pylint: disable=protected-access
+                # The policy comes before them, and names what stands in the
+                # page by its digest, so that nothing else there counts.
+                policy = re.search(
+                    r'http-equiv="Content-Security-Policy" '
+                    r'content="([^"]*)"', head)
+                self.assertLess(policy.end(), head.index('<style>'))
+                self.assertLess(policy.end(), head.index('<script'))
+                self.assertEqual(
+                    dict(
+                        rule.split(' ', 1)
+                        for rule in html.unescape(policy.group(1)).split('; ')),
+                    {
+                        'default-src': "'none'",
+                        'style-src': _digest(style),
+                        'script-src': f"'self' {_digest(first[1])}",
+                        'connect-src': "'self'",
+                        'img-src': "'self'",
+                        'font-src': "'self'",
+                        'form-action': "'self'",
+                        'base-uri': "'none'",
+                    })
+
+    def test_the_style_in_a_page_is_the_style_sheet(self):
+        files = build.files(self.corpus())
+
+        def rules(css: str) -> list[str]:
+            return re.sub(r'/\*.*?\*/', '', css, flags=re.S).split()
+
+        fonts = {
+            'index.html': 'sketch.woff',
+            'models/toy.html': '../sketch.woff',
+            '404.html': f'{wording.pages_url()}sketch.woff',
+        }
+        for path, font in fonts.items():
+            with self.subTest(path=path):
+                style = re.search(r'<style>(.*?)</style>', files[path],
+                                  re.S).group(1)
+                self.assertNotIn('/*', style)
+                self.assertNotIn('\n', style)
+                self.assertEqual(style.count('url('), 1)
+                self.assertIn(f'url("{font}")', style)
+                self.assertEqual(
+                    rules(style),
+                    rules(_CSS.replace('url("sketch.woff")', f'url("{font}")')))
 
     def test_the_header_has_a_theme_button_that_starts_hidden(self):
         page = build.files(self.corpus())['index.html']
@@ -195,11 +249,15 @@ class PageTest(fixture.SiteTestCase):
         self.assertIn('type="button"', button)
         for name, label in wording.THEMES.items():
             self.assertIn(f'data-{name}="{label}"', button)
+        # The page keeps its place until the script comes and shows it.
+        self.assertIn(
+            ':root[data-script] .theme[hidden] {\n'
+            '  display: block !important;\n  visibility: hidden;', _CSS)
 
 
 @unittest.skipUnless(shutil.which('node'), 'node is not installed')
 class ScriptTest(unittest.TestCase):
-    """The script applies the chosen theme at once and keeps a new choice."""
+    """The page applies the chosen theme, and the script keeps a new one."""
 
     _HARNESS = """
 const stored = JSON.parse(process.argv[2]);
@@ -214,21 +272,21 @@ const button = {hidden: true, textContent: '', dataset: {
   system: 'Theme: system', light: 'Theme: light', dark: 'Theme: dark'},
   addEventListener: (kind, listener) => listeners.push(listener)};
 const root = {dataset: {}};
-let shownAtLoad = null;
-globalThis.location = {search: ''};
+globalThis.location = {search: '', href: 'https://example.org/'};
+Object.defineProperty(globalThis, 'navigator', {value: {}});
 globalThis.document = {
   documentElement: root,
-  readyState: 'loading',
-  addEventListener: (kind, listener) => {
-    shownAtLoad = root.dataset.theme || 'system';
-    listener();
-  },
+  addEventListener: () => {},
   querySelector: (selector) => selector === 'button.theme' ? button : null,
   querySelectorAll: () => [],
   getElementById: () => null,
 };
+// What stands in the page runs first; the script comes later.
+eval(process.argv[3]);
+const shownAtOnce = root.dataset.theme || 'system';
 require(process.argv[1]);
-const seen = [[shownAtLoad, button.hidden, button.textContent]];
+const seen = [[shownAtOnce, button.hidden, button.textContent,
+               'script' in root.dataset]];
 for (let i = 0; i < 3; i++) {
   listeners[0]();
   seen.push([root.dataset.theme || 'system', button.textContent,
@@ -238,19 +296,23 @@ console.log(JSON.stringify(seen));
 """
 
     def _run(self, stored: dict) -> list:
-        done = subprocess.run(
-            ['node', '-e', self._HARNESS,
-             str(_SCRIPT),
-             json.dumps(stored)],
-            capture_output=True,
-            text=True,
-            check=True,
-            timeout=60)
+        done = subprocess.run([
+            'node', '-e', self._HARNESS,
+            str(_SCRIPT),
+            json.dumps(stored), _FIRST
+        ],
+                              capture_output=True,
+                              text=True,
+                              check=True,
+                              timeout=60)
         return json.loads(done.stdout)
 
-    def test_a_stored_choice_applies_before_the_document_is_ready(self):
+    def test_a_stored_choice_applies_before_the_script_comes(self):
+        self.assertEqual(
+            self._run({'theme': 'light'})[0],
+            ['light', False, 'Theme: light', True])
         seen = self._run({'theme': 'dark'})
-        self.assertEqual(seen[0], ['dark', False, 'Theme: dark'])
+        self.assertEqual(seen[0], ['dark', False, 'Theme: dark', True])
         # The button goes on to system, light and dark, and keeps each.
         self.assertEqual(seen[1:], [['system', 'Theme: system', None],
                                     ['light', 'Theme: light', 'light'],
@@ -258,7 +320,7 @@ console.log(JSON.stringify(seen));
 
     def test_without_a_choice_the_system_decides(self):
         seen = self._run({'theme': 'purple'})
-        self.assertEqual(seen[0], ['system', False, 'Theme: system'])
+        self.assertEqual(seen[0], ['system', False, 'Theme: system', True])
         self.assertEqual(seen[1], ['light', 'Theme: light', 'light'])
 
 

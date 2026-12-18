@@ -1,7 +1,11 @@
 """The shell that every page has, and the parts that several pages share."""
 
+import base64
 from collections.abc import Iterable, Sequence
 import dataclasses
+import functools
+import hashlib
+import pathlib
 import posixpath
 import re
 import textwrap
@@ -23,12 +27,14 @@ from loopgt.website import trust
 from loopgt.website import wording
 from loopgt.website import wordmark
 
+_STATIC = pathlib.Path(__file__).resolve().parent / 'static'
+# The style sheet, which every page holds (``_style``), and the script.
 STYLE = 'site.css'
 SCRIPT = 'site.js'
 ICON = 'favicon.svg'
-# The font of the pictures of the method, and its license, which goes with
-# it wherever it goes.
-FONT = 'virgil.woff2'
+# The font of the pictures of the method (``font``), and its license, which
+# goes with it wherever it goes.
+FONT = 'sketch.woff'
 FONT_LICENSE = 'virgil-license.md'
 FEED = 'feed.xml'
 INDEX = 'search.json'
@@ -54,10 +60,14 @@ SITEMAP = 'sitemap.xml'
 # The id of the panel under the search box.
 PANEL = 'search-panel'
 
-# Nothing on a page may come from another host.
-_POLICY = ('default-src \'none\'; style-src \'self\'; script-src \'self\'; '
-           'connect-src \'self\'; img-src \'self\'; font-src \'self\'; '
-           'form-action \'self\'; base-uri \'none\'')
+# What runs before anything is shown: it applies the theme that the reader
+# chose, since the other one would flash first, and says that the page has a
+# script, so that the theme button keeps its place until the script shows it
+# (``static/site.css``). ``static/site.js`` does the rest, and waits.
+_FIRST = markup.Html('{const r=document.documentElement;r.dataset.script="";'
+                     'try{const t=localStorage.getItem("theme");'
+                     'if(t==="light"||t==="dark")r.dataset.theme=t}'
+                     'catch(e){}}')
 # The longest description a page gives to search engines and link previews.
 _DESCRIPTION_LENGTH = 200
 # A table of at most this many columns shows each row as a block on a
@@ -67,6 +77,36 @@ _GRADE_COLOURS = {
     ledger.SUBSTANTIVE: 'blue',
     ledger.INCREMENTAL: 'blue',
 }
+
+
+@functools.lru_cache(maxsize=None)
+def _style(font: str) -> markup.Html:
+    """Returns the style sheet as a page holds it, without its comments and
+    its line breaks. In the page it needs no request of its own, for which
+    the browser would wait before it shows anything.
+
+    Args:
+        font: The address of the font from the page.
+    """
+    css = (_STATIC / STYLE).read_text(encoding='utf-8')
+    css = re.sub(r'\s+', ' ', re.sub(r'/\*.*?\*/', '', css, flags=re.S))
+    return markup.Html(css.strip().replace(f'url("{FONT}")', f'url("{font}")'))
+
+
+@functools.lru_cache(maxsize=None)
+def _policy(style: str) -> str:
+    """Returns the content security policy of a page that holds a style:
+    nothing comes from another host, and of what stands in the page itself
+    only that style and ``_FIRST`` count, which it names by their digests."""
+
+    def digest(content: str) -> str:
+        found = hashlib.sha256(content.encode('utf-8')).digest()
+        return f'\'sha256-{base64.b64encode(found).decode()}\''
+
+    return (f'default-src \'none\'; style-src {digest(style)}; '
+            f'script-src \'self\' {digest(_FIRST)}; connect-src \'self\'; '
+            'img-src \'self\'; font-src \'self\'; form-action \'self\'; '
+            'base-uri \'none\'')
 
 
 def paper_path(paper: papers.Paper) -> str:
@@ -277,6 +317,10 @@ class Page:
         """Returns a link to a path of the site."""
         return el('a', content, href=self.url(target), **attributes)
 
+    def title(self, paper: papers.Paper) -> markup.Html:
+        """Returns the title of a paper, with its formulas set."""
+        return self.inline(paper.title)
+
     def paper(self, paper: papers.Paper, label: str = '') -> markup.Html:
         """Returns a link to a paper, with how far it was read.
 
@@ -287,7 +331,7 @@ class Page:
         return join(
             self.link(label or paper.label,
                       paper_path(paper),
-                      title=None if label else paper.title),
+                      title=None if label else markdown.plain(paper.title)),
             self.unread(paper.read, ' '))
 
     def unread(self, read: str | None, before: str = '') -> markup.Html:
@@ -538,6 +582,7 @@ class Page:
                 for a short link.
             indexed: Whether search engines may list it.
         """
+        style = _style(self.url(FONT))
         root = (wording.pages_url().rstrip('/') if self.absolute else
                 posixpath.relpath('.',
                                   posixpath.dirname(self.path) or '.'))
@@ -550,7 +595,9 @@ class Page:
             el('meta',
                name='viewport',
                content='width=device-width, initial-scale=1'),
-            el('meta', http_equiv='Content-Security-Policy', content=_POLICY),
+            el('meta',
+               http_equiv='Content-Security-Policy',
+               content=_policy(style)),
             el('meta',
                http_equiv='refresh',
                content=f'0; url={self.url(moved_to)}') if moved_to else None,
@@ -565,16 +612,15 @@ class Page:
             el('meta', property='og:title', content=title),
             el('meta', property='og:description', content=about),
             el('meta', name='twitter:card', content='summary'),
-            el('link', rel='stylesheet', href=self.url(STYLE)),
+            el('style', style),
+            el('script', _FIRST),
+            el('script', '', src=self.url(SCRIPT), defer=True),
             el('link', rel='icon', type='image/svg+xml', href=self.url(ICON)),
             el('link',
                rel='alternate',
                type='application/atom+xml',
                title=wording.SITE_NAME,
-               href=self.url(FEED)),
-            # Without defer: it applies a chosen theme before anything is
-            # shown, and waits for the document for everything else.
-            el('script', '', src=self.url(SCRIPT)))
+               href=self.url(FEED)))
         body = el('body',
                   el('a', wording.SKIP, href='#content', class_='skip'),
                   self._header(current),
@@ -592,5 +638,5 @@ def model_source(page: Page, model: models.Model) -> markup.Html:
     source = page.corpus.source_of(model.name)
     if source is None:
         return markup.escape(wording.MODEL_NO_SOURCE)
-    return join(page.paper(source, source.title), el('br'),
+    return join(page.paper(source, page.title(source)), el('br'),
                 ', '.join(source.names), ' · ', source.venue or '')

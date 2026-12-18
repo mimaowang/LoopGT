@@ -159,8 +159,9 @@ puts an agent on it.
 
 The overview and the page about the method open with the loop, a picture
 drawn as by hand and animated without a script; the method adds who does
-what at each stage. Their words are set in Virgil, by Ellinor Rapp, under the
-SIL Open Font License, which the site publishes beside the font.
+what at each stage. Their words are set in Virgil, by Ellinor Rapp, cut to the
+characters that they use (`loopgt/website/font.py`), under the SIL Open Font
+License, which the site publishes beside the font.
 
 ## Status
 
