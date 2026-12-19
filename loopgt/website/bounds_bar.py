@@ -32,11 +32,13 @@ _HEIGHT = 96
 _URL = re.compile(r'https?://[^\s;,]+')
 
 
-def _interval(found: dict[str, bounds.Value]) -> str:
-    lower = found.get(bounds.LOWER)
-    upper = found.get(bounds.UPPER)
-    return (f'[{lower.shown if lower else "?"}, '
-            f'{upper.shown if upper else "?"}]')
+def _interval(found: dict[str, bounds.Value], brief: bool = False) -> str:
+    ends = [found.get(side) for side in (bounds.LOWER, bounds.UPPER)]
+    shown = [
+        '?' if end is None else bounds.brief(end) if brief else end.shown
+        for end in ends
+    ]
+    return f'[{", ".join(shown)}]'
 
 
 def summary(moved: bounds.Progress,
@@ -222,11 +224,12 @@ def short(question: models.Question) -> str:
     if not moved.published and not moved.moved:
         return ''
     if moved.meet:
-        return (f'{_interval(moved.published)} → '
-                f'{moved.best[bounds.LOWER].shown}')
+        return (f'{_interval(moved.published, True)} → '
+                f'{bounds.brief(moved.best[bounds.LOWER])}')
     if moved.moved:
-        return f'{_interval(moved.published)} → {_interval(moved.best)}'
-    return _interval(moved.published)
+        return (f'{_interval(moved.published, True)} → '
+                f'{_interval(moved.best, True)}')
+    return _interval(moved.published, True)
 
 
 def mini(question: models.Question) -> markup.Html | None:
@@ -268,7 +271,8 @@ def mini(question: models.Question) -> markup.Html | None:
 
 def panel(question: models.Question,
           title: str | None = figure_wording.BOUNDS_NOW,
-          mine: str = '') -> markup.Html | None:
+          mine: str = '',
+          anchor: str | None = None) -> markup.Html | None:
     """Returns the bounds of a question's challenge, as a line of text and,
     where it can, a picture; None if it has no bound challenge. A question
     that left the list unsettled shows them as they were then."""
@@ -297,6 +301,7 @@ def panel(question: models.Question,
               line,
               figure,
               keys,
+              id=anchor,
               class_='bounds boxed')
 
 
@@ -331,7 +336,7 @@ def linked(words: str) -> markup.Html:
     return join(*parts)
 
 
-def history(page: layout.Page, question: models.Question) -> markup.Html | None:
+def history(page: layout.Page, question: models.Question) -> layout.Part | None:
     """Returns the history of the bounds of a question's challenge as a
     table: the baselines, then each verified solution, oldest first."""
     challenge = question.challenge
@@ -373,10 +378,10 @@ def history(page: layout.Page, question: models.Question) -> markup.Html | None:
                    value.shown if value else bound.value or '–',
                    class_='value'),
                 el('td', shown, el('br'), el('span', who, class_='cite'))))
-    return layout.section(wording.QUESTION_BOUNDS,
-                          el('p', wording.CARD_BOUNDS_LEAD, class_='note'),
-                          layout.table(wording.BOUNDS_COLUMNS, rows),
-                          anchor='bounds')
+    return layout.part(wording.QUESTION_BOUNDS,
+                       el('p', wording.CARD_BOUNDS_LEAD, class_='note'),
+                       layout.table(wording.BOUNDS_COLUMNS, rows),
+                       anchor='bounds')
 
 
 def left_unsettled(question: models.Question) -> bool:
@@ -386,38 +391,55 @@ def left_unsettled(question: models.Question) -> bool:
             not bounds.settled_by(question))
 
 
-def standing(page: layout.Page, found: Sequence[models.Model]) -> str:
-    """Returns where the questions of some models stand, in the words that
-    every count of them uses. The parts add up: of those the surveys listed,
-    the open ones, by the state that each one's badge shows in the list, and
-    those that left the list, by why; then how many verified solutions there
-    are. For example: "9 listed: 6 open (4 with bounds moved, 2 with no
-    solution yet), 3 answered · 8 solutions".
+def open_states(found: Sequence[models.Model]) -> str:
+    """Returns where the open questions of some models stand, in the order of
+    the list's filters: "5 with bounds moved, 21 with no solution yet"."""
+    numbers = collections.Counter(
+        bounds.state(question)
+        for model in found
+        for question in model.questions)
+    return ', '.join(
+        words.format(count=numbers[name])
+        for name, words in _OPEN_STATES
+        if numbers[name])
 
-    Args:
-        page: The page.
-        found: The models.
-    """
+
+def states(found: Sequence[models.Model]) -> str:
+    """Returns where the questions of some models stand, in parts that add up:
+    the open ones, by the state that each one's badge shows in the list, then
+    those that left the list, by why. For example: "6 open (4 with bounds
+    moved, 2 with no solution yet), 3 answered"."""
     still = [question for model in found for question in model.questions]
     left = [question for model in found for question in model.retired]
     parts = []
     if still:
-        states = collections.Counter(
-            bounds.state(question) for question in still)
         parts.append(
             wording.COUNT_OPEN.format(count=len(still),
-                                      states=', '.join(
-                                          words.format(count=states[name])
-                                          for name, words in _OPEN_STATES
-                                          if states[name])))
-    why = collections.Counter(question.status for question in left)
-    parts += [
-        f'{why[status]} {_status_words(status)}'
-        for status in sorted(why, key=_status_order)
-    ]
-    shown = wording.COUNT_LISTED.format(count=len(still) + len(left))
-    if parts:
-        shown += ': ' + ', '.join(parts)
+                                      states=open_states(found)))
+    if left:
+        parts.append(left_words(left))
+    return ', '.join(parts)
+
+
+def standing(page: layout.Page,
+             found: Sequence[models.Model],
+             solutions: bool = True) -> str:
+    """Returns how many questions some models have and where they stand
+    (``states``), then how many verified solutions there are. For example: "9
+    questions: 6 open (4 with bounds moved, 2 with no solution yet), 3
+    answered · 8 solutions".
+
+    Args:
+        page: The page.
+        found: The models.
+        solutions: Whether to count the solutions.
+    """
+    number = sum(len(model.questions) + len(model.retired) for model in found)
+    shown = text.count(number, 'question')
+    if number:
+        shown += f': {states(found)}'
+    if not solutions:
+        return shown
     names = {model.name for model in found}
     solved = sum(
         result.solution and result.is_proved and result.record.domain in names
@@ -441,6 +463,14 @@ def _status_order(status: str) -> int:
 
 def _status_words(status: str) -> str:
     return wording.QUESTION_STATUS.get(status, status).lower()
+
+
+def left_words(left: Sequence[models.Question]) -> str:
+    """Returns why some questions left the list, with how many for each
+    reason, as in "3 answered, 1 known in the literature"."""
+    why = collections.Counter(question.status for question in left)
+    return ', '.join(f'{why[status]} {_status_words(status)}'
+                     for status in sorted(why, key=_status_order))
 
 
 def state_badge(question: models.Question) -> markup.Html:

@@ -182,7 +182,7 @@ def _rows(page: layout.Page, found: Sequence[results.Result]) -> markup.Html:
 
 
 def of_question(page: layout.Page,
-                question: models.Question) -> markup.Html | None:
+                question: models.Question) -> layout.Part | None:
     """Returns the section of a question's page that lists the informal
     results of its challenge, rejected ones included; None if it has none."""
     if question.challenge is None:
@@ -194,10 +194,11 @@ def of_question(page: layout.Page,
     ]
     if not found:
         return None
-    return layout.section(f'{trust.SECTION}: {len(found)}',
-                          el('p', trust.SECTION_NOTE, class_='note'),
-                          _rows(page, found),
-                          anchor='informal')
+    return layout.part(trust.SECTION,
+                       el('p', trust.SECTION_NOTE, class_='note'),
+                       _rows(page, found),
+                       anchor='informal',
+                       number=len(found))
 
 
 def counts(page: layout.Page) -> str | None:
@@ -217,17 +218,18 @@ def counts(page: layout.Page) -> str | None:
                                contradicted=states.count(informal.CONTRADICTED))
 
 
-def in_list(page: layout.Page) -> markup.Html | None:
-    """Returns the section of the list of results that holds the informal
+def in_list(page: layout.Page) -> layout.Part | None:
+    """Returns the part of the list of results that holds the informal
     results; None if there is none."""
     found = all_of(page)
     if not found:
         return None
-    return layout.section(f'{trust.SECTION}: {len(found)}',
-                          el('p', trust.LIST_NOTE, class_='note'),
-                          el('p', counts(page), class_='note'),
-                          _rows(page, found),
-                          anchor='informal')
+    return layout.part(trust.SECTION,
+                       el('p', trust.LIST_NOTE, class_='note'),
+                       el('p', counts(page), class_='note'),
+                       _rows(page, found),
+                       anchor='informal',
+                       number=len(found))
 
 
 def in_overview(page: layout.Page) -> markup.Html | None:

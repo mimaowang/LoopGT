@@ -14,6 +14,7 @@ from loopgt.website import attempts_wording
 from loopgt.website import agents
 from loopgt.website import bounds
 from loopgt.website import bounds_bar
+from loopgt.website import figure_wording
 from loopgt.website import informal_view
 from loopgt.website import layout
 from loopgt.website import markdown
@@ -21,6 +22,7 @@ from loopgt.website import markup
 from loopgt.website.markup import el
 from loopgt.website.markup import join
 from loopgt.website import models
+from loopgt.website import text
 from loopgt.website import wording
 
 
@@ -99,6 +101,7 @@ def _statement(page: layout.Page, model: models.Model,
 
 def _facts(page: layout.Page, model: models.Model,
            question: models.Question) -> markup.Html:
+    source = page.corpus.source_of(model.name)
     link = card = None
     if question.number:
         link = page.link(wording.short_link(question.number),
@@ -108,12 +111,14 @@ def _facts(page: layout.Page, model: models.Model,
     rows = (
         (wording.QUESTION_NUMBER,
          join(question.label, ' (', link, ')') if link else None),
-        (wording.QUESTION_ID, el('code', question.question_id)),
+        (wording.QUESTION_ID, el('code',
+                                 layout.breakable(question.question_id))),
         (wording.QUESTION_CARD, card),
         (wording.QUESTION_LISTED, question.record.get('listed')),
         (wording.QUESTION_STATEMENT, _statement(page, model, question)),
+        (wording.QUESTION_PAPER, page.paper(source) if source else None),
         (wording.QUESTION_MODEL,
-         page.link(model.title, layout.model_path(model.name))),
+         page.link(model.short_title, layout.model_path(model.name))),
         (wording.QUESTION_CHALLENGE, _challenge(page, question)),
         (wording.RECHECK, layout.recheck(page, question.challenge.recheck)
          if question.challenge else None),
@@ -125,7 +130,7 @@ def _facts(page: layout.Page, model: models.Model,
                           class_='side boxed')
 
 
-def _agent(page: layout.Page, question: models.Question) -> markup.Html | None:
+def _agent(page: layout.Page, question: models.Question) -> layout.Part | None:
     """Returns the line that puts an agent on an open question, which leads
     to its card and to the instructions for agents."""
     if (question.status != questions.OPEN or not question.number or
@@ -134,12 +139,16 @@ def _agent(page: layout.Page, question: models.Question) -> markup.Html | None:
     line = wording.question_line(
         wording.pages_url() + layout.card_path(question.number),
         wording.pages_url() + layout.JOIN)
-    return layout.copy_box(wording.QUESTION_AGENT, wording.QUESTION_AGENT_LEAD,
-                           line)
+    return layout.Part(
+        'agent', wording.QUESTION_AGENT_SHORT,
+        layout.copy_box(wording.QUESTION_AGENT,
+                        wording.QUESTION_AGENT_LEAD,
+                        line,
+                        anchor='agent'))
 
 
 def _why(page: layout.Page, model: models.Model,
-         question: models.Question) -> markup.Html:
+         question: models.Question) -> layout.Part:
     """Returns what says why a question left the list."""
     field = questions.RETIRED.get(question.status)
     value = question.record.get(field) if field else None
@@ -154,11 +163,12 @@ def _why(page: layout.Page, model: models.Model,
         shown = page.inline(value, _base(model))
     else:
         shown = None
-    return layout.section(
+    return layout.part(
         wording.QUESTION_STATUS.get(question.status, question.status),
         el('p', wording.QUESTION_LEFT),
-        layout.definitions(((wording.QUESTION_WHY.get(question.status,
-                                                      ''), shown),)))
+        layout.definitions(
+            ((wording.QUESTION_WHY.get(question.status, ''), shown),), 'uses'),
+        anchor='why')
 
 
 def parts(page: layout.Page, model: models.Model,
@@ -171,19 +181,20 @@ def parts(page: layout.Page, model: models.Model,
 
 
 def _last_text(page: layout.Page, model: models.Model,
-               question: models.Question) -> markup.Html | None:
+               question: models.Question) -> layout.Part | None:
     """Returns the text that a question had when it left the list, or None
     for an open question or one whose text the history lacks."""
     if question.status == questions.OPEN or not question.parts:
         return None
-    return layout.section(
-        wording.QUESTION_LAST_TEXT,
-        el('p', agents.last_text_note(question), class_='note'),
-        parts(page, model, question))
+    return layout.part(wording.QUESTION_LAST_TEXT,
+                       el('p', agents.last_text_note(question), class_='note'),
+                       parts(page, model, question),
+                       anchor='question',
+                       name=wording.THE_QUESTION)
 
 
 def _searched(page: layout.Page,
-              question: models.Question) -> markup.Html | None:
+              question: models.Question) -> layout.Part | None:
     """Returns what Solvers reported of their attempts on a question's
     challenge: reported, not verified."""
     found = question.challenge.searched if question.challenge else ()
@@ -202,13 +213,20 @@ def _searched(page: layout.Page,
         items.append(el('li', before, shown, after, el('ul', *said)))
     lead = el('p', layout.badge(attempts_wording.BADGE, 'amber'), ' ',
               attempts_wording.LEAD)
-    return layout.section(attempts_wording.TITLE,
-                          lead,
-                          el('ul', *items),
-                          anchor='searched')
+    return layout.part(attempts_wording.TITLE,
+                       lead,
+                       el(
+                           'details',
+                           el(
+                               'summary',
+                               attempts_wording.REPORTS.format(
+                                   reports=text.count(len(items), 'report'))),
+                           el('ul', *items)),
+                       anchor='searched',
+                       number=len(items))
 
 
-def _cites(page: layout.Page, question: models.Question) -> markup.Html | None:
+def _cites(page: layout.Page, question: models.Question) -> layout.Part | None:
     """Returns the papers that a question's challenge cites."""
     if question.challenge is None:
         return None
@@ -225,10 +243,11 @@ def _cites(page: layout.Page, question: models.Question) -> markup.Html | None:
            el('span', page.title(paper), class_='reftitle'),
            page.unread(paper.read, ' ')) for paper in found
     ]
-    return layout.section(wording.CHALLENGE_CITES,
-                          el('p', wording.CHALLENGE_CITES_NOTE, class_='note'),
-                          el('ol', *rows, class_='refs'),
-                          anchor='cites')
+    return layout.part(wording.CHALLENGE_CITES,
+                       el('p', wording.CHALLENGE_CITES_NOTE, class_='note'),
+                       el('ol', *rows, class_='refs'),
+                       anchor='cites',
+                       number=len(found))
 
 
 def _settled(page: layout.Page,
@@ -247,29 +266,43 @@ def _settled(page: layout.Page,
     return el('p', before, links, after.format(how=how), class_='settled boxed')
 
 
+def _now(page: layout.Page, question: models.Question) -> layout.Part | None:
+    """Returns where the bounds of a question stand now, and what settled it
+    while it is still listed; None if neither is there to say."""
+    settled = _settled(page, question)
+    panel = bounds_bar.panel(question, anchor='now')
+    if panel is None:
+        return settled and layout.Part('now', wording.BOUNDS_SHORT,
+                                       el('div', settled, id='now'))
+    name = (figure_wording.BOUNDS_LEFT if bounds_bar.left_unsettled(question)
+            else figure_wording.BOUNDS_NOW)
+    return layout.Part('now', name, join(settled, panel))
+
+
 def render(page: layout.Page, model: models.Model,
            question: models.Question) -> str:
     """Returns the page of a question."""
-    body = (parts(page, model, question)
-            if question.status == questions.OPEN else join(
-                _why(page, model, question), _last_text(page, model, question)))
-    body = join(_settled(page, question), bounds_bar.panel(question), body)
-    agent = _agent(page, question)
-    if agent is not None:
-        body = join(body, agent)
-    for part in (bounds_bar.history(page, question),
-                 informal_view.of_question(page, question),
-                 _cites(page, question), _searched(page, question)):
-        if part is not None:
-            body = join(body, part)
+    if question.status == questions.OPEN:
+        stated = [
+            layout.part(wording.THE_QUESTION,
+                        parts(page, model, question),
+                        anchor='question')
+        ]
+    else:
+        stated = [
+            _why(page, model, question),
+            _last_text(page, model, question)
+        ]
     return page.render(_title(question),
                        _head(page, model, question),
-                       el('div',
-                          el('div', body, class_='main'),
-                          el('aside',
-                             _facts(page, model, question),
-                             class_='aside'),
-                          class_='columns'),
+                       layout.columns([
+                           _now(page, question), *stated,
+                           bounds_bar.history(page, question),
+                           informal_view.of_question(page, question),
+                           _agent(page, question),
+                           _cites(page, question),
+                           _searched(page, question)
+                       ], _facts(page, model, question)),
                        description=_description(question),
                        current=wording.QUESTIONS)
 
@@ -292,5 +325,4 @@ def short(page: layout.Page, model: models.Model,
                           class_='head'),
                        description=_description(question),
                        current=wording.QUESTIONS,
-                       narrow=True,
                        moved_to=target)

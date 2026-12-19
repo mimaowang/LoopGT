@@ -51,17 +51,18 @@ def pull_requests_url(words: str) -> str:
 
 # Sections, in the order of the navigation, with the page of each: home,
 # the loop's order, then how it works. The footer leads to the timeline,
-# the right of the header to the page for agents.
+# the right of the header to the page for agents. The papers have no section
+# of their own: each is named where it is the source of a model or is cited.
 HOME = 'Home'
-PAPERS = 'Papers'
-RESULTS = 'Results'
 MODELS = 'Models'
+PAPERS = 'Papers'
+PAPERS_ON_RECORD = 'Papers on record'
+RESULTS = 'Results'
 QUESTIONS = 'Open questions'
 TIMELINE = 'Timeline'
 METHOD = 'Method'
 SECTIONS = (
     (HOME, 'index.html'),
-    (PAPERS, 'papers.html'),
     (MODELS, 'models.html'),
     (QUESTIONS, 'questions.html'),
     (RESULTS, 'results.html'),
@@ -79,7 +80,7 @@ MENU = 'Menu'
 SKIP = 'Skip to the content'
 REPOSITORY = 'GitHub'
 SEARCH = 'Search'
-SEARCH_LABEL = 'Search the papers on record'
+SEARCH_LABEL = 'Search the site'
 SEARCH_HINT = 'Search an author, a title or a keyword'
 SEARCH_KEY = 'Press / to search'
 # The theme button, in the order it goes through.
@@ -103,28 +104,27 @@ THE_METHOD = 'the method'
 NOT_FOUND = 'Page not found'
 NOT_FOUND_LEAD = ('This site has no page at this address. Search for what you '
                   'were looking for above, or start from one of its lists.')
-START = 'Start from a paper'
-START_LEAD = (
-    'Each paper on record shows which of its statements were reproduced in '
-    'Lean 4, which of its bounds a new result moved, which of its open '
-    'questions were answered, and which of our results it already contains.')
+# Before the paper that a model is from, and before its other sources.
+FROM = 'From '
+ALSO_FROM = 'Also from '
 COUNTS = 'Counts'
-NOT_A_DATABASE = (
-    'Only papers that a model or a result on this site cites. This is not a '
-    'literature database.')
 LATEST_RESULTS = 'Latest results'
-GRADES_NOTE = 'Known results stay listed, with the paper that contains them.'
-FULL_TIMELINE = 'Full timeline, with every review round'
+BOUNDS_MOVED = 'Open questions whose bounds moved'
+BOUNDS_MOVED_NOTE = (
+    'Grey is the gap that the literature leaves between the best lower and '
+    'upper bound, green what is left of it now.')
+HOW_IT_WORKS = 'How it works'
+FULL_TIMELINE = 'Timeline of every review round, seal and survey'
 ALL_RESULTS = 'All results'
 
 
-def all_papers(number: int) -> str:
-    """Returns the text of the link to the list of papers."""
-    return f'All {text.count(number, "paper")}'
+def all_models(papers: int) -> str:
+    """Returns the text of the link to the list of models."""
+    return f'All models, and the {text.count(papers, "paper")} on record'
 
 
 # Numbers on the overview.
-PAPERS_ON_RECORD = ('paper on record', 'papers on record')
+PAPERS_COUNTED = ('paper on record', 'papers on record')
 REPRODUCED_STATEMENTS = ('published statement reproduced in Lean',
                          'published statements reproduced in Lean')
 RESULTS_PROVED = ('result proved', 'results proved')
@@ -134,9 +134,8 @@ HUMAN_REVIEWED = ('model or result reviewed by a human',
 NOTHING_ELSE_FINAL = 'nothing else is final'
 OF_ALL = '{count} of {all}'
 # Where the questions of some models stand, in the same words wherever they
-# are counted (bounds_bar.standing): parts that add up to those listed, the
-# open ones by state as the badges of the list say, then the solutions.
-COUNT_LISTED = '{count} listed'
+# are counted (bounds_bar.standing): parts that add up to all of them, the
+# open ones by state as the filters of the list say, then the solutions.
 COUNT_OPEN = '{count} open ({states})'
 COUNT_SETTLED = '{count} settled by a solution'
 COUNT_MOVED = '{count} with bounds moved'
@@ -145,7 +144,6 @@ COUNT_UNSOLVED = '{count} with no solution yet'
 FILTER_ALL = 'All'
 
 # Relations between a result and a paper.
-SOURCE_OF_MODEL = 'Source of the model'
 MODEL_CITED = 'Model'
 BOUND_ADVANCED = 'Bound advanced'
 BOUND_CITED = 'Bound cited'
@@ -158,20 +156,13 @@ CONSTRUCTION = 'Construction used'
 RELATIONS = (MODEL_CITED, BOUND_ADVANCED, QUESTION_ANSWERED,
              QUESTION_ANSWERED_PART, CONTAINS, CONSTRUCTION, BOUND_CITED,
              QUESTION_CITED)
-CONTAINED_IN = 'Contained, at least in part, in'
-USES = 'Uses from this paper'
 _BOUNDS = {
     sources.LOWER_BOUND: 'lower bound',
     sources.UPPER_BOUND: 'upper bound',
 }
 REPRODUCED = 'Reproduced'
-NEW_RESULTS_BADGE = 'Claims'
 FINDINGS_BADGE = 'Findings'
-NEW_RESULTS = 'New results that start from this paper'
-KNOWN_RESULTS = 'Results graded known'
-UNGRADED_RESULTS = 'Not graded yet'
-FINDINGS_ABOUT = 'Findings about this paper'
-OPEN_QUESTIONS = 'Open questions on this model'
+FINDINGS_ABOUT = 'Findings about the paper'
 
 
 def reproduced(proved: int, total: int) -> str:
@@ -179,14 +170,20 @@ def reproduced(proved: int, total: int) -> str:
     return f'Reproduced in Lean: {proved} of {total}'
 
 
+def of_papers(number: int) -> str:
+    """Returns how many papers the reproduced statements are from."""
+    return f'from {text.count(number, "paper")}'
+
+
+def on_record(sourcing: int, others: int) -> str:
+    """Returns why papers are on record, as the summary of their list does
+    (``all_on_record``)."""
+    return f'{sourcing} that the models are from, {others} cited'
+
+
 def statements(proved: int, total: int) -> str:
     """Returns how many statements of a source were reproduced."""
     return f'{proved} of {text.count(total, "statement")}'
-
-
-def findings_about(number: int) -> str:
-    """Returns how many findings there are about a paper."""
-    return f'{number} about the paper'
 
 
 def bound(role: str, value: str | None, improved_to: str | None) -> str:
@@ -222,7 +219,6 @@ GRADES = {
 NOT_GRADED = 'Not graded yet'
 # A solution of a challenge: Lean's check is all it needs, so it has no grade.
 SOLUTION_BADGE = 'Solution'
-SOLUTIONS = 'Solutions of open questions'
 # Where a question stands (``bounds.FILTERS``), with the colour of its badge:
 # the two groups are outlined, the states inside them filled.
 QUESTION_STATES = {
@@ -248,9 +244,6 @@ QUESTION_STATE_NOTES = {
          'known from the literature, superseded or withdrawn: the badge '
          'beside it says which. Its page stays.'),
 }
-SOLUTIONS_NOTE = ('A solution proves a better bound on the challenge of an '
-                  'open question, or settles its conjecture. Machines alone '
-                  'check it, and no review grades it. The newest first.')
 REJECTED = 'Rejected by its review'
 # The words of a trust level are in ``trust``.
 LEVELS = {
@@ -258,6 +251,13 @@ LEVELS = {
     seal.AGENT: 'Agent',
     seal.HUMAN: 'Human',
 }
+
+
+def model_review(level: str) -> str:
+    """Returns who reviewed a model, for its badge."""
+    return f'{MODEL_REVIEW}: {LEVELS[level]}'
+
+
 STATEMENT_LEVELS = {
     seal.DRAFT: 'Statement is a draft',
     seal.AGENT: 'Statement reviewed by an agent, not a human',
@@ -283,11 +283,6 @@ def grade(value: str | None) -> str:
     return GRADES.get(value or '', NOT_GRADED)
 
 
-def contained(title: str, value: str | None) -> str:
-    """Returns a result that a paper already contains."""
-    return f'{title}, {graded(value).lower()}'
-
-
 def graded(value: str | None) -> str:
     """Returns a grade in a sentence."""
     return f'Graded {grade(value).lower()}' if value in GRADES else NOT_GRADED
@@ -300,9 +295,9 @@ def grades(numbers: dict[str | None, int]) -> str:
         if numbers.get(value))
 
 
-# The page of a paper.
+# The pages of a model and of a paper.
 ON_THIS_PAGE = 'On this page'
-FROM_THIS_PAPER = 'From this paper'
+FROM_THIS_PAPER = 'What came of the paper'
 LEGEND = (
     ('green', 'reproduced from the paper'),
     ('blue', 'new result, graded substantive or incremental'),
@@ -313,15 +308,26 @@ REPRODUCED_NOTE = (
     'Statements of the paper that were written in Lean 4 and proved there, '
     'before any new result was attempted on the model.')
 COMPARED_BY = 'Comparison of the formal statements with the printed text: '
-NEW_RESULTS_NOTE = 'Proved in Lean on the model of this paper.'
-KNOWN_RESULTS_NOTE = (
-    'Proved in Lean, then found in the literature. They stay listed, with the '
-    'papers that contain them.')
-UNGRADED_RESULTS_NOTE = 'No review has graded these claims yet.'
+LEAN_MODEL = 'The Lean model'
+SOURCE_OF_MODEL = 'Source of the model '
+# On the page of a paper that a model is from, or has as its second source.
+FIRST_SOURCE = 'What came of this paper is on the page of its model: '
+SECOND_SOURCE = 'A model is from this paper and another one: '
+ABOUT_MODEL = 'What the model covers'
+OTHER_TARGETS = 'Other targets'
+# What our results do with a paper, place by place.
+PLACES = 'What our results do with it'
+PLACES_NOTE = (
+    'The places of the paper that a claim on this site advances, answers, '
+    'contains or cites.')
+
+
+def places_cited(number: int) -> str:
+    """Returns the summary of the places that results only cite."""
+    return f'{text.count(number, "more place")} that our results cite'
+
+
 FINDINGS_NOTE = 'What writing the paper in Lean showed about it.'
-QUESTIONS_NOTE = (
-    'Each is listed with the best lower and upper bound found in the '
-    'literature, and with any result on this site that moves one of them.')
 NOT_REVIEWED = 'Written by agents, not reviewed'
 RECORD = 'Record'
 AUTHORS = 'Authors'
@@ -336,45 +342,28 @@ YOURS = 'Is this your paper?'
 YOURS_NOTE = ('If a statement here misreads it, or a result is not what the '
               'page says, tell us.')
 OPEN_ISSUE = 'Open an issue on GitHub'
-# The numbers at the top of a paper's page.
-JUMP_REPRODUCED = 'reproduced'
-JUMP_NEW = ('new result', 'new results')
-JUMP_KNOWN = 'graded known'
-JUMP_UNGRADED = 'not graded yet'
-JUMP_ADVANCED = ('bound advanced', 'bounds advanced')
-JUMP_ANSWERED = ('question answered', 'questions answered')
-JUMP_ANSWERED_PART = ('question answered in part', 'questions answered in part')
-JUMP_CONTAINS = ('claim it already contains in part',
-                 'claims it already contains in part')
+# The claims that a paper already has a part of, in its table of places.
 CONTAINS_HEADING = 'Claims it already contains in part'
 CONTAINS_NOTE = (
     'The paper already has a part of each of these claims, the part named '
     'here. A claim\'s grade is for what it adds; its review says why.')
-PAPER_HAS = 'What the paper has'
 PART_NOT_SAID = 'not said'
 WHY_GRADE = 'Why this grade'
-JUMP_CONSTRUCTIONS = ('construction reused', 'constructions reused')
-JUMP_BOUNDS = ('bound cited', 'bounds cited')
-JUMP_QUESTIONS_CITED = ('question cited', 'questions cited')
-JUMP_POSED = ('open question cites it', 'open questions cite it')
 CITED_BY_QUESTIONS = 'Open questions that cite it'
 CITED_BY_QUESTIONS_NOTE = (
     'The challenge of each states the question in Lean and cites this paper: '
     'where the question is posed, or where its bounds or its definitions '
     'come from.')
-JUMP_FINDINGS = ('finding', 'findings')
-JUMP_QUESTIONS = ('open question', 'open questions')
 # Columns.
 STATEMENT = 'Statement'
 LEAN_THEOREM = 'Lean theorem'
-PROOF = 'Proof'
 RESULT = 'Result'
 PLACE = 'Place'
-CLAIM = 'Claim'
 VALUE = 'Value'
 ROLE = 'Role'
 SOURCE = 'Source'
 GIVES = 'What it gives'
+PROOF = 'Proof'
 PROVED = 'Lean'
 NOT_PROVED = 'Open'
 # The graph.
@@ -395,7 +384,10 @@ def and_others(label: str, others: int) -> str:
     return f'{label} and {number} other {"paper" if others == 1 else "papers"}'
 
 
-# The list of papers and the search.
+# The list of models, with the papers on record, and the search.
+MODELS_LEAD = (
+    'Each model is a paper written in Lean 4: its definitions and theorems, '
+    'its open questions, and what has been proved since.')
 PAPERS_SEARCHED = (
     'Searched the {papers} that a model or a result on this site cites. This '
     'is not a literature database: a paper that is missing here has not been '
@@ -403,7 +395,7 @@ PAPERS_SEARCHED = (
 PAPERS_LISTED = (
     'This is not a literature database: a paper that is missing here has not '
     'been cited yet. Each paper links to its page, which says what cites it.')
-STARTING_PAPER = 'a starting paper'
+SOURCE_OF = 'a source of the model '
 FOR_QUESTIONS = 'cited for '
 LITERATURE_BADGE = 'Literature'
 PAPERS_POSED = 'Behind its open questions'
@@ -416,32 +408,31 @@ PAPERS_CITED_NOTE = (
     'to the review: most were found by the search of the literature that '
     'comes with each review.')
 AROUND_HEADING = 'Papers cited around it'
-JUMP_AROUND = ('paper cited around it', 'papers cited around it')
 CHALLENGE_CITES = 'Papers its challenge cites'
 CHALLENGE_CITES_NOTE = (
     'Where the question is posed, or where the bounds and the definitions of '
     'its challenge come from.')
-OPEN_QUESTIONS_BADGE = 'Open questions'
 
 
-def papers_lead(starting: int) -> str:
-    """Returns the lead of the list of papers."""
-    return (
-        f'{SITE_NAME} starts from a paper: a model of it in Lean, its theorems '
-        f'reproduced, its open questions listed, then what has been proved '
-        f'since. {text.count(starting, "paper").capitalize()} so far. Every '
-        f'other paper on record is listed where it is cited, on the page '
-        f'of a question or of a claim, and in the list below.')
+def all_on_record(total: int, sourcing: int) -> str:
+    """Returns the summary of the list of all papers on record.
+
+    Args:
+        total: How many there are.
+        sourcing: How many of them a model is from.
+    """
+    return (f'All {text.count(total, "paper")} on record: {sourcing} that the '
+            f'models are from, and {total - sourcing} that their open '
+            'questions and claims cite')
 
 
-def all_on_record(total: int, starting: int, others: int) -> str:
-    """Returns the summary of the list of all papers on record."""
-    return (f'All {text.count(total, "paper")} on record: the {starting} '
-            f'above, and {others} that their open questions and claims cite')
+def findings_about(number: int) -> str:
+    """Returns how many findings a model has."""
+    return f'{text.count(number, "finding")} about the paper'
 
 
 def cited_around(posed: int, cited: int) -> str:
-    """Returns what is cited around a starting paper, on its card."""
+    """Returns what is cited around the paper of a model."""
     return text.listing(
         words for number, words in ((posed,
                                      f'{posed} behind its open questions'),
@@ -454,7 +445,8 @@ def by_claims(number: int) -> str:
     return f'cited by {text.count(number, "claim")}'
 
 
-SEARCH_NEEDS_SCRIPT = 'The search needs JavaScript. All papers are listed here.'
+SEARCH_NEEDS_SCRIPT = (
+    'The search needs JavaScript. All models and papers are listed here.')
 SEARCH_FAILED = 'The search index could not be loaded.'
 SEARCHING = 'Searching…'
 PANEL_LABEL = 'What the search finds'
@@ -479,7 +471,10 @@ QUESTION_LISTED = 'Listed'
 # that the model keeps, without the hints.
 QUESTION_STATEMENT = 'Asked in'
 QUESTION_STATEMENT_LINK = "its owner's statement"
+QUESTION_PAPER = 'Paper'
 QUESTION_MODEL = 'Model'
+THE_QUESTION = 'The question'
+BOUNDS_SHORT = 'Bounds'
 QUESTION_CITE = 'Cite as'
 QUESTION_STATUS = {
     'open': 'Open',
@@ -496,7 +491,6 @@ QUESTION_WHY = {
     'withdrawn': 'Withdrawn because',
 }
 QUESTION_LEFT = 'This question is no longer on the list of open questions.'
-QUESTIONS_LEFT = 'Questions that left the list'
 # The text of a question that left the list, from the history of its file.
 QUESTION_LAST_TEXT = 'As it was last listed'
 QUESTION_LAST_NOTE = ('The question as frontier.md stated it before it left '
@@ -522,6 +516,7 @@ FOR_AGENTS_LEAD = (
     'line below: it reads the instructions for agents, which follow in full, '
     'and asks you before it opens a pull request.')
 COPY_LINE = 'Copy this line into your agent'
+COPY_LINE_SHORT = 'The line to copy'
 FOR_AGENTS_FILES = 'What an agent reads'
 FOR_AGENTS_JOIN = 'these instructions, as the agent reads them'
 FOR_AGENTS_LLMS = 'where an agent that finds the site starts'
@@ -531,6 +526,7 @@ FOR_AGENTS_ONE = ('The agent then chooses an open question itself. To put it '
                   'question instead.')
 FOR_AGENTS_NOTE = 'From {path} of the repository.'
 QUESTION_AGENT = 'Put your agent on this question'
+QUESTION_AGENT_SHORT = 'Put your agent on it'
 QUESTION_AGENT_LEAD = (
     'Copy this line into your agent. The card holds the question, its bounds '
     'and its challenge; the instructions say what the agent may submit.')
@@ -629,7 +625,7 @@ def cite(label: str) -> str:
 # The words of the page that shows what a search found (``static/site.js``).
 SEARCH_WORDS = {
     'all': FILTER_ALL,
-    'allFound': 'All that matches "{query}", on the Papers page',
+    'allFound': 'All that matches "{query}"',
     'cited': 'Cited by {number}.',
     'fields': {
         'authors': 'the authors',
@@ -648,7 +644,9 @@ SEARCH_WORDS = {
     'match': ['{counts} matches "{query}"', '{counts} match "{query}"'],
     'matched': 'Matched in {fields}.',
     'none': 'Nothing matches "{query}"',
+    'models': MODELS,
     'nouns': {
+        'models': ['model', 'models'],
         'papers': ['paper', 'papers'],
         'questions': ['open question', 'open questions'],
         'results': ['result', 'results'],
@@ -661,7 +659,10 @@ SEARCH_WORDS = {
 
 # The page of a result.
 STATEMENT_FILE = 'The statement file'
+OF_QUESTION = 'On the question '
 LITERATURE = 'Where it sits in the literature'
+# The sources of a result that its record gives no role, folded.
+OTHER_SOURCES = 'More papers that the research looked at: {count}'
 LITERATURE_NOTE = (
     'From the source records of the result. The last rows are what the '
     'reviewing agent could not read in full.')
@@ -669,6 +670,14 @@ REVIEW = 'Review'
 FULL_REVIEW = 'The full review'
 LITERATURE_SEARCH = 'The reviewer\'s own literature search'
 HISTORY = 'History'
+
+
+def events(number: int, first: str, last: str) -> str:
+    """Returns the summary of a long history."""
+    when = f'on {first}' if first == last else f'from {first} to {last}'
+    return f'{text.count(number, "event")}, {when}'
+
+
 HISTORY_NOTE = (
     'Times are UTC: the start of the agent\'s run where the record names one, '
     'otherwise the date of the commit.')
@@ -767,6 +776,7 @@ MODEL_PAPERS_NOTE = (
     'did not merge, and what it left aside and why, with the claim and the '
     'review on each branch that was not merged.')
 PAPER_SOURCE = 'Source'
+PAPER_REPORT = 'The whole report'
 PAPER_ASIDE = 'Left aside'
 PAPER_NOT_MERGED = 'Not merged'
 PAPER_CLAIM = 'The claim'
@@ -938,36 +948,34 @@ def model_findings(source: object, number: int) -> Parts:
 
 # The other pages.
 RESULTS_NOTE = (
-    'A result is a claim or a solution of an open question. The claims come '
-    'first: theorems that agents proposed and a review graded, the best grade '
-    'first. Each line says how the result was checked and how it was judged.')
+    'A claim is a theorem that agents proposed and a review by agents graded. '
+    'A solution proves a better bound on an open question or settles its '
+    'conjecture; machines alone check it, and no review grades it. No person '
+    'has reviewed these statements unless the page of a result says so.')
 ANSWERED_QUESTION = 'Answered '
-# Where a claim comes from, under it on the list of results.
+# Under a result in a list of results: what it did, and the model.
 CLAIM_NEW = 'New on the model of '
+ON_ITS_MODEL = ', on the model of '
+ON_MODEL = 'On the model of '
+SOLUTIONS = 'Solutions of open questions'
+SOLUTIONS_NOTE = 'The newest first. '
+SOLUTIONS_LINK = 'Each is also under its question.'
+# The paper that a line has just named.
+THE_PAPER = 'the paper'
 RESULTS_PROVED = ('result proved in Lean', 'results proved in Lean')
 RESULTS_CHECKED = ('result checked by a machine',
                    'results checked by a machine')
-LATEST_CLAIMS = 'Latest claims'
-LATEST_SOLVED = 'Latest solutions of open questions'
 ALL_QUESTIONS = 'All open questions'
-TIMELINE_POINTER = 'Every review round, seal and survey, newest first: the '
 SOLUTIONS_OF_QUESTION = 'Other solutions of {question}'
-CLAIM_CONTAINED = ' already has a part of it: '
-THE_PAPER = 'the paper'
-SOLUTIONS_LINK = 'Each is also under its question.'
 RESULTS_REJECTED = 'Rejected'
-MODELS_NOTE = (
-    'Each model is a paper written in Lean 4: its definitions, and the '
-    'statements of the paper that were proved about them.')
+PAPERS_MOVED = ('The papers are listed with the models that are written from '
+                'them: ')
 MODEL_NO_SOURCE = 'No source is on record.'
-MODEL_RESULTS = 'Results on this model'
-CALIBRATION = 'What was reproduced'
 CALIBRATION_NOTE = (
     'The text is from calibration.md. A statement counts as proved if it has a '
     'section there. The audit, which runs on every change, is what certifies a '
     'proof.')
 OTHER_TARGETS_NOTE = 'Targets that are not statements of the source.'
-NO_FINDINGS = 'No findings are recorded.'
 
 
 def paper_description(title: str, names: Sequence[str]) -> str:
@@ -980,6 +988,7 @@ QUESTIONS_LEAD = (
     'What the surveys of the literature list as open on each model, and how '
     'far verified solutions moved it since. Each question has a page with its '
     'statement, its sources and the history of its bounds.')
+KEY = 'How to read this list'
 QUESTION_SETTLED = ('Settled by a solution: {results} {how}. The list keeps '
                     'the question until the seal of that solution retires '
                     'it as answered.')

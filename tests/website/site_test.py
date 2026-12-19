@@ -9,7 +9,6 @@ import pathlib
 import posixpath
 import re
 import shutil
-import subprocess
 import tempfile
 import unittest
 from unittest import mock
@@ -18,6 +17,7 @@ import xml.etree.ElementTree
 from loopgt import cli
 from loopgt.core import seal
 from loopgt.website import build
+from loopgt.website import chain_wording
 from loopgt.website import corpus
 from loopgt.website import gitlog
 from loopgt.website import history
@@ -26,16 +26,15 @@ from loopgt.website import links
 from loopgt.website import models
 from loopgt.website import relations
 from loopgt.website import results
-from loopgt.website import search_index
 from loopgt.website import wording
 from tests import git_fixture
 from tests import website_fixture as fixture
 
 _REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
 _PACKAGE = _REPO_ROOT / 'loopgt' / 'website'
-_SCRIPT = _PACKAGE / 'static' / 'site.js'
 
-_MODEL = 'papers/alpha-beta-the-toy-game.html'
+_PAPER = 'papers/alpha-beta-the-toy-game.html'
+_MODEL = 'models/toy.html'
 _TREES = 'papers/gamma-the-ratio-of-trees.html'
 _QUESTION = 'papers/delta-a-question.html'
 _OLDER = 'papers/epsilon-an-older-result.html'
@@ -116,60 +115,72 @@ class PaperPageTest(_SiteTestCase):
         return _text(self._files()[path])
 
     def test_a_full_name_where_there_is_one(self):
-        page = self._page(_MODEL)
+        page = self._page(_PAPER)
         self.assertIn('Ada Alpha, B. Beta · Journal of Bounds 1', page)
         self.assertIn('Authors Ada Alpha, B. Beta', page)
-        self.assertIn('Papers / Alpha and Beta (2005)', page)
-        self.assertIn('Ada Alpha, B. Beta', self._page('papers.html'))
+        self.assertIn('Papers on record / Alpha and Beta (2005)', page)
+        self.assertIn('Ada Alpha, B. Beta · Journal of Bounds 1',
+                      self._page(_MODEL))
 
-    def test_the_source_of_a_model(self):
+    def test_what_came_of_a_paper_is_on_the_page_of_its_model(self):
         page = self._page(_MODEL)
         for words in (
-                'Source of the model toy', 'Reproduced in Lean: 1 of 2',
-                'Stmt_firstBound is Theorem 1: a < b for every game.'.replace(
-                    '<', '&lt;'), 'New results that start from this paper: 1',
-                'Results graded known: 1', 'Not graded yet: 1',
-                'Findings about this paper: 3', 'Unstated assumptions, 2',
-                'Open questions on this model: 2', '3 listed: 2 open',
-                'Trees: a better bound', 'Construction used: Theorem 2',
-                'Bound cited: Theorem 1: upper bound 5/2',
-                'Cited on this site by 1 model and 3 results'):
+                'Reproduced in Lean: 1 of 2',
+                'Stmt_firstBound is Theorem 1: a &lt; b for every game.',
+                '2 results on this model: 2 claims. Not verified yet: 1 claim.',
+                '3 questions: 2 open', 'Findings about the paper 3',
+                'Unstated assumptions: 2'):
             self.assertIn(words, page)
 
+    def test_the_source_of_a_model(self):
+        page = self._page(_PAPER)
+        for words in (f'{wording.LEAN_MODEL} {wording.FIRST_SOURCE}Alpha-Beta',
+                      'Construction used Theorem 2 Trees: a better bound',
+                      'Bound cited Theorem 1 upper bound 5/2 Trees: a better '
+                      'bound', 'Cited on this site by 1 model and 3 results'):
+            self.assertIn(words, page)
+        self.assertIn('href="../models/toy.html"', self._files()[_PAPER])
+
     def test_what_a_result_does_with_other_papers(self):
-        page = self._page(_MODEL)
-        self.assertIn(
-            'Bound advanced Gamma (2026) : Theorem 1.1: lower bound 13/9, '
-            'improved to &gt; 59/40', page)
-        self.assertIn('Question answered Delta (2010) : Section 7', page)
-        self.assertIn('Question answered in part Gamma (2026) : Section 6',
-                      page)
-        self.assertIn(
-            'Épsilon (2010) Contains this result, at least in part · Not read '
-            'in full', _text(page))
+        # In the picture, on the page of the paper and of its model.
+        for path in (_PAPER, _MODEL):
+            page = self._page(path)
+            for words in ('Gamma (2026) Bound advanced: lower bound 13/9, '
+                          'improved to &gt; 59/40',
+                          'Delta (2010) Question answered',
+                          'Gamma (2026) Question answered in part',
+                          'Épsilon (2010) Contains this result, at least in '
+                          'part · Not read in full'):
+                with self.subTest(path=path, words=words):
+                    self.assertIn(words, page)
 
     def test_each_relation_with_its_place_and_value(self):
-        for path, expected in ((_TREES,
-                                ('Bound advanced: 1', 'Theorem 1.1',
-                                 'lower bound 13/9, improved to &gt; 59/40',
-                                 'Question answered in part', 'Section 6')),
-                               (_QUESTION, ('Question answered: 1', 'Section 7',
-                                            'Question cited: 1', 'Section 8')),
-                               (_OLDER, ('1 claim it already contains in part',
-                                         'Example 5.4'))):
+        for path, expected in (
+            (_TREES, ('Bound advanced Theorem 1.1 lower bound 13/9, improved '
+                      'to &gt; 59/40 Trees: a better bound',
+                      'Question answered in part Section 6 Trees')),
+            (_QUESTION, ('Question answered Section 7 Trees',
+                         '1 more place that our results cite',
+                         'Question cited Section 8 Trees')),
+            (_OLDER, (f'{wording.CONTAINS_HEADING} '
+                      f'{html.escape(wording.CONTAINS_NOTE)} '
+                      f'Example 5.4 {wording.PART_NOT_SAID} Trees: a better '
+                      f'bound Incremental · {wording.WHY_GRADE}',)),
+                # Where the model of a result is defined too.
+            (_PAPER, (f'{wording.MODEL_CITED} Section 2 Trees: a better bound '
+                      'Incremental Section 2 known_bound Known Section 2 '
+                      'new_claim',))):
             page = self._page(path)
             for words in expected:
                 with self.subTest(path=path, words=words):
                     self.assertIn(words, page)
 
     def test_a_heading_says_no_more_than_its_rows(self):
-        trees, question = self._page(_TREES), self._page(_QUESTION)
-        self.assertIn('Question answered in part: 1', trees)
-        self.assertIn('1 question answered in part', trees)
-        self.assertNotIn('Question answered: 1', trees)
-        self.assertNotRegex(trees, r'1 question answered(?! in part)')
-        self.assertIn('Question answered: 1', question)
-        self.assertNotIn('Question answered in part: 1', question)
+        trees, question = self._files()[_TREES], self._files()[_QUESTION]
+        self.assertIn('<tbody id="answered-in-part">', trees)
+        self.assertNotIn('<tbody id="answered">', trees)
+        self.assertIn('<tbody id="answered">', question)
+        self.assertNotIn('<tbody id="answered-in-part">', question)
 
     def test_a_published_version_comes_first(self):
         page = self._page(_TREES)
@@ -181,7 +192,7 @@ class PaperPageTest(_SiteTestCase):
 
     def test_a_paper_that_was_not_read_says_so_where_it_is_listed(self):
         files = self._files()
-        for path in (_OLDER, _MODEL, 'papers.html', _RESULT):
+        for path in (_OLDER, _MODEL, 'models.html', _RESULT):
             self.assertIn('Abstract only was read', files[path], path)
         # In the picture, where the words can stand on two lines.
         self.assertIn(
@@ -191,20 +202,32 @@ class PaperPageTest(_SiteTestCase):
     def test_a_rejected_result_is_not_shown_as_one(self):
         files = self._files()
         self.assertNotIn('bad_claim', files[_MODEL])
+        self.assertNotIn('bad_claim', files[_PAPER])
         self.assertNotIn('bad_claim', files['index.html'])
-        self.assertIn('Rejected: 1', _text(files['results.html']))
+        self.assertIn('Rejected 1 bad_claim Rejected',
+                      _text(files['results.html']))
         self.assertIn('Rejected by its review', files['results/bad_claim.html'])
 
     def test_the_picture(self):
-        page = self._files()[_MODEL]
-        # The first picture of the page is the name of the site, in its header.
-        start = page.index('<svg', page.index('</header>'))
-        picture = page[start:page.index('</svg>', start)]
-        for words in ('1 of 2 statements', 'Trees: a better bound',
-                      'Gamma (2026)', 'Delta (2010)', 'Contains this result',
-                      'href="../results/better_bound.html"'):
-            self.assertIn(words, picture)
-        xml.etree.ElementTree.fromstring(f'{picture}</svg>')
+        pictures = {}
+        for path in (_PAPER, _MODEL):
+            page = self._files()[path]
+            # The first picture of the page is the name of the site, in its
+            # header.
+            start = page.index('<svg', page.index('</header>'))
+            picture = page[start:page.index('</svg>', start)]
+            for words in ('1 of 2 statements', 'Trees: a better bound',
+                          'Gamma (2026)', 'Delta (2010)',
+                          'Contains this result',
+                          'href="../results/better_bound.html"',
+                          '#reproduced"'):
+                with self.subTest(path=path, words=words):
+                    self.assertIn(words, picture)
+            xml.etree.ElementTree.fromstring(f'{picture}</svg>')
+            pictures[path] = picture
+        # On the page of the model it also leads to the paper.
+        self.assertIn(f'href="../{_PAPER}"', pictures[_MODEL])
+        self.assertNotIn(f'href="../{_PAPER}"', pictures[_PAPER])
 
     def test_without_the_optional_fields(self):
         records = fixture.better_bound_sources()
@@ -216,8 +239,8 @@ class PaperPageTest(_SiteTestCase):
             'results/better_bound/sources.json': fixture.sources_json(*records)
         })
         page = self._page(_TREES)
-        self.assertIn('Bound cited: 1', page)
-        self.assertIn('Question cited: 1', page)
+        self.assertIn('Bound cited Theorem 1.1', page)
+        self.assertIn('Question cited Section 6', page)
         self.assertNotIn('Bound advanced', page)
         self.assertNotIn('Question answered', page)
 
@@ -228,11 +251,12 @@ class ResultPageTest(_SiteTestCase):
     def test_statement_and_verification(self):
         page = self._files()[_RESULT]
         shown = _text(page)
-        for words in ('Trees: a better bound', 'Proved in Lean, L1',
+        for words in ('Results / toy / better_bound Trees: a better bound',
+                      'Proved in Lean, L1',
                       'Statement reviewed by an agent, not a human',
-                      'Graded incremental', 'Sealed 2026-11-23',
-                      'says n*pi/(a*b) &lt; 1.', 'claude-code, some-model',
-                      'Review rounds 2',
+                      'Graded incremental Sealed 2026-11-23',
+                      'says n · π /( a · b ) &lt; 1.',
+                      'claude-code, some-model', 'Review rounds 2',
                       'Every link points at the sealed commit.'):
             self.assertIn(words, shown)
         self.assertIn('<pre><code>∀ n, 0 &lt; n →\n  n &lt; n + 1</code></pre>',
@@ -263,8 +287,9 @@ class ResultPageTest(_SiteTestCase):
     def test_a_result_without_a_title_a_review_or_a_seal(self):
         page = self._files()['results/new_claim.html']
         shown = _text(page)
-        for words in ('new_claim', 'Statement is a draft', 'Not graded yet',
-                      'Not verified yet', 'Research Not recorded',
+        for words in ('new_claim', 'Statement is a draft',
+                      'Not graded yet Not verified yet',
+                      'Research Not recorded',
                       'Every link points at the commit that this site was'):
             self.assertIn(words, shown)
         head = self.corpus().head.hash
@@ -291,18 +316,22 @@ class OtherPagesTest(_SiteTestCase):
 
     def test_overview(self):
         shown = _text(self._files()['index.html'])
-        for words in ('4 papers on record',
-                      '1 published statement reproduced in Lean',
+        for words in ('1 published statement reproduced in Lean from 1 paper '
+                      '4 papers on record 1 that the models are from, 3 cited',
                       '2 results proved in Lean 2 claims (1 incremental, 1 '
-                      'known)', '2 open questions 3 listed:',
-                      '0 of 4 models and results reviewed by a human',
-                      'Reproduced 1 of 2 statements', 'questions 3 listed: 2',
-                      'Claims 1 incremental, 1 known, 1 not graded yet',
-                      'Literature 3 cited by its claims',
-                      'Trees: a better bound Lean, L1 Incremental'):
+                      'known)',
+                      '2 open questions 2 with no solution yet; 1 superseded',
+                      '0 of 4 models and results reviewed by a human '
+                      f'{wording.NOTHING_ELSE_FINAL}',
+                      'Trees: a better bound Lean, L1 Incremental 2026-11-23',
+                      'Reproduced 1 of 2 statements Results 2 claims (1 '
+                      'incremental, 1 known) Open questions 2 open (2 with no '
+                      'solution yet), 1 superseded Literature 3 cited by its '
+                      'claims Findings 3 findings about the paper Model '
+                      'review: Agent All models, and the 4 papers on record'):
             self.assertIn(words, shown)
-        # No solution yet: no list of the latest.
-        self.assertNotIn(wording.LATEST_SOLVED, shown)
+        # No solution yet: no question whose bounds moved.
+        self.assertNotIn(wording.BOUNDS_MOVED, shown)
 
     def test_every_page_says_what_it_is(self):
         head = self.corpus().head.hash
@@ -358,33 +387,48 @@ class OtherPagesTest(_SiteTestCase):
         self.assertIn('1 of 4 models and results reviewed by a human',
                       _text(page))
 
-    def test_model(self):
-        page = self._files()['models/toy.html']
-        shown = _text(page)
-        for words in ('Alpha-Beta (2005): a toy game', 'Model review: Agent',
-                      'Reproduced in Lean: 1 of 2', 'Stmt_nonempty says',
-                      'Questions and results 3 listed: 2 open',
-                      'On no listed question: 3', 'The sign of a'):
-            self.assertIn(words, shown)
-        self.assertIn('id="finding-the-sign-of-a"', page)
-
     def test_questions(self):
         page = self._files()['questions.html']
         shown = _text(page)
-        self.assertIn('Open questions: 2', shown)
-        self.assertIn('Q1 Tree games Open No solution yet Q2 Star', shown)
+        self.assertIn('Open questions 2 What the surveys', shown)
+        self.assertIn(
+            f'Q1 Tree games {chain_wording.NOT_STATED} Open No solution yet '
+            'Q2 Star games', shown)
         self.assertNotIn('Proposals', shown)
         self.assertNotIn('toy_tree_games`', shown)
         self.assertIn('href="../results/better_bound.html"',
                       self._files()['questions/toy_tree_games.html'])
         self.assertIn('id="toy_tree_games"', page)
         self.assertIn('href="questions/toy_tree_games.html"', page)
-        self.assertIn('Alpha-Beta (2005): a toy game 3 listed: 2 open', shown)
-        self.assertIn('href="models/toy.html"', page)
-        self.assertIn('Left the list 1', shown)
-        self.assertIn('Q3 Old games Left the list Superseded', shown)
-        model = self._files()['models/toy.html']
-        self.assertIn('Q1 Tree games Open No solution yet Q2', _text(model))
+        # Under their model, with a link to its page and its paper's.
+        self.assertIn(
+            'Alpha-Beta (2005): a toy game From Alpha and Beta (2005) , The '
+            'toy game · 3 questions: 2 open', shown)
+        self.assertIn(f'href="{_MODEL}"', page)
+        self.assertIn(f'href="{_PAPER}"', page)
+        # The filters count what they show.
+        self.assertIn('All 3 Open 2 No solution yet 2 Left the list 1', shown)
+        # The questions on the list are chosen first, with the others folded;
+        # every row has the tag of the filter that shows them all.
+        self.assertIn(
+            '<button type="button" aria-pressed="true" data-show="" '
+            'class="pill">Open', page)
+        self.assertEqual(page.count('aria-pressed="true" data-show='), 1)
+        self.assertEqual(page.count('data-tags="all '), 3)
+        # The key below them has the badges that the rows have, and no other.
+        key = page[page.index('<dl class="states"'):]
+        key = key[:key.index('</dl>')]
+        self.assertEqual(
+            re.findall(r'<dt><span class="badge (\w+)">([^<]*)</span></dt>',
+                       key), [('outline', 'Open'), ('grey', 'No solution yet'),
+                              ('outline', 'Left the list')])
+        self.assertIn(
+            'Off the list: 1 superseded Q3 Old games Left the list Superseded',
+            shown)
+        model = self._files()[_MODEL]
+        self.assertIn(
+            f'Q1 Tree games {chain_wording.NOT_STATED} Open No solution yet Q2',
+            _text(model))
         self.assertIn('href="../questions/toy_star_games.html"', model)
 
     def test_the_page_of_a_question(self):
@@ -394,8 +438,8 @@ class OtherPagesTest(_SiteTestCase):
                       'Written by agents', 'Question What is the ratio of '
                       'a tree?', 'Lower bound 13/9 .', 'Number Q1 ( q/1 )',
                       'Id toy_tree_games', 'Listed 2026-11-24',
-                      'Model Alpha-Beta (2005): a toy game',
-                      'Cite as LoopGT Q1'):
+                      'Paper Alpha and Beta (2005) Model Alpha-Beta (2005): a '
+                      'toy game', 'Cite as LoopGT Q1'):
             self.assertIn(words, shown)
         self.assertNotIn('Id `toy_tree_games`', shown)
         self.assertIn('<title>Q1 · Tree games · LoopGT</title>', page)
@@ -647,150 +691,6 @@ class HistoryTest(unittest.TestCase):
         self.assertEqual(models.parse_findings('## Empty\n\ntext\n'), ())
 
 
-class SearchTest(_SiteTestCase):
-    """The search index, and the search of the page."""
-
-    def _index(self) -> dict:
-        return json.loads(search_index.build(self.page()))
-
-    def _paper(self, title: str) -> dict:
-        return next(p for p in self._index()['papers'] if p['title'] == title)
-
-    def _node(self, call: str, *arguments: str) -> object:
-        """Calls a function of the page's script with the index; needs node.
-
-        Args:
-            call: The call, in which ``index`` is the index and ``argv`` the
-                arguments.
-            *arguments: The arguments.
-        """
-        node = shutil.which('node')
-        if node is None:
-            self.skipTest('node is not installed')
-        index = self.root / 'index.json'
-        index.write_text(search_index.build(self.page()), encoding='utf-8')
-        code = ('const site = require(process.argv[1]);'
-                'const index = JSON.parse(require("fs").readFileSync('
-                'process.argv[2], "utf8"));'
-                'const argv = process.argv.slice(3);'
-                f'console.log(JSON.stringify({call}));')
-        done = subprocess.run(
-            [node, '-e', code,
-             str(_SCRIPT),
-             str(index), *arguments],
-            check=True,
-            capture_output=True,
-            text=True,
-            encoding='utf-8')
-        return json.loads(done.stdout)
-
-    def _search(self, query: str) -> dict:
-        """Searches as the page does; needs node."""
-        return self._node('site.search(index, argv[0])', query)
-
-    def test_the_panel(self):
-        found = self._node('site.panelGroups(index, argv[0])', 'tree')
-        self.assertEqual(found['total'], 6)
-        groups = {group['kind']: group for group in found['groups']}
-        self.assertEqual(list(groups), ['papers', 'results', 'questions'])
-        self.assertEqual(groups['papers']['count'], 4)
-        own = groups['papers']['items'][0]
-        self.assertEqual(own['title'], 'The ratio of trees')
-        self.assertEqual(own['url'], 'papers/gamma-the-ratio-of-trees.html')
-        self.assertIn('Carl Gamma', own['note'])
-        through = groups['papers']['items'][1]
-        self.assertEqual(through['note'], 'Through Trees: a better bound')
-        self.assertEqual(groups['results']['items'][0]['url'], _RESULT)
-        self.assertEqual(groups['questions']['items'][0]['note'],
-                         'Open question Q1 on toy')
-        self.assertEqual(
-            self._node('site.panelGroups(index, argv[0])', 'nothing'), {
-                'groups': [],
-                'total': 0
-            })
-
-    def test_the_panel_shows_the_first_items_only(self):
-        # Eight papers that match, of which the panel shows five.
-        found = self._node(
-            'site.panelGroups({...index, papers: Array(8).fill('
-            'index.papers.find((p) => p.title === argv[0]))}, argv[0])',
-            'The ratio of trees')
-        papers = found['groups'][0]
-        self.assertEqual(papers['count'], 8)
-        self.assertEqual(len(papers['items']), 5)
-        self.assertEqual(found['total'], 8)
-
-    def test_the_keys_of_the_panel(self):
-        moves = self._node(
-            '[[-1, 3, "ArrowDown"], [0, 3, "ArrowDown"], [2, 3, "ArrowDown"],'
-            ' [-1, 3, "ArrowUp"], [0, 3, "ArrowUp"], [2, 3, "ArrowUp"],'
-            ' [-1, 0, "ArrowDown"]].map((m) => site.step(...m))')
-        self.assertEqual(moves, [0, 1, 0, 2, 2, 1, -1])
-
-    def test_own_words(self):
-        own = self._paper('An older result')['own']
-        self.assertEqual(own['title'], 'an older result')
-        self.assertEqual(own['authors'], 'e epsilon')
-        self.assertIn('journal of bounds', own['venue'])
-        self.assertIn('2010', own['venue'].split())
-        trees = self._paper('The ratio of trees')['own']
-        self.assertIn('preprint', trees['venue'])
-        self.assertIn('carl', trees['authors'])
-
-    def test_links(self):
-        links_of = self._paper('An older result')['links']
-        self.assertEqual([link['id'] for link in links_of], ['better_bound'])
-        self.assertIn('trees a better bound', links_of[0]['words'])
-        self.assertIn('the claim better bound says', links_of[0]['words'])
-        self.assertEqual(links_of[0]['in'], f'{wording.CONTAINS}: Example 5.4')
-        self.assertEqual(links_of[0]['read'], 'Abstract only was read')
-        source = self._paper('The toy game')['links']
-        self.assertIn(('model', 'toy'),
-                      [(link['kind'], link['id']) for link in source])
-        self.assertNotIn('bad_claim', [link['id'] for link in source])
-
-    def test_results_and_questions(self):
-        index = self._index()
-        self.assertEqual({r['id'] for r in index['results']},
-                         {'better_bound', 'known_bound', 'new_claim'})
-        self.assertEqual(
-            [q['text'] for q in index['questions']],
-            ['What is the ratio of a tree?', 'What is the ratio of a star?'])
-
-    def test_a_match_in_the_own_record(self):
-        for query, field in (('ratio trees', 'title'), ('GAMMA', 'authors'),
-                             ('ada alpha', 'authors'), ('a alpha', 'authors'),
-                             ('Épsilon', 'authors'), ('epsilon', 'authors'),
-                             ('2026', 'venue')):
-            with self.subTest(query=query):
-                found = self._search(query)
-                self.assertEqual(len(found['own']), 1, found['own'])
-                self.assertIn(field, found['own'][0]['fields'])
-
-    def test_a_match_through_a_result(self):
-        found = self._search('trees better')
-        self.assertEqual(found['own'], [])
-        titles = {item['paper']['title'] for item in found['linked']}
-        self.assertEqual(titles, {
-            'The toy game', 'The ratio of trees', 'A question',
-            'An older result'
-        })
-        for item in found['linked']:
-            self.assertEqual(item['links'][0]['id'], 'better_bound')
-        self.assertEqual([r['id'] for r in found['results']], ['better_bound'])
-
-    def test_a_match_through_a_model(self):
-        found = self._search('alpha-beta toy')
-        self.assertEqual([item['paper']['title'] for item in found['own']],
-                         ['The toy game'])
-
-    def test_no_match(self):
-        for query in ('nothing here', '', ' , ', 'rees'):
-            found = self._search(query)
-            self.assertEqual([found['own'], found['linked'], found['results']],
-                             [[], [], []])
-
-
 class BuildTest(_SiteTestCase):
     """The files of the site."""
 
@@ -970,12 +870,12 @@ class RulesTest(unittest.TestCase):
 
     def test_the_section_of_every_page_exists(self):
         self.assertEqual([path for _, path in wording.SECTIONS], [
-            layout.OVERVIEW, layout.PAPERS, layout.MODELS, layout.QUESTIONS,
-            layout.RESULTS, layout.METHOD
+            layout.OVERVIEW, layout.MODELS, layout.QUESTIONS, layout.RESULTS,
+            layout.METHOD
         ])
         self.assertEqual({path for _, path in wording.PAGES}, {
-            layout.OVERVIEW, layout.PAPERS, layout.RESULTS, layout.MODELS,
-            layout.QUESTIONS, layout.TIMELINE, layout.METHOD
+            layout.OVERVIEW, layout.MODELS, layout.RESULTS, layout.QUESTIONS,
+            layout.TIMELINE, layout.METHOD
         })
 
 

@@ -1,10 +1,19 @@
-"""The page of a paper."""
+"""The page of a paper: its record, and what on this site touches it.
 
+What came of a paper that a model is from is on the page of the model
+(``model_page``), and this page leads there. The numbers at the top and the
+picture are on both pages (``numbers``, ``graph_part``).
+"""
+
+import collections
 from collections.abc import Sequence
+import itertools
 
-from loopgt.records import ledger
 from loopgt.records import sources
 from loopgt.website import bounds_bar
+from loopgt.website import chain
+from loopgt.website import chain_wording
+from loopgt.website import counts_wording
 from loopgt.website import graph
 from loopgt.website import layout
 from loopgt.website import markdown
@@ -12,201 +21,104 @@ from loopgt.website import markup
 from loopgt.website.markup import el
 from loopgt.website.markup import join
 from loopgt.website import models
+from loopgt.website import notation
 from loopgt.website import papers
 from loopgt.website import relations
-from loopgt.website import results
 from loopgt.website import text
 from loopgt.website import wording
 
-# The sections of the relations, in their order, with the names of the jumps.
-# Each has one label, so that its heading says no more than its rows.
-_SECTIONS = (
-    ('advanced', wording.BOUND_ADVANCED, wording.JUMP_ADVANCED),
-    ('answered', wording.QUESTION_ANSWERED, wording.JUMP_ANSWERED),
+# What a result does with a paper, in the order of the table of places, each
+# with the id of its group and its words among the numbers at the top, which
+# leave out where a result's model is defined.
+_GROUPS = (
+    ('advanced', wording.BOUND_ADVANCED, counts_wording.ADVANCED),
+    ('answered', wording.QUESTION_ANSWERED, counts_wording.ANSWERED),
     ('answered-in-part', wording.QUESTION_ANSWERED_PART,
-     wording.JUMP_ANSWERED_PART),
-    ('contains', wording.CONTAINS, wording.JUMP_CONTAINS),
-    ('construction', wording.CONSTRUCTION, wording.JUMP_CONSTRUCTIONS),
-    ('bounds', wording.BOUND_CITED, wording.JUMP_BOUNDS),
-    ('cited', wording.QUESTION_CITED, wording.JUMP_QUESTIONS_CITED),
+     counts_wording.ANSWERED_PART),
+    ('contains', wording.CONTAINS, counts_wording.CONTAINS),
+    ('construction', wording.CONSTRUCTION, counts_wording.CONSTRUCTIONS),
+    ('bounds', wording.BOUND_CITED, counts_wording.BOUNDS),
+    ('cited', wording.QUESTION_CITED, counts_wording.QUESTIONS_CITED),
+    ('defined', wording.MODEL_CITED, None),
 )
 
 
-def target_rows(page: layout.Page, model: models.Model,
-                targets: Sequence[models.Target]) -> list[markup.Html]:
-    """Returns the rows of a table of statements of a model."""
-    base = models.path(model.name, ledger.CALIBRATION_NAME)
-    rows = []
-    for target in targets:
-        proof = (layout.badge(wording.PROVED, 'green') if target.is_proved else
-                 layout.badge(wording.NOT_PROVED, 'amber'))
-        rows.append(
-            el('tr', el('td', page.inline(target.text, base)),
-               el('td', el('code', target.name)), el('td', proof)))
-    return rows
-
-
-def _reproduced(page: layout.Page, model: models.Model) -> markup.Html:
-    return layout.section(
-        wording.reproduced(model.proved, len(model.calibration)),
-        el('p', wording.REPRODUCED_NOTE, class_='note'),
-        layout.table((wording.STATEMENT, wording.LEAN_THEOREM, wording.PROOF),
-                     target_rows(page, model, model.calibration)),
-        el('p',
-           wording.COMPARED_BY,
-           layout.badge(wording.LEVELS[model.level],
-                        layout.level_colour(model.level)),
-           ' ',
-           page.link(model.name, layout.model_path(model.name)),
-           class_='note'),
-        anchor='reproduced')
-
-
-def _where(relation: relations.Relation) -> str:
-    """Returns the place and the value of a relation."""
-    return ': '.join(filter(None, (relation.place, relation.value)))
-
-
-def _uses(found: Sequence[relations.Relation]) -> markup.Html:
-    """Returns what a result uses from this paper, as a list."""
-    return el('ul',
-              *(el('li', f'{relation.label}: {_where(relation)}')
-                for relation in found),
-              class_='plain')
-
-
-def result_card(page: layout.Page, result: results.Result,
-                paper: papers.Paper) -> markup.Html:
-    """Returns a result that starts from a paper.
-
-    Args:
-        page: The page.
-        result: The result.
-        paper: The paper.
-    """
-    own, reached = [], {}
-    for relation in page.corpus.relations_from(result.result_id):
-        if relation.paper is paper:
-            own.append(relation)
-        elif relation.label in relations.REACHING:
-            reached.setdefault(relation.label, []).append(relation)
-    rows = [(wording.USES, _uses(own))]
-    for label in relations.REACHING:
-        if label not in reached:
-            continue
-        name = wording.CONTAINED_IN if label == wording.CONTAINS else label
-        rows.append((name,
-                     el('ul',
-                        *(el('li', page.paper(relation.paper),
-                             f': {_where(relation)}')
-                          for relation in reached[label]),
-                        class_='plain')))
-    return el('article',
-              page.result_head(result),
-              layout.definitions(rows, 'uses'),
-              class_='card')
-
-
-def _result_sections(page: layout.Page,
-                     paper: papers.Paper) -> list[tuple[str, str, list]]:
-    """Returns the results that start from a paper, by their grade."""
-    starting = page.corpus.starting_from(paper)
-    new = [
-        r for r in starting
-        if r.grade in (ledger.SUBSTANTIVE, ledger.INCREMENTAL)
+def _place_rows(page: layout.Page, anchor: str, label: str,
+                found: Sequence[relations.Relation]) -> markup.Html:
+    """Returns what our results do with a paper in one way, as a group of
+    rows under its name."""
+    contains = label == wording.CONTAINS
+    rows = [
+        el(
+            'tr',
+            el('th',
+               wording.CONTAINS_HEADING if contains else label,
+               el('span', wording.CONTAINS_NOTE, class_='note')
+               if contains else None,
+               colspan=3,
+               scope='rowgroup'))
     ]
-    known = [r for r in starting if r.grade == ledger.KNOWN]
-    rest = [r for r in starting if r.grade not in ledger.GRADES]
-    return [('new', wording.NEW_RESULTS, new),
-            ('known', wording.KNOWN_RESULTS, known),
-            ('ungraded', wording.UNGRADED_RESULTS, rest)]
+    for result_id, together in itertools.groupby(
+            found, key=lambda relation: relation.result_id):
+        result = page.corpus.result(result_id)
+        why = None
+        if contains:
+            why = page.link(wording.WHY_GRADE,
+                            f'{layout.result_path(result_id)}#review')
+        places = list(together)
+        # The result stands once, beside all its places.
+        cell = el(
+            'td',
+            page.result(result),
+            ' ' if result.informal is None else None,
+            layout.result_badge(result) if result.informal is None else None,
+            ' · ' if why else None,
+            why,
+            rowspan=len(places) if len(places) > 1 else None)
+        for relation in places:
+            value = relation.value or (wording.PART_NOT_SAID
+                                       if contains else '')
+            rows.append(
+                el('tr', el('td', notation.setting(relation.place or '')),
+                   el('td', notation.setting(value)), cell))
+            cell = None
+    return el('tbody', *rows, id=anchor)
 
 
-_NOTES = {
-    'new': wording.NEW_RESULTS_NOTE,
-    'known': wording.KNOWN_RESULTS_NOTE,
-    'ungraded': wording.UNGRADED_RESULTS_NOTE,
-}
+def _places(page: layout.Page, paper: papers.Paper) -> layout.Part | None:
+    """Returns what our results do with a paper, place by place: the bounds
+    and the questions that they advanced and the parts that the paper
+    already has, then, folded, what they only cite."""
+    found = page.corpus.relations_of(paper)
+    groups = [(anchor, label, [r
+                               for r in found
+                               if r.label == label])
+              for anchor, label, _ in _GROUPS]
+    groups = [group for group in groups if group[2]]
+    if not groups:
+        return None
 
+    def table(chosen: Sequence[tuple]) -> markup.Html:
+        return layout.table((wording.PLACE, wording.VALUE, wording.RESULT),
+                            [_place_rows(page, *group) for group in chosen],
+                            grouped=True)
 
-def _relation_section(page: layout.Page, anchor: str, label: str,
-                      found: Sequence[relations.Relation]) -> markup.Html:
-    """Returns a section of the relations with one label."""
-    if label == wording.CONTAINS:
-        return _contained(page, anchor, found)
-    rows = []
-    for relation in found:
-        result = page.corpus.result(relation.result_id)
-        rows.append(
-            el('tr', el('td', relation.place or ''), el('td', relation.value),
-               el('td', page.result(result), ' ', layout.grade_badge(result))))
-    return layout.section(f'{label}: {len(found)}',
-                          layout.table(
-                              (wording.PLACE, wording.VALUE, wording.RESULT),
-                              rows),
-                          anchor=anchor)
-
-
-def _contained(page: layout.Page, anchor: str,
-               found: Sequence[relations.Relation]) -> markup.Html:
-    """Returns the claims that a paper already contains a part of: the
-    part, the claim and why it has its grade all the same."""
-    rows = []
-    for relation in found:
-        result = page.corpus.result(relation.result_id)
-        rows.append(
-            el(
-                'tr', el('td', relation.place or ''),
-                el('td', relation.value or wording.PART_NOT_SAID),
-                el('td', page.result(result), ' ', layout.grade_badge(result)),
-                el(
-                    'td',
-                    page.link(
-                        wording.WHY_GRADE,
-                        f'{layout.result_path(result.result_id)}#review'))))
-    return layout.section(
-        f'{wording.CONTAINS_HEADING}: {len(found)}',
-        el('p', wording.CONTAINS_NOTE, class_='note'),
-        layout.table((wording.PLACE, wording.PAPER_HAS, wording.CLAIM, ''),
-                     rows),
-        anchor=anchor)
-
-
-def _findings(page: layout.Page, model: models.Model) -> markup.Html:
-    path = layout.model_path(model.name)
-    base = models.path(model.name, ledger.FINDINGS_NAME)
-    rows = [(join(page.inline(kind.title, base), f', {len(kind.findings)}'),
-             el(
-                 'ul',
-                 *(el(
-                     'li',
-                     page.link(page.inline(finding.title, base),
-                               f'{path}#{finding.anchor}'))
-                   for finding in kind.findings)))
-            for kind in model.kinds]
-    return layout.section(f'{wording.FINDINGS_ABOUT}: {model.findings}',
-                          el('p',
-                             wording.FINDINGS_NOTE,
-                             ' ',
-                             layout.badge(wording.NOT_REVIEWED, 'amber'),
-                             class_='note'),
-                          layout.definitions(rows, 'uses boxed'),
-                          anchor='findings')
-
-
-def _questions(page: layout.Page, model: models.Model) -> markup.Html:
-    number = len(model.questions)
-    return layout.section(f'{wording.OPEN_QUESTIONS}: {number}',
-                          el('p',
-                             wording.QUESTIONS_NOTE,
-                             ' ',
-                             layout.badge(wording.NOT_REVIEWED, 'amber'),
-                             class_='note'),
-                          el(
-                              'p',
-                              page.link(bounds_bar.standing(page, [model]),
-                                        f'{layout.QUESTIONS}#{model.name}')),
-                          anchor='questions')
+    first = [group for group in groups if group[1] in relations.REACHING]
+    rest = [group for group in groups if group[1] not in relations.REACHING]
+    number = sum(len(group[2]) for group in groups)
+    content = [table(first)] if first else []
+    if rest and first:
+        cited = sum(len(group[2]) for group in rest)
+        content.append(
+            el('details', el('summary', wording.places_cited(cited)),
+               table(rest)))
+    elif rest:
+        content.append(table(rest))
+    return layout.part(wording.PLACES,
+                       el('p', wording.PLACES_NOTE, class_='note'),
+                       *content,
+                       anchor='places',
+                       number=number)
 
 
 def _cited_by(page: layout.Page, paper: papers.Paper) -> str:
@@ -228,7 +140,7 @@ def _posing(page: layout.Page, paper: papers.Paper) -> list[models.Question]:
     ]
 
 
-def _posed(page: layout.Page, paper: papers.Paper) -> markup.Html | None:
+def _posed(page: layout.Page, paper: papers.Paper) -> layout.Part | None:
     """Returns the open questions that cite a paper, each where it stands."""
     found = _posing(page, paper)
     if not found:
@@ -242,56 +154,11 @@ def _posed(page: layout.Page, paper: papers.Paper) -> markup.Html | None:
                 layout.question_path(question.question_id)), ' ',
             bounds_bar.state_badge(question)) for question in found
     ]
-    return layout.section(f'{wording.CITED_BY_QUESTIONS}: {len(found)}',
-                          el('p',
-                             wording.CITED_BY_QUESTIONS_NOTE,
-                             class_='note'),
-                          el('ul', *rows, class_='links'),
-                          anchor='posed')
-
-
-def _around(page: layout.Page, model: models.Model) -> markup.Html | None:
-    """Returns the papers cited around a starting paper, folded: those
-    behind its open questions, then those that its claims cite."""
-    posed, cited = page.corpus.cited_around(model)
-    if not posed and not cited:
-        return None
-    parts = []
-    for heading, note, found in ((wording.PAPERS_POSED,
-                                  wording.PAPERS_POSED_NOTE, posed),
-                                 (wording.PAPERS_CITED,
-                                  wording.PAPERS_CITED_NOTE, cited)):
-        if not found:
-            continue
-        rows = []
-        for paper, citing in found:
-            links = [
-                page.link(
-                    join(f'{unit.label} · ' if unit.label else None,
-                         page.inline(unit.title)),
-                    layout.question_path(unit.question_id)) if isinstance(
-                        unit, models.Question) else page.result(unit)
-                for unit in citing
-            ]
-            rows.append(
-                el(
-                    'li', page.link(paper.label, layout.paper_path(paper)),
-                    ' · ', el('span', page.title(paper), class_='reftitle'),
-                    el('span', ' · ', wording.read(paper.read), class_='unread')
-                    if paper.read != sources.FULL else None,
-                    el('span', ' — ', join(*links, sep='; '), class_='why')))
-        parts += [
-            el('h3', f'{heading}: {len(found)}'),
-            el('p', note, class_='note'),
-            el('ol', *rows, class_='refs')
-        ]
-    return layout.section(
-        f'{wording.AROUND_HEADING}: {len(posed) + len(cited)}',
-        el('details',
-           el('summary', wording.cited_around(len(posed), len(cited))),
-           *parts,
-           class_='refs'),
-        anchor='around')
+    return layout.part(wording.CITED_BY_QUESTIONS,
+                       el('p', wording.CITED_BY_QUESTIONS_NOTE, class_='note'),
+                       el('ul', *rows, class_='links'),
+                       anchor='posed',
+                       number=len(found))
 
 
 def identifiers(paper_text: papers.Text) -> list[markup.Html]:
@@ -310,7 +177,7 @@ def identifiers(paper_text: papers.Text) -> list[markup.Html]:
     return [el('a', name, href=address) for name, address in found]
 
 
-def _record(page: layout.Page, paper: papers.Paper) -> markup.Html:
+def _record(page: layout.Page, paper: papers.Paper) -> layout.Part:
     venues = el('ul',
                 *(el('li', found.venue or page.inline(found.title), ' ',
                      page.unread(found.read) if len(paper.texts) > 1 else None)
@@ -336,19 +203,56 @@ def _record(page: layout.Page, paper: papers.Paper) -> markup.Html:
          el('ul', *(el('li', note) for note in notes), class_='plain')
          if notes else None),
     ]
-    return layout.section(wording.RECORD,
-                          layout.definitions(rows),
-                          class_='side')
+    return layout.part(wording.RECORD,
+                       layout.definitions(rows, 'uses'),
+                       anchor='record')
+
+
+def _models(page: layout.Page, paper: papers.Paper) -> layout.Part | None:
+    """Returns what leads to the models that are from a paper, or None if
+    none is. The ids are those of the parts that stood on this page, so that
+    an old link still leads to them."""
+    found = page.corpus.models_of(paper)
+    if not found:
+        return None
+    content = []
+    for number, model in enumerate(found):
+        is_first = page.corpus.source_of(model.name) is paper
+        target = layout.model_path(model.name)
+        posed, cited = page.corpus.cited_around(model)
+        # What stands there, with the id that it had here, if it is there.
+        parts = (
+            ('questions', model.questions or model.retired, chain_wording.TITLE,
+             bounds_bar.standing(page, [model])),
+            ('reproduced', model.calibration,
+             wording.reproduced(model.proved, len(model.calibration)), None),
+            ('around', posed or
+             cited, wording.AROUND_HEADING, str(len(posed) + len(cited))),
+        )
+        content += [
+            el('p',
+               wording.FIRST_SOURCE if is_first else wording.SECOND_SOURCE,
+               page.link(model.short_title, target),
+               id=None if number else 'new'),
+            el(
+                'ul',
+                *(el('li',
+                     page.link(title, f'{target}#{anchor}'),
+                     f': {more}' if more else None,
+                     id=None if number else anchor)
+                  for anchor, is_there, title, more in parts
+                  if is_there))
+        ]
+    return layout.part(wording.LEAN_MODEL, *content, anchor='model')
 
 
 def _linked(page: layout.Page, paper: papers.Paper) -> markup.Html | None:
     """Returns the papers that the results citing this one reach."""
-    found: dict[papers.Paper, None] = {}
-    for result in page.corpus.citing(paper):
-        for relation in page.corpus.relations_from(result.result_id):
-            if (relation.label in relations.REACHING and
-                    relation.paper is not paper):
-                found.setdefault(relation.paper)
+    found = dict.fromkeys(
+        relation.paper
+        for result in page.corpus.citing(paper)
+        for relation in page.corpus.relations_from(result.result_id)
+        if relation.label in relations.REACHING and relation.paper is not paper)
     if not found:
         return None
     return layout.section(wording.LINKED_PAPERS,
@@ -358,7 +262,8 @@ def _linked(page: layout.Page, paper: papers.Paper) -> markup.Html | None:
                           class_='side')
 
 
-def _yours() -> markup.Html:
+def yours() -> markup.Html:
+    """Returns what the authors of a paper can do about a mistake."""
     return layout.section(wording.YOURS,
                           el('p', wording.YOURS_NOTE),
                           el(
@@ -369,28 +274,87 @@ def _yours() -> markup.Html:
                           class_='side boxed')
 
 
-def _head(page: layout.Page, paper: papers.Paper) -> markup.Html:
-    tags = [
-        layout.badge(join(wording.SOURCE_OF_MODEL, ' ', page.model(model.name)))
-        for model in page.corpus.models_of(paper)
+def _of_model(page: layout.Page, model: models.Model,
+              first: bool) -> list[tuple[int, object, str]]:
+    """Returns how much the page of a model has of each thing: what came
+    first, the statements and the results, or the rest."""
+    path = layout.model_path(model.name)
+    if first:
+        found = chain.results_on(page, model)
+        claims = [result for result in found if not result.solution]
+        place = 'unlisted' if chain.unlisted(page, model) else 'questions'
+        return [(model.proved, counts_wording.REPRODUCED, f'{path}#reproduced'),
+                (len(claims), counts_wording.CLAIMS, f'{path}#{place}'),
+                (len(found) - len(claims), counts_wording.SOLUTIONS,
+                 f'{path}#questions')]
+    return [(model.findings, counts_wording.FINDINGS, f'{path}#findings'),
+            (len(model.questions), counts_wording.QUESTIONS,
+             f'{path}#questions'),
+            (sum(map(len, page.corpus.cited_around(model))),
+             counts_wording.AROUND, f'{path}#around')]
+
+
+def numbers(page: layout.Page, paper: papers.Paper | None,
+            found: Sequence[models.Model]) -> markup.Html | None:
+    """Returns how much there is of each thing that came of a paper, each
+    number a link to it: to the page of a model for what stands there, to
+    the page of the paper for the rest. None if there is nothing.
+
+    Args:
+        page: The page, of a paper or of a model.
+        paper: The paper, or None for a model that is from none.
+        found: The models.
+    """
+    shown = [entry for model in found for entry in _of_model(page, model, True)]
+    if paper is not None:
+        path = layout.paper_path(paper)
+        places = collections.Counter(
+            relation.label for relation in page.corpus.relations_of(paper))
+        shown += [(places[label], words, f'{path}#{anchor}')
+                  for anchor, label, words in _GROUPS
+                  if words is not None]
+        posing = len(_posing(page, paper))
+        shown.append((posing, counts_wording.POSED, f'{path}#posed'))
+    shown += [
+        entry for model in found for entry in _of_model(page, model, False)
     ]
-    colour = 'grey' if paper.read == 'full' else 'amber'
-    tags.append(layout.badge(wording.read(paper.read), colour))
+    links = [
+        page.link(
+            join(el('b', number), ' ',
+                 words if isinstance(words, str) else words[number != 1]),
+            target) for number, words, target in shown if number
+    ]
+    if not links:
+        return None
+    return el('nav', *links, aria_label=wording.COUNTS, class_='pills')
+
+
+def _head(page: layout.Page, paper: papers.Paper) -> markup.Html:
     byline = ' · '.join(filter(None, (', '.join(paper.names), paper.venue)))
     first = identifiers(paper.texts[0])
+    tags = [
+        layout.badge(join(wording.SOURCE_OF_MODEL, page.model(model.name)))
+        for model in page.corpus.models_of(paper)
+    ]
+    tags.append(
+        layout.badge(wording.read(paper.read),
+                     'grey' if paper.read == sources.FULL else 'amber'))
     return el('section',
               el('p',
-                 page.link(wording.PAPERS, layout.PAPERS),
+                 page.link(wording.PAPERS_ON_RECORD, layout.PAPERS_ON_RECORD),
                  ' / ',
                  paper.label,
                  class_='crumbs'),
               el('h1', page.title(paper)),
               el('p', byline, class_='byline'),
-              el('p', join(*first, sep=' '), ' ', join(*tags, sep=' ')),
+              el('p', join(*first, sep=' · ')) if first else None,
+              el('p', join(*tags, sep=' ')),
+              numbers(page, paper, page.corpus.models_of(paper)),
               class_='head')
 
 
-def _graph(page: layout.Page, paper: papers.Paper) -> markup.Html | None:
+def graph_part(page: layout.Page, paper: papers.Paper) -> layout.Part | None:
+    """Returns the picture of what came of a paper, or None if nothing did."""
     picture = graph.of_paper(page, paper)
     if picture is None:
         return None
@@ -398,111 +362,26 @@ def _graph(page: layout.Page, paper: papers.Paper) -> markup.Html | None:
         el('span', el('span', '', class_=f'key {colour}'), ' ', words)
         for colour, words in wording.LEGEND
     ]
-    return layout.section(wording.FROM_THIS_PAPER,
-                          el('div', picture, class_='canvas', tabindex='0'),
-                          el('p', *legend, class_='legend'))
-
-
-class _Body:
-    """The sections of a paper's page and the jumps to them."""
-
-    def __init__(self, page: layout.Page, paper: papers.Paper):
-        self._page = page
-        self._paper = paper
-        self.sections: list[markup.Html] = []
-        self.jumps: list[markup.Html] = []
-        self._build()
-
-    def _jump(self, number: int, names: str | tuple[str, str],
-              anchor: str) -> None:
-        name = names if isinstance(names, str) else names[number != 1]
-        self.jumps.append(
-            el('a', el('b', number), f' {name}', href=f'#{anchor}'))
-
-    def _build(self) -> None:
-        page, paper = self._page, self._paper
-        sources_of = page.corpus.models_of(paper)
-        for model in sources_of:
-            if model.calibration:
-                self.sections.append(_reproduced(page, model))
-                self._jump(model.proved, wording.JUMP_REPRODUCED, 'reproduced')
-        carded: dict[str, str] = {}
-        names = {
-            'new': wording.JUMP_NEW,
-            'known': wording.JUMP_KNOWN,
-            'ungraded': wording.JUMP_UNGRADED,
-        }
-        for anchor, title, found in _result_sections(page, paper):
-            if not found:
-                continue
-            carded.update((result.result_id, anchor) for result in found)
-            cards = [result_card(page, result, paper) for result in found]
-            self.sections.append(
-                layout.section(f'{title}: {len(found)}',
-                               el('p', _NOTES[anchor], class_='note'),
-                               *cards,
-                               anchor=anchor))
-            self._jump(len(found), names[anchor], anchor)
-        self._relations(carded)
-        posed = _posed(page, paper)
-        if posed is not None:
-            self.sections.append(posed)
-            self._jump(len(_posing(page, paper)), wording.JUMP_POSED, 'posed')
-        for model in sources_of:
-            if model.findings:
-                self.sections.append(_findings(page, model))
-                self._jump(model.findings, wording.JUMP_FINDINGS, 'findings')
-            if model.questions or model.retired:
-                self.sections.append(_questions(page, model))
-                self._jump(len(model.questions), wording.JUMP_QUESTIONS,
-                           'questions')
-            around = _around(page, model)
-            if around is not None:
-                self.sections.append(around)
-                posed, cited = page.corpus.cited_around(model)
-                self._jump(
-                    len(posed) + len(cited), wording.JUMP_AROUND, 'around')
-
-    def _relations(self, carded: dict[str, str]) -> None:
-        """Adds the relations that the cards do not show already.
-
-        The headline relations are always shown on their own. The cited ones
-        of a result that starts from the paper stand on its card only.
-
-        Args:
-            carded: The results that have a card, with the section it is in.
-        """
-        found = self._page.corpus.relations_of(self._paper)
-        for anchor, label, names in _SECTIONS:
-            own = [r for r in found if r.label == label]
-            headline = label in relations.REACHING
-            shown = [r for r in own if headline or r.result_id not in carded]
-            if shown:
-                self.sections.append(
-                    _relation_section(self._page, anchor, label, shown))
-                self._jump(len(shown), names, anchor)
-            elif own and label == wording.CONSTRUCTION:
-                self._jump(len({r.result_id for r in own}), names,
-                           carded[own[0].result_id])
+    return layout.part(wording.FROM_THIS_PAPER,
+                       el('div', picture, class_='canvas', tabindex='0'),
+                       el('p', *legend, class_='legend'),
+                       anchor='picture')
 
 
 def render(page: layout.Page, paper: papers.Paper) -> str:
-    """Returns the page of a paper."""
-    body = _Body(page, paper)
-    jumps = (el(
-        'nav', *body.jumps, aria_label=wording.ON_THIS_PAGE, class_='pills')
-             if body.jumps else None)
-    main = el('div', *body.sections, class_='main')
-    side = el('aside',
-              _record(page, paper),
-              _linked(page, paper),
-              _yours(),
-              class_='aside')
+    """Returns the page of a paper: the picture of what came of it, where its
+    model is, if it has one, what our results and questions do with it, and
+    its record."""
+    parts = [
+        graph_part(page, paper),
+        _models(page, paper),
+        _places(page, paper),
+        _posed(page, paper),
+        _record(page, paper)
+    ]
     return page.render(paper.label,
                        _head(page, paper),
-                       jumps,
-                       _graph(page, paper),
-                       el('div', main, side, class_='columns'),
+                       layout.columns(parts, _linked(page, paper), yours()),
                        description=wording.paper_description(
                            markdown.plain(paper.title), paper.names),
-                       current=wording.PAPERS)
+                       current=wording.MODELS)

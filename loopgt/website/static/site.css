@@ -190,7 +190,6 @@ h1 {
 }
 
 .part > h2,
-.day > h2,
 .cards .title {
   font-family: var(--serif);
 }
@@ -247,17 +246,11 @@ mark {
   color: inherit;
 }
 
-.wide,
-.narrow {
-  max-width: 1184px;
+/* Every page has this width, the header and the footer too. */
+.wide {
+  max-width: 1232px;
   margin: 0 auto;
   padding: 0 32px;
-}
-
-/* A narrow page keeps the left edge of the header: only its lines are
-   shorter. */
-.narrow > * {
-  max-width: 880px;
 }
 
 .unseen {
@@ -691,41 +684,117 @@ footer .wide {
   flex: none;
 }
 
-.columns,
-.halves {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 48px;
+/* A page with its contents (layout.columns): the parts at the left, and at
+   the right, in sight all the way down, the contents and what stands beside
+   the text. A column that is higher than the screen scrolls by itself. */
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 0 40px;
+  align-items: start;
 }
 
-.columns .main {
-  flex: 999 1 560px;
+.columns > .main {
+  grid-column: 1;
+  grid-row: 1;
   min-width: 0;
 }
 
-.columns > .aside {
-  flex: 1 1 280px;
+.columns > .beside {
+  grid-column: 2;
+  grid-row: 1;
+  position: sticky;
+  top: 0;
+  max-height: 100vh;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  padding: 8px 0 40px;
+}
+
+.beside > .aside {
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  gap: 20px;
   min-width: 0;
-  padding-bottom: 48px;
 }
 
-.halves > .part {
-  flex: 1 1 400px;
+.contents {
+  margin-bottom: 28px;
+  font-size: 14px;
+}
+
+.contents h2 {
+  margin-bottom: 6px;
+  color: var(--faint);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.contents ul {
+  padding: 0;
+  border-left: 1px solid var(--line);
+  list-style: none;
+}
+
+.contents a {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-left: -1px;
+  padding: 5px 0 5px 14px;
+  border-left: 2px solid transparent;
+  color: var(--soft);
+}
+
+.contents a:hover {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+/* The part that is being read (site.js, startContents). */
+.contents [aria-current] {
+  border-color: var(--link);
+  color: var(--ink);
+  font-weight: 500;
+}
+
+/* How many things a list holds, after its name. */
+.count {
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+}
+
+.part > h2 > .count,
+h1 > .count {
+  margin-left: 4px;
 }
 
 .lead {
   color: var(--soft);
   font-size: 18px;
-  max-width: 860px;
+  max-width: 760px;
+}
+
+/* A claim in full, with its formulas (notation.py). */
+.claim {
+  color: var(--ink);
+  line-height: 1.6;
+}
+
+.claim sub,
+.claim sup {
+  line-height: 0;
 }
 
 .note,
 .crumbs {
   color: var(--faint);
   font-size: 14px;
+}
+
+p.note {
+  max-width: 760px;
 }
 
 .byline {
@@ -755,7 +824,7 @@ footer .wide {
    animated the same (wordmark.hero), and what the site is. */
 .hero {
   align-items: center;
-  padding-top: 40px;
+  padding: 32px 0 28px;
   text-align: center;
 }
 
@@ -936,15 +1005,10 @@ footer .wide {
   gap: 16px;
 }
 
-/* A few cards share the width of the row. */
-.cards.fill {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
-}
-
 .card {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
   min-width: 0;
   padding: 20px;
   border: 1px solid var(--line);
@@ -963,8 +1027,12 @@ footer .wide {
 .plain {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
   font-size: 14px;
+}
+
+.card .plain {
+  gap: 6px;
 }
 
 .links {
@@ -1017,6 +1085,7 @@ footer .wide {
 .row .title {
   flex: 1 1 300px;
   min-width: 0;
+  text-wrap: pretty;
 }
 
 .rows .title {
@@ -1028,23 +1097,34 @@ footer .wide {
   white-space: nowrap;
 }
 
+/* The numbers of the overview, with a line between two of them: in one row,
+   or on a narrower screen in rows that each fill the width. */
 .numbers {
   display: flex;
   flex-wrap: wrap;
-  gap: 16px;
-  padding-bottom: 48px;
+  gap: 1px;
+  overflow: hidden;
+  margin-bottom: 44px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--line);
 }
 
 .number {
-  flex: 1 1 180px;
+  flex: 1 1 200px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 18px 20px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
+  gap: 3px;
+  padding: 16px 20px;
+  background: var(--page);
   color: var(--soft);
   font-size: 14px;
+}
+
+.number:hover {
+  background: var(--shade);
+  color: var(--soft);
+  text-decoration: none;
 }
 
 .number strong {
@@ -1073,28 +1153,33 @@ footer .wide {
   font-size: 14px;
 }
 
-nav.pills {
-  padding-bottom: 32px;
-}
-
 .pills > * {
   display: inline-flex;
   gap: 6px;
   align-items: center;
-  min-height: 44px;
-  padding: 0 16px;
+  min-height: 38px;
+  padding: 0 14px;
   border: 1px solid var(--edge);
-  border-radius: 22px;
+  border-radius: 19px;
   background: var(--surface);
   color: var(--ink);
   font: 14px var(--sans);
   cursor: pointer;
 }
 
+/* How much there is of each thing on a page, at its top. */
+nav.pills {
+  margin-top: 4px;
+}
+
 .pills [aria-pressed="true"] {
   border-color: var(--ink);
   background: var(--ink);
   color: var(--on-ink);
+}
+
+.pills [aria-pressed="true"] .count {
+  color: inherit;
 }
 
 .facts {
@@ -1170,7 +1255,9 @@ td {
   vertical-align: top;
 }
 
+/* A head breaks between its words, never in one. */
 thead th {
+  overflow-wrap: normal;
   padding: 10px 16px;
   background: var(--shade);
   color: var(--faint);
@@ -1198,6 +1285,18 @@ td:nth-child(2):nth-last-child(2):has(> code) {
 
 tbody tr {
   border-top: 1px solid var(--line);
+}
+
+/* The name of a group of rows (layout.table, grouped). */
+th[scope="rowgroup"] {
+  padding-top: 18px;
+  font-weight: 600;
+  white-space: normal;
+}
+
+th[scope="rowgroup"] .note {
+  display: block;
+  font-weight: 400;
 }
 
 .warn {
@@ -1242,8 +1341,11 @@ tbody tr {
   overflow-wrap: anywhere;
 }
 
-.narrow > .document {
-  padding-bottom: 40px;
+.document > p,
+.document > ul,
+.document > ol,
+.document > blockquote {
+  max-width: 760px;
 }
 
 .document ul,
@@ -1269,13 +1371,18 @@ details > summary {
   cursor: pointer;
 }
 
+pre.long {
+  max-height: 440px;
+  overflow-y: auto;
+}
+
 /* What a search found. */
 
 #found {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  max-width: 880px;
+  max-width: 900px;
 }
 
 #found h1 {
@@ -1412,8 +1519,7 @@ details > summary {
 }
 
 @media (max-width: 640px) {
-  .wide,
-  .narrow {
+  .wide {
     padding-left: 16px;
     padding-right: 16px;
   }
@@ -1460,11 +1566,6 @@ details > summary {
      to say so. */
   .scroll-figure {
     mask-image: linear-gradient(to right, var(--ink) 80%, transparent);
-  }
-
-  .columns,
-  .halves {
-    gap: 0 32px;
   }
 
   .canvas {
@@ -1631,8 +1732,8 @@ details > summary {
   font-size: 15px;
 }
 
-/* The list of questions (pages.question_list): one row each, its number,
-   its title, its bounds and where it stands. */
+/* The questions of a model (chain.question_lists): one row each, its
+   number, its title, its bounds and where it stands. */
 
 .qlist {
   padding: 0;
@@ -1642,12 +1743,17 @@ details > summary {
 
 .qlist > li {
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) 250px 150px;
+  grid-template-columns: 40px minmax(0, 1fr) 230px 130px;
   gap: 4px 16px;
   align-items: center;
-  padding: 12px 0;
+  padding: 11px 0;
   border-bottom: 1px solid var(--line);
   scroll-margin-top: 16px;
+}
+
+/* Without where they stand, which the heading of the list says. */
+.brief > li {
+  grid-template-columns: 40px minmax(0, 1fr) 270px;
 }
 
 .qlist > li:target {
@@ -1656,15 +1762,51 @@ details > summary {
 
 .qnum {
   color: var(--faint);
-  font: 600 14px var(--mono);
+  font: 600 13px var(--mono);
 }
 
 .qtitle {
   font-size: 15px;
 }
 
-/* The results on a question, under its row (chain.question_row): one
-   line each, across the row from the title on. */
+/* The small print under a result (chain.py). What a solution did stands
+   out in it. */
+.rows li > .note,
+.qresults .note {
+  margin: 2px 0 0;
+  font-size: 14px;
+}
+
+/* It may be as long as the row, but no longer than a line reads well. */
+.rows li > .note {
+  max-width: 900px;
+}
+
+.rows .note strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* What papers already have of a claim, folded where the text is long. */
+.held {
+  margin-top: 2px;
+  color: var(--faint);
+  font-size: 14px;
+}
+
+.held > summary {
+  padding: 0;
+}
+
+.held > ul {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 6px 0 4px;
+  padding-left: 18px;
+}
+
+/* The results on a question, under its row: one line each. */
 .qresults {
   grid-column: 2 / -1;
   margin: 2px 0 0;
@@ -1675,7 +1817,7 @@ details > summary {
 }
 
 .qresults > li {
-  padding: 3px 0;
+  padding: 2px 0;
 }
 
 .qresults .title {
@@ -1683,8 +1825,10 @@ details > summary {
   font-weight: 400;
 }
 
-.qresults .note {
-  margin: 2px 0 0;
+/* The questions that left the list, and the key of the list, folded. */
+.left > summary,
+.key-of > summary {
+  font-size: 14px;
 }
 
 .qbounds {
@@ -1692,6 +1836,13 @@ details > summary {
   flex-direction: column;
   gap: 2px;
   min-width: 0;
+}
+
+/* A question without a number line: what it asks for, in words. */
+.qsaid,
+.none {
+  color: var(--faint);
+  font-size: 13px;
 }
 
 .qtext {
@@ -1712,15 +1863,22 @@ details > summary {
 
 .states {
   display: grid;
-  grid-template-columns: max-content 1fr;
+  grid-template-columns: max-content minmax(0, 1fr);
   gap: 6px 12px;
-  margin: 16px 0 32px;
+  align-items: baseline;
+  max-width: 900px;
+  margin: 12px 0 0;
   color: var(--soft);
   font-size: 13px;
 }
 
 .states > div {
   display: contents;
+}
+
+.states .badge {
+  padding: 1px 8px;
+  font-size: 12px;
 }
 
 .settled {
@@ -1744,7 +1902,6 @@ details > summary {
   .qbounds,
   .qstate {
     grid-column: 2;
-    text-align: left;
   }
 
   .qstate {
@@ -1758,6 +1915,62 @@ details > summary {
   }
 }
 
+/* Where the contents have no room at the side, they come first, in one line
+   that scrolls, and what stood beside the text comes last. */
+@media (max-width: 960px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .columns > .beside {
+    display: contents;
+  }
+
+  .contents {
+    grid-row: 1;
+    min-width: 0;
+    margin: 0 0 28px;
+  }
+
+  .contents h2 {
+    display: none;
+  }
+
+  .contents ul {
+    display: flex;
+    gap: 22px;
+    overflow-x: auto;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    scrollbar-width: none;
+  }
+
+  .contents li {
+    flex: none;
+  }
+
+  .contents a,
+  .contents [aria-current] {
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: var(--soft);
+    font-weight: 400;
+  }
+
+  .columns > .main {
+    grid-row: 2;
+  }
+
+  .beside > .aside {
+    grid-row: 3;
+    padding-bottom: 40px;
+  }
+}
+
 /* A model's text on the list of questions, folded. */
 
 details.about {
@@ -1766,20 +1979,6 @@ details.about {
 
 details.about > summary {
   font-size: 15px;
-}
-
-/* The timeline, by day. */
-
-.days {
-  display: flex;
-  flex-direction: column;
-  gap: 32px;
-  padding-bottom: 32px;
-}
-
-.day h2 {
-  margin-bottom: 8px;
-  font-size: 20px;
 }
 
 /* A list of papers, one line each, as references are listed. */
@@ -1802,15 +2001,31 @@ ol.refs {
   font-size: 14px;
 }
 
+/* The sources of a result that have no role, each with what was read of it
+   (result_page.py). */
+.sources {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 760px;
+  padding: 4px 0 0;
+  list-style: none;
+  font-size: 15px;
+}
+
+.sources .why {
+  display: block;
+  color: var(--soft);
+  font-size: 14px;
+}
+
 details.refs {
-  margin-top: 32px;
   padding: 14px 18px;
   border: 1px solid var(--line);
   border-radius: 8px;
 }
 
 details.refs > summary {
-  cursor: pointer;
   font-weight: 600;
 }
 

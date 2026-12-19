@@ -44,9 +44,12 @@ JOIN = 'join.md'
 # The page for a person who sends an agent, with the text of ``JOIN``.
 JOIN_PAGE = 'join.html'
 CATALOGUE = 'index.json'
+MODELS = 'models.html'
+# The papers on record, folded on the list of models, and the old address of
+# their list, which leads there.
+PAPERS_ON_RECORD = f'{MODELS}#papers'
 PAPERS = 'papers.html'
 RESULTS = 'results.html'
-MODELS = 'models.html'
 QUESTIONS = 'questions.html'
 TIMELINE = 'timeline.html'
 METHOD = 'method.html'
@@ -151,6 +154,7 @@ def logo() -> markup.Html:
 def copy_box(title: str,
              lead: str,
              line: str,
+             anchor: str | None = None,
              class_: str = 'boxed copybox') -> markup.Html:
     """Returns a line to copy into an agent, under a heading and a lead.
 
@@ -170,15 +174,21 @@ def copy_box(title: str,
                     data_copied=wording.COPIED,
                     data_selected=wording.COPY_SELECTED),
                  class_='copyline'),
+              id=anchor,
               class_=class_)
 
 
 _BREAKS = re.compile(r'(?<=[._@])|(?<=[a-z0-9])(?=[A-Z])')
+# A name of so many characters has room on one line wherever it stands.
+_SHORT_NAME = 28
 
 
 def breakable(name: str) -> markup.Html:
     """Returns a long name, such as a Lean theorem or a unit, that may
-    break after its dots, underscores and at, and between its words."""
+    break after its dots, underscores and at, and between its words. A short
+    one stays in one piece."""
+    if len(name) <= _SHORT_NAME:
+        return markup.escape(name)
     return join(*_BREAKS.split(name), sep=markup.Html('<wbr>'))
 
 
@@ -238,18 +248,122 @@ def section(title: object,
               class_=class_)
 
 
-def table(head: Sequence[object], rows: Iterable[markup.Html]) -> markup.Html:
+def table(head: Sequence[object],
+          rows: Iterable[markup.Html],
+          grouped: bool = False) -> markup.Html:
     """Returns a table that fits a narrow screen.
 
     There a table of at most ``_STACKED_COLUMNS`` columns shows each row as a
     block, and a wider one scrolls sideways.
+
+    Args:
+        head: The names of its columns.
+        rows: Its rows.
+        grouped: Whether the rows are groups of rows, each a ``tbody``.
     """
     stacked = len(head) <= _STACKED_COLUMNS
     return el('div',
               el('table',
                  el('thead', el('tr', *(el('th', cell) for cell in head))),
-                 el('tbody', *rows)),
+                 join(*rows) if grouped else el('tbody', *rows)),
               class_='scroll stack' if stacked else 'scroll')
+
+
+@dataclasses.dataclass(frozen=True)
+class Part:
+    """A part of a page, which the contents of the page name.
+
+    Attributes:
+        anchor: Its id.
+        name: What the contents call it, in a word or two. Without one the
+            contents leave it out.
+        content: The part, an element with that id.
+        number: How many things it lists, if it is a list.
+    """
+    anchor: str
+    name: object | None
+    content: markup.Html
+    number: int | None = None
+
+
+def part(title: object,
+         *children: object,
+         anchor: str,
+         name: object = None,
+         number: int | None = None) -> Part:
+    """Returns a section with a heading as a part of a page.
+
+    Args:
+        title: The heading.
+        *children: What stands below it.
+        anchor: Its id.
+        name: What the contents call it; by default the heading.
+        number: How many things it lists, which stands after the heading and
+            in the contents.
+    """
+    heading = title if number is None else join(
+        title, ' ', el('span', number, class_='count'))
+    return Part(anchor, name or title, section(heading,
+                                               *children,
+                                               anchor=anchor), number)
+
+
+def _contents(parts: Sequence[Part]) -> markup.Html | None:
+    """Returns the contents of a page: a link to each part of it that has a
+    name. None where there is nothing to choose from."""
+    named = [found for found in parts if found.name is not None]
+    if len(named) < 2:
+        return None
+    return el('nav',
+              el('h2', wording.ON_THIS_PAGE),
+              el(
+                  'ul',
+                  *(el(
+                      'li',
+                      el('a',
+                         el('span', found.name),
+                         None if found.number is None else el(
+                             'span', found.number, class_='count'),
+                         href=f'#{found.anchor}')) for found in named)),
+              aria_label=wording.ON_THIS_PAGE,
+              class_='contents')
+
+
+def columns(parts: Iterable[Part | None], *side: object) -> markup.Html:
+    """Returns the parts of a page, with its contents beside them.
+
+    On a wide screen the contents stay in sight at the right, with what the
+    page says beside its text below them. On a narrow one the contents come
+    first, then the parts, then the rest.
+
+    Args:
+        parts: The parts; None is left out.
+        *side: What stands beside the text.
+    """
+    shown = [found for found in parts if found is not None]
+    beside = [child for child in side if child is not None]
+    return el('div',
+              el('div',
+                 _contents(shown),
+                 el('aside', *beside, class_='aside') if beside else None,
+                 class_='beside'),
+              el('div', *(found.content for found in shown), class_='main'),
+              class_='columns')
+
+
+def headings(document: markup.Html) -> list[Part]:
+    """Returns the headings of a document as the parts of its page, each
+    without its content, which the document holds.
+
+    Args:
+        document: A document rendered with ids at its headings
+            (``markdown.render``).
+    """
+    return [
+        Part(anchor, markup.Html(name),
+             markup.Html('')) for anchor, name in re.findall(
+                 r'<h2 id="([^"]+)">(.*?)</h2>', document, re.S)
+    ]
 
 
 def recheck(page: 'Page', found: models.Recheck | None) -> markup.Html | None:
@@ -334,6 +448,12 @@ class Page:
                       title=None if label else markdown.plain(paper.title)),
             self.unread(paper.read, ' '))
 
+    def cited(self, paper: papers.Paper) -> markup.Html:
+        """Returns a paper by its label, which links to its page, and its
+        title, then how far it was read."""
+        return join(self.link(paper.label, paper_path(paper)), ', ',
+                    self.title(paper), self.unread(paper.read, ' '))
+
     def unread(self, read: str | None, before: str = '') -> markup.Html:
         """Returns the badge of a text that was not read in full, or ''."""
         if read == sources.FULL:
@@ -350,20 +470,28 @@ class Page:
                     badge(trust.short(result.record.trust_level), 'amber'))
 
     def model(self, name: str) -> markup.Html:
-        """Returns a link to a model."""
+        """Returns a link to a model, by its name in the repository."""
         return self.link(name, model_path(name))
+
+    def home_of(self, name: str) -> markup.Html:
+        """Returns a link to a model, where the questions and the results on
+        it are, by the paper that it is from; by its name if it has none."""
+        source = self.corpus.source_of(name)
+        if source is None:
+            return self.model(name)
+        return self.link(source.label, model_path(name))
 
     def refer(self, parts: Sequence[object]) -> markup.Html:
         """Returns text with links to the things it names."""
         found = []
-        for part in parts:
-            if isinstance(part, papers.Paper):
-                part = self.paper(part)
-            elif isinstance(part, results.Result):
-                part = self.result(part)
-            elif isinstance(part, models.Model):
-                part = self.model(part.name)
-            found.append(part)
+        for piece in parts:
+            if isinstance(piece, papers.Paper):
+                piece = self.paper(piece)
+            elif isinstance(piece, results.Result):
+                piece = self.result(piece)
+            elif isinstance(piece, models.Model):
+                piece = self.model(piece.name)
+            found.append(piece)
         return join(*found)
 
     def result_head(self, result: results.Result) -> markup.Html:
@@ -431,7 +559,7 @@ class Page:
         """Returns the search box, with the panel of what it finds.
 
         ``static/site.js`` fills the panel as the reader types. Without it,
-        the box leads to the list of papers, which then searches.
+        the box leads to the list of models, which then searches.
         """
         box = el('input',
                  type='search',
@@ -473,7 +601,7 @@ class Page:
                   el('div', glass, box, slash, panel, class_='box'),
                   el('button', wording.SEARCH, type='submit', class_='unseen'),
                   role='search',
-                  action=self.url(PAPERS),
+                  action=self.url(MODELS),
                   method='get',
                   class_='search')
 
@@ -566,7 +694,6 @@ class Page:
                *content: object,
                description: str | None = None,
                current: str | None = None,
-               narrow: bool = False,
                moved_to: str | None = None,
                indexed: bool = True) -> str:
         """Returns the page.
@@ -577,7 +704,6 @@ class Page:
             description: What it is about, in a sentence or two, for search
                 engines and link previews; else the site's own description.
             current: The section of the navigation that it is.
-            narrow: Whether its text is set narrow.
             moved_to: The path of the page that this one leads to at once,
                 for a short link.
             indexed: Whether search engines may list it.
@@ -624,19 +750,7 @@ class Page:
         body = el('body',
                   el('a', wording.SKIP, href='#content', class_='skip'),
                   self._header(current),
-                  el('main',
-                     *content,
-                     id='content',
-                     class_='narrow' if narrow else 'wide'),
+                  el('main', *content, id='content', class_='wide'),
                   self._footer(),
                   data_root=root)
         return f'<!doctype html>\n{el("html", head, body, lang="en")}\n'
-
-
-def model_source(page: Page, model: models.Model) -> markup.Html:
-    """Returns the source of a model, or that there is none."""
-    source = page.corpus.source_of(model.name)
-    if source is None:
-        return markup.escape(wording.MODEL_NO_SOURCE)
-    return join(page.paper(source, page.title(source)), el('br'),
-                ', '.join(source.names), ' · ', source.venue or '')

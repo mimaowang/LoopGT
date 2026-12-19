@@ -8,6 +8,7 @@ the agent did not report is marked: ``requested`` if the run asked for it,
 configuration was not kept out is listed as the record lists it.
 """
 
+import collections
 import datetime
 from typing import Any
 
@@ -16,6 +17,7 @@ from loopgt.records import unit_runs
 from loopgt.website import layout
 from loopgt.website import markup
 from loopgt.website.markup import el
+from loopgt.website import text
 from loopgt.website import wording
 
 
@@ -114,12 +116,23 @@ def _tokens(entry: dict) -> object:
         class_='small')
 
 
-def section(entries: tuple[dict, ...],
-            note: str,
-            unit_dir: str = '',
-            published: tuple[tuple[str, tuple[str, ...]], ...] = (),
-            commit: str = '') -> markup.Html | None:
-    """Returns the section of the runs, or None if there is no record.
+def _total(entries: tuple[dict, ...]) -> str:
+    """Returns how many runs there are, and how many for each role, the
+    roles in the order in which they first ran."""
+    roles = collections.Counter(
+        wording.RUN_ROLES.get(entry['role'], entry['role'])
+        for entry in entries)
+    each = ', '.join(f'{role} {number}' for role, number in roles.items())
+    return f'{text.count(len(entries), "agent run")}: {each}'
+
+
+def part(entries: tuple[dict, ...],
+         note: str,
+         unit_dir: str = '',
+         published: tuple[tuple[str, tuple[str, ...]], ...] = (),
+         commit: str = '') -> layout.Part | None:
+    """Returns the part of a page with the runs, the table folded under how
+    many there are; None if there is no record.
 
     Args:
         entries: The entries of the unit's record of runs.
@@ -142,7 +155,9 @@ def section(entries: tuple[dict, ...],
             el('td', _tokens(entry)), el('td', _value(entry.get('outcome'))))
         for entry in entries
     ]
-    return layout.section(wording.RUNS,
-                          el('p', note, class_='note'),
-                          layout.table(wording.RUN_COLUMNS, rows),
-                          anchor='runs')
+    return layout.part(wording.RUNS,
+                       el('p', note, class_='note'),
+                       el('details', el('summary', _total(entries)),
+                          layout.table(wording.RUN_COLUMNS, rows)),
+                       anchor='runs',
+                       number=len(entries))

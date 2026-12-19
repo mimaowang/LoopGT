@@ -97,6 +97,20 @@ class Corpus:
         """Returns the models that a paper is the source record of."""
         return [m for m in self.models if paper.entries_of(m.name, False)]
 
+    def own_models(self, paper: papers_lib.Paper) -> list[models_lib.Model]:
+        """Returns the models that start from a paper: it is their first
+        source record, and its page has their questions and results. A
+        second source of a model is in ``models_of`` alone."""
+        return [m for m in self.models if self.source_of(m.name) is paper]
+
+    def second_sources(self, model: models_lib.Model) -> list[papers_lib.Paper]:
+        """Returns the other papers that a model has source records of."""
+        start = self.source_of(model.name)
+        return [
+            paper for paper in self.all_papers
+            if paper is not start and paper.entries_of(model.name, False)
+        ]
+
     def citing(self, paper: papers_lib.Paper) -> list[results_lib.Result]:
         """Returns the results that cite a paper, the best grade first."""
         found = [

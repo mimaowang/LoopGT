@@ -1,8 +1,10 @@
 """The page of a result."""
 
 from loopgt.core import paths
+from loopgt.records import frontier
 from loopgt.records import ledger
 from loopgt.records import sources
+from loopgt.website import bounds
 from loopgt.website import bounds_bar
 from loopgt.website import history
 from loopgt.website import informal_view
@@ -11,6 +13,8 @@ from loopgt.website import markdown
 from loopgt.website import markup
 from loopgt.website.markup import el
 from loopgt.website.markup import join
+from loopgt.website import models
+from loopgt.website import notation
 from loopgt.website import relations
 from loopgt.website import results
 from loopgt.website import runs
@@ -18,8 +22,15 @@ from loopgt.website import text
 from loopgt.website import trust
 from loopgt.website import wording
 
+# A formal statement of more lines scrolls in its place.
+_LONG = 28
+# A longer history is folded.
+_EVENTS = 8
+
 
 def _head(page: layout.Page, result: results.Result) -> markup.Html:
+    """Returns the top of the page: how the result was checked, who reviewed
+    its statement, how it was judged and when it was sealed, each a badge."""
     record = result.record
     tags = [
         layout.badge(trust.name(record.trust_level),
@@ -63,37 +74,68 @@ def _file_link(file: results.File) -> markup.Html:
               href=wording.file_url(file.commit, file.path))
 
 
-def _statement(page: layout.Page, result: results.Result) -> markup.Html:
-    content = [el('p', result.record.claim, class_='lead')]
-    question = (bounds_bar.question_of(page, result.result_id)
-                if result.solution else None)
-    if question is not None:
-        content.append(
-            el('p',
-               'Question: ',
-               page.link(
-                   join(f'{question.label} · ' if question.label else None,
-                        page.inline(question.title)),
-                   layout.question_path(question.question_id)),
-               class_='note'))
-        content.append(bounds_bar.panel(question, None, result.result_id))
-    content += informal_view.statement(page, result)
+def _lean(result: results.Result) -> list[markup.Html]:
+    """Returns the formal statement, with a link to its file. A long one
+    scrolls in its place."""
+    found = []
     if result.statement:
-        content.append(el('pre', el('code', result.statement)))
+        lines = len(result.statement.splitlines())
+        found.append(
+            el('pre',
+               el('code', result.statement),
+               tabindex='0' if lines > _LONG else None,
+               class_='long' if lines > _LONG else None))
     for file in result.files:
         if file.label == wording.FILE_STATEMENT:
             link = el('a',
                       wording.file_lines(wording.STATEMENT_FILE, file.lines),
                       href=wording.file_url(file.commit, file.path))
-            content.append(el('p', link, class_='note'))
-    return layout.section(wording.STATEMENT, *content)
+            found.append(el('p', link, class_='note'))
+    return found
+
+
+def _solved(page: layout.Page, result: results.Result,
+            question: models.Question) -> list[markup.Html]:
+    """Returns what a solution says: what it did to its question, the text of
+    the question, and where the bounds stand."""
+    did = bounds.moves(question.challenge).get(result.result_id)
+    stated = question.parts.get(frontier.QUESTION_PART)
+    base = models.path(result.record.domain, frontier.NAME)
+    title = page.link(
+        join(f'{question.label} · ' if question.label else None,
+             page.inline(question.title)),
+        layout.question_path(question.question_id))
+    return [
+        el('p', el('strong', did), class_='lead') if did else None,
+        el('p', wording.OF_QUESTION, title),
+        page.markdown(stated, base) if stated else None,
+        bounds_bar.panel(question, None, result.result_id),
+        el('p', result.record.claim, class_='note'),
+    ]
+
+
+def _statement(page: layout.Page, result: results.Result) -> layout.Part:
+    question = (bounds_bar.question_of(page, result.result_id)
+                if result.solution else None)
+    if question is not None:
+        content = _solved(page, result, question)
+    else:
+        content = [
+            el('p', notation.setting(result.record.claim), class_='lead claim')
+        ]
+    return layout.part(wording.STATEMENT,
+                       *content,
+                       *informal_view.statement(page, result),
+                       *_lean(result),
+                       anchor='statement')
 
 
 def _literature(page: layout.Page,
-                result: results.Result) -> markup.Html | None:
-    """Returns the table of the sources, in the order of the records; None
+                result: results.Result) -> layout.Part | None:
+    """Returns the table of what the sources are to the result, in the order
+    of the records, then, folded, the others with what was read of them; None
     if the result has none."""
-    rows = []
+    rows, others = [], []
     for entry in result.entries:
         paper = page.corpus.table.paper_of(entry)
         record = entry.record
@@ -112,22 +154,29 @@ def _literature(page: layout.Page,
                 el(
                     'tr', el('th', label, scope='row'),
                     el('td', place, ', ' if use.get('place') else '',
-                       use.get('place')), el('td', value)))
+                       notation.setting(use.get('place') or '')),
+                    el('td', notation.setting(value))))
         if not uses and record.get('note'):
-            rows.append(
-                el('tr', el('th', '', scope='row'), el('td', place),
-                   el('td', record['note'])))
+            others.append(
+                el('li', place, el('span', record['note'], class_='why')))
     for entry in result.record.unverified_sources:
         rows.append(
             el('tr',
                el('th', wording.NOT_READ_IN_FULL, scope='row'),
                el('td', entry, colspan=2),
                class_='warn'))
-    if not rows:
+    if not rows and not others:
         return None
-    return layout.section(
-        wording.LITERATURE, el('p', wording.LITERATURE_NOTE, class_='note'),
-        layout.table((wording.ROLE, wording.SOURCE, wording.GIVES), rows))
+    table = layout.table((wording.ROLE, wording.SOURCE, wording.GIVES), rows)
+    folded = el('details',
+                el('summary', wording.OTHER_SOURCES.format(count=len(others))),
+                el('ul', *others, class_='sources'))
+    return layout.part(wording.LITERATURE,
+                       el('p', wording.LITERATURE_NOTE, class_='note'),
+                       table if rows else None,
+                       folded if others else None,
+                       anchor='literature',
+                       name=wording.LITERATURE_BADGE)
 
 
 def _rechecked(result: results.Result, record: dict) -> markup.Html | None:
@@ -139,7 +188,7 @@ def _rechecked(result: results.Result, record: dict) -> markup.Html | None:
     return join(' ', layout.badge(wording.READ_IN_RECHECK, 'green'))
 
 
-def _review(result: results.Result) -> markup.Html | None:
+def _review(result: results.Result) -> layout.Part | None:
     """Returns the last review."""
     reviews = [e for e in result.events if e.kind == history.REVIEWED]
     if not reviews:
@@ -150,7 +199,7 @@ def _review(result: results.Result) -> markup.Html | None:
         for file in (result.review, result.literature)
         if file is not None
     ]
-    return layout.section(
+    return layout.part(
         wording.REVIEW,
         el('div',
            el(
@@ -216,28 +265,40 @@ def event_text(event: history.Event, informal: bool = False) -> markup.Html:
     return join(what, ' ', who)
 
 
-def _history(result: results.Result) -> markup.Html:
+def _history(result: results.Result) -> layout.Part:
     rows = [
         el('li', layout.time(event.at, minutes=True),
            el('span', event_text(event, result.informal is not None)))
         for event in result.events
     ]
-    return layout.section(wording.HISTORY, el('ol', *rows, class_='events'),
-                          el('p', wording.HISTORY_NOTE, class_='note'))
+    listed = el('ol', *rows, class_='events')
+    if len(rows) > _EVENTS:
+        listed = el(
+            'details',
+            el(
+                'summary',
+                wording.events(len(rows), result.events[0].at[:10],
+                               result.events[-1].at[:10])), listed)
+    return layout.part(wording.HISTORY,
+                       listed,
+                       el('p', wording.HISTORY_NOTE, class_='note'),
+                       anchor='history')
 
 
-def _summary(page: layout.Page, result: results.Result) -> markup.Html | None:
+def _summary(page: layout.Page, result: results.Result) -> layout.Part | None:
     if not result.summary:
         return None
     base = f'{paths.RESULTS_DIR}/{result.result_id}/{ledger.SUMMARY_NAME}'
     body = result.summary
     if body.startswith('# '):
         body = body.partition('\n')[2]
-    return layout.section(
-        wording.SUMMARY,
-        el('details', el('summary',
-                         f'{wording.SUMMARY} ({ledger.SUMMARY_NAME})'),
-           page.markdown(body, base, level=1)))
+    return layout.part(wording.SUMMARY,
+                       el(
+                           'details',
+                           el('summary',
+                              f'{wording.SUMMARY} ({ledger.SUMMARY_NAME})'),
+                           page.markdown(body, base, level=1)),
+                       anchor='summary')
 
 
 def _verification(page: layout.Page, result: results.Result) -> markup.Html:
@@ -356,27 +417,21 @@ def render(page: layout.Page, result: results.Result) -> str:
     """Returns the page of a result."""
     note = (wording.RUNS_OF_SOLUTION
             if result.solution else wording.RUNS_OF_RESULT)
-    main = el(
-        'div',
+    parts = [
         _statement(page, result),
         _literature(page, result),
         _review(result),
         _history(result),
+        _summary(page, result),
         # At the commit the site is built from: a run's files can be
         # published after the seal.
-        runs.section(result.runs, note,
-                     f'{paths.RESULTS_DIR}/{result.result_id}',
-                     result.published, page.corpus.head.hash),
-        _summary(page, result),
-        class_='main')
-    side = el('aside',
-              _verification(page, result),
-              _who(result),
-              _files(result),
-              _also(page, result),
-              class_='aside')
+        runs.part(result.runs, note, f'{paths.RESULTS_DIR}/{result.result_id}',
+                  result.published, page.corpus.head.hash),
+    ]
     return page.render(result.title,
                        _head(page, result),
-                       el('div', main, side, class_='columns'),
+                       layout.columns(parts, _verification(page, result),
+                                      _who(result), _files(result),
+                                      _also(page, result)),
                        description=result.record.claim,
                        current=wording.RESULTS)

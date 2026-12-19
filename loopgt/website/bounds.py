@@ -37,10 +37,15 @@ STATES = (SETTLED, MOVED, UNSOLVED, RETIRED)
 # its state, each a badge and a filter, the group first.
 OPEN = 'open'
 FILTERS = (OPEN, SETTLED, MOVED, UNSOLVED, RETIRED)
+# The filter that shows every question, those that left the list too.
+ALL = 'all'
 
 _INTEGER = re.compile(r'^\(?(-?\d+)\)?$')
 _FRACTION = re.compile(r'^\(?(-?\d+) *\/ *(\d+)\)?$')
 _ROOT = re.compile(r'^Real\.sqrt *\((\d+)(?: *\/ *(\d+))?\)$')
+
+# The longest value that a table shows as it is.
+_LONG = 12
 
 
 @dataclasses.dataclass(frozen=True)
@@ -222,6 +227,14 @@ def settled_by(question: models.Question) -> list[str]:
     if question.challenge is None:
         return []
     return list(question.challenge.closing)
+
+
+def brief(value: Value) -> str:
+    """Returns a value in a few characters: a fraction of long numbers by
+    its decimals."""
+    if len(value.shown) <= _LONG or not value.approximate:
+        return value.shown
+    return f'≈ {value.approximate}'
 
 
 def _value(step: Step) -> str:

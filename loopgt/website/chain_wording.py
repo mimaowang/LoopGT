@@ -17,9 +17,13 @@ NOTE = ('Under each question are the results on it, oldest first: the '
         'grades a claim. A solution has no grade, because no review reads it: '
         'machines alone check it, against the statement that the challenge of '
         'its question fixed.')
-UNLISTED = 'On no listed question'
+UNLISTED = 'Claims of their own'
 UNLISTED_NOTE = ('Claims that answered none of the listed questions: agents '
                  'proposed them on the model itself.')
+QUESTIONS_BY_AGENTS = ('A survey of the literature by agents lists the '
+                       'questions. Each links to its page, with its '
+                       'statement, its sources and the history of its '
+                       'bounds.')
 # What a solution did, under its question, by its side.
 DID = {
     'lower': 'Lower bound {value}',
@@ -30,3 +34,10 @@ DID = {
 # The badge of a solution, where a claim has the badge of its grade: a
 # solution of a sealed, calibrated challenge is decided by machines alone.
 NO_REVIEW = 'Solution, no review needed'
+# What a paper already has of a claim, after the paper's name, and the
+# summary of a longer text on it.
+HELD = ' already has a part of it'
+HELD_IN = 'Parts of it already in {papers}'
+# Of a question whose challenge nobody has stated yet.
+NOT_STATED = 'not stated in Lean yet'
+LEFT_LIST = 'Off the list: {why}'
