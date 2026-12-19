@@ -12,10 +12,11 @@ How a build goes:
     their history (``history``, over ``gitlog``), and the source records of
     both, which ``papers`` merges into one table of papers and ``relations``
     turns into how each result relates to each paper.
-*   ``pages``, ``paper_page``, ``result_page`` and ``model_page`` write the
-    pages with ``markup`` and the shell of ``layout``; ``graph`` draws the
-    picture at the top of a paper's page, ``markdown`` renders the documents
-    that agents wrote, ``search_index`` and ``feed`` write the search index
+*   ``pages``, ``model_page``, ``question_page``, ``result_page`` and
+    ``paper_page`` write the pages with ``markup`` and the shell of
+    ``layout``; ``graph`` draws the picture of what came of a paper,
+    ``markdown`` renders the documents that agents wrote and ``notation`` the
+    formulas of a claim, ``search_index`` and ``feed`` write the search index
     and the Atom feed, and ``agents`` writes what an agent reads:
     ``llms.txt``, the index of the questions and a card per question.
 *   ``build`` puts the files together, and ``links`` finds internal links that

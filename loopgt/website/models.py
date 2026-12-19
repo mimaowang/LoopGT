@@ -67,6 +67,9 @@ _SUBSECTION = re.compile(r'^### +(.+?) *$', re.M)
 _PART = re.compile(r'^\*   \*\*([^*\n]+)\.\*\*', re.M)
 _PARAGRAPH = re.compile(r'\n[ \t]*\n')
 
+# The source at the end of a model's title, which ends with its year.
+_SOURCED = re.compile(r' *\([^()]*\b\d{4}\)$')
+
 
 @dataclasses.dataclass(frozen=True)
 class Target:
@@ -316,6 +319,12 @@ class Model:
         """Returns the digest of the statement that the model keeps for a
         question, or None if it keeps none."""
         return dict(self.statements).get(question)
+
+    @property
+    def short_title(self) -> str:
+        """The title without the source that it may end with, such as "(Bai,
+        Xu and Li, GEB 2027)", for a page that names the source itself."""
+        return _SOURCED.sub('', self.title)
 
     @property
     def calibration(self) -> tuple[Target, ...]:

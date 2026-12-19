@@ -2,12 +2,11 @@
 
 The chain shows what happened to each question: under a question come the
 results on it, oldest first, which are the solutions of its challenge and
-the claim that answered it. The page of a model has the chain of its
-questions, then the claims on no listed question; the list of questions
-has the chain of every model. There, on the list of results and on the
-overview, a result has one line of the same form: what it did, how it was
-checked (its trust level, once its checks passed), how it was judged (its
-grade, or that it has none) and when.
+the claim that answered it. The page of a model has its claims on no listed
+question, then the chain of its questions; the list of questions has the chain
+of every model. Every list of results has a result in the same form: one row
+that says what it did, how it was checked, how it was judged and when
+(``head``), with a line of small print under it.
 
 A proof in natural language is not in the chain: no machine checked it, so
 it is counted with no claim and no solution, and the page of its question
@@ -28,11 +27,15 @@ from loopgt.website import layout
 from loopgt.website import markup
 from loopgt.website.markup import el
 from loopgt.website import models
+from loopgt.website import notation
 from loopgt.website import papers
 from loopgt.website import results
 from loopgt.website import text
 from loopgt.website import trust
 from loopgt.website import wording
+
+# A longer text on what papers already have of a claim is folded.
+_LONG = 200
 
 
 @dataclasses.dataclass(frozen=True)
@@ -61,27 +64,17 @@ def answers(page: layout.Page) -> dict[str, list[models.Question]]:
     return found
 
 
-def contained(page: layout.Page,
-              result: results.Result,
-              the_paper: papers.Paper | None = None) -> list[list[object]]:
-    """Returns each paper that contains a claim, at least in part, with the
-    place: the parts of one phrase for each paper.
-
-    Args:
-        page: The page.
-        result: The claim.
-        the_paper: A paper that the line has just named, which the phrase
-            then calls "the paper".
-    """
-    places = collections.defaultdict(list)
+def _held(page: layout.Page, result: results.Result) -> dict[papers.Paper, str]:
+    """Returns what each paper already has of a claim, each part with its
+    place."""
+    found = collections.defaultdict(list)
     for relation in page.corpus.relations_from(result.result_id):
         if relation.label == wording.CONTAINS:
-            places[relation.paper].append(', '.join(
+            found[relation.paper].append(', '.join(
                 filter(None, (relation.value, relation.place))))
-    return [[
-        wording.THE_PAPER if paper is the_paper else page.paper(paper),
-        wording.CLAIM_CONTAINED, '; '.join(filter(None, where))
-    ] for paper, where in places.items()]
+    return {
+        paper: '; '.join(filter(None, parts)) for paper, parts in found.items()
+    }
 
 
 def _checked(result: results.Result) -> markup.Html:
@@ -107,7 +100,7 @@ def _judged(result: results.Result) -> markup.Html:
 
 def head(page: layout.Page,
          result: results.Result,
-         title: str | None = None) -> markup.Html:
+         title: object = None) -> markup.Html:
     """Returns a result in one row: what it did, how it was checked, how it
     was judged and when.
 
@@ -115,8 +108,8 @@ def head(page: layout.Page,
         page: The page.
         result: The result, a claim or a solution. A proof in natural
             language has a row of its own (``informal_view``).
-        title: What it did to its question, in place of its title
-            (``Link``).
+        title: What stands in place of its title, such as what it did to its
+            question (``Link``).
     """
     return el('div',
               page.link(title or result.title,
@@ -132,17 +125,117 @@ def head(page: layout.Page,
               class_='row')
 
 
+def _parts(
+    page: layout.Page,
+    result: results.Result,
+    named: papers.Paper | None = None
+) -> tuple[markup.Html | None, markup.Html | None]:
+    """Returns what papers already have of a claim: a phrase for the small
+    print under it, or where the texts are long the same folded, under the
+    names of the papers.
+
+    Args:
+        page: The page.
+        result: The claim, or a solution, which no paper has a part of.
+        named: A paper that the line has just named, which the phrase then
+            calls "the paper".
+
+    Returns:
+        The phrase and the fold: one of them, or neither if there is nothing
+        to say.
+    """
+    held = _held(page, result) if result.is_claim else {}
+    if not held:
+        return None, None
+    if sum(map(len, held.values())) > _LONG:
+        names = ', '.join(paper.label for paper in held)
+        rows = [
+            el('li', page.paper(paper), ': ', notation.setting(parts))
+            for paper, parts in held.items()
+        ]
+        return None, el('details',
+                        el('summary',
+                           chain_wording.HELD_IN.format(papers=names)),
+                        el('ul', *rows),
+                        class_='held')
+    return markup.join(*(markup.join(
+        wording.THE_PAPER if paper is named else page.paper(paper),
+        chain_wording.HELD, ': ' if parts else None, notation.setting(parts))
+                         for paper, parts in held.items()),
+                       sep=' · '), None
+
+
 def line(page: layout.Page,
          result: results.Result,
          did: str | None = None) -> markup.Html:
-    """Returns a result in one line of the chain: its row (``head``) and,
-    under a claim, the papers that already have a part of it."""
-    found = [markup.join(*phrase) for phrase in contained(page, result)
-            ] if result.is_claim else []
+    """Returns a result where its model, and its question if it has one,
+    stand above it: its row (``head``) and, under a claim, what papers
+    already have of it."""
+    phrase, fold = _parts(page, result)
+    return markup.join(head(page, result, did),
+                       el('p', phrase, class_='note') if phrase else None, fold)
+
+
+def _solved(page: layout.Page, result: results.Result) -> markup.Html | None:
+    """Returns a solution in a list of results: its question, with what it did
+    to it under it; None if no question has it, as before its checks."""
+    question = bounds_bar.question_of(page, result.result_id)
+    if question is None:
+        return None
+    did = bounds.moves(question.challenge)[result.result_id]
     return markup.join(
-        head(page, result, did),
-        el('p', markup.join(*found, sep=' · '), class_='note')
-        if found else None)
+        head(page, result, _titled(page, question)),
+        el('p',
+           el('strong', did),
+           wording.ON_ITS_MODEL,
+           page.home_of(result.record.domain),
+           class_='note'))
+
+
+def _titled(page: layout.Page, question: models.Question) -> markup.Html:
+    """Returns the title of a question after its number."""
+    return markup.join(f'{question.label} · ' if question.label else None,
+                       page.inline(question.title))
+
+
+def entry(page: layout.Page, result: results.Result) -> markup.Html:
+    """Returns a result where nothing stands above it, as in a list of
+    results: a solution by its question, with what it did to it, and a claim
+    by its title, with the question that it answered, if any; then the model
+    that it is on and what papers already have of a claim."""
+    shown = _solved(page, result) if result.solution else None
+    if shown is not None:
+        return shown
+    model = page.home_of(result.record.domain)
+    answered = [
+        page.link(_titled(page, question),
+                  layout.question_path(question.question_id))
+        for question in answers(page).get(result.result_id, ())
+    ]
+    if answered:
+        said = [
+            markup.join(wording.ANSWERED_QUESTION,
+                        markup.join(*answered, sep=', ')),
+            markup.join(wording.ON_MODEL, model)
+        ]
+    else:
+        said = [
+            markup.join(
+                wording.CLAIM_NEW if result.is_claim else wording.ON_MODEL,
+                model)
+        ]
+    phrase, fold = _parts(page, result,
+                          page.corpus.source_of(result.record.domain))
+    return markup.join(
+        head(page, result),
+        el('p', markup.join(*said, phrase, sep=' · '), class_='note'), fold)
+
+
+def entries(page: layout.Page, found: Iterable[results.Result]) -> markup.Html:
+    """Returns a list of results (``entry``)."""
+    return el('ul',
+              *(el('li', entry(page, result)) for result in found),
+              class_='rows')
 
 
 def on_question(page: layout.Page, question: models.Question) -> list[Link]:
@@ -217,10 +310,26 @@ def listed_order(model: models.Model) -> list[models.Question]:
                                           (q.number or 10**9, q.anchor))
 
 
+def _bounds(question: models.Question) -> markup.Html:
+    """Returns where a question stands in a list: its bounds as a small
+    number line and in digits, or that nobody has stated it in Lean yet."""
+    if bounds_bar.left_unsettled(question):
+        return el('span', class_='qbounds')
+    if question.challenge is None:
+        return el('span', chain_wording.NOT_STATED, class_='qbounds none')
+    picture = bounds_bar.mini(question)
+    return el('span',
+              picture,
+              el('span',
+                 bounds_bar.short(question),
+                 class_='qtext' if picture else 'qsaid'),
+              class_='qbounds')
+
+
 def question_row(page: layout.Page,
                  model: models.Model,
                  question: models.Question,
-                 links: Sequence[Link] | None = None) -> markup.Html:
+                 brief: bool = False) -> markup.Html:
     """Returns a question in one row of a list: its number, its title, its
     bounds and where it stands, and under them the results on it, one line
     each.
@@ -229,66 +338,98 @@ def question_row(page: layout.Page,
         page: The page.
         model: The question's model.
         question: The question.
-        links: The results on it, if the caller has them (``on_question``).
+        brief: Whether the row has neither where the question stands nor the
+            results on it, in a list whose heading says the first.
     """
     title = page.inline(question.title, models.path(model.name, frontier.NAME))
     if question.question_id:
         title = page.link(title, layout.question_path(question.question_id))
-    if links is None:
-        links = on_question(page, question)
+    links = [] if brief else on_question(page, question)
     return el(
         'li',
         el('span', question.label or '', class_='qnum'),
         el('span', title, class_='qtitle'),
-        el('span',
-           *(() if bounds_bar.left_unsettled(question) else
-             (bounds_bar.mini(question),
-              el('span', bounds_bar.short(question), class_='qtext'))),
-           class_='qbounds'),
-        el('span', bounds_bar.state_badge(question), class_='qstate'),
+        _bounds(question),
+        None if brief else el(
+            'span', bounds_bar.state_badge(question), class_='qstate'),
         el('ul',
            *(el('li', line(page, link.result, link.did)) for link in links),
            class_='qresults') if links else None,
         id=question.anchor,
-        data_tags=' '.join(bounds.tags(question)))
+        data_tags=' '.join((bounds.ALL, *bounds.tags(question))))
 
 
-def section(page: layout.Page, model: models.Model) -> markup.Html | None:
-    """Returns the chain of a model, the section of its page, or None if it
-    has no question and no claim."""
-    questions = listed_order(model)
+def question_lists(page: layout.Page, model: models.Model) -> markup.Html:
+    """Returns the questions of a model: the open ones, then those that left
+    the list, folded."""
+    left = listed_order(model)[len(model.questions):]
+    return markup.join(
+        el('ol',
+           *(question_row(page, model, question)
+             for question in model.questions),
+           class_='qlist') if model.questions else None,
+        el('details',
+           el('summary',
+              chain_wording.LEFT_LIST.format(why=bounds_bar.left_words(left))),
+           el('ol',
+              *(question_row(page, model, question) for question in left),
+              class_='qlist'),
+           data_fold=True,
+           class_='left') if left else None)
+
+
+def results_on(page: layout.Page, model: models.Model) -> list[results.Result]:
+    """Returns the claims and the solutions of a model, each once, in the
+    order of its questions."""
+    found = [
+        link.result
+        for question in listed_order(model)
+        for link in on_question(page, question)
+    ]
+    return list({r.result_id: r for r in (*found, *unlisted(page, model))
+                }.values())
+
+
+def key() -> markup.Html:
+    """Returns how to read a list of questions with their results, folded."""
+    return el('details',
+              el('summary', wording.KEY),
+              el('p', chain_wording.NOTE, class_='note'),
+              class_='key-of')
+
+
+def part(page: layout.Page, model: models.Model) -> layout.Part | None:
+    """Returns the chain of a model, the part of its page that has its
+    questions and the results on it, or None if it has none."""
     claims = unlisted(page, model)
-    if not questions and not claims:
+    if not model.questions and not model.retired and not claims:
         return None
-    links = {
-        question.anchor: on_question(page, question) for question in questions
-    }
-    shown = {
-        link.result.result_id: link.result for found in links.values()
-        for link in found
-    }
-    shown.update((result.result_id, result) for result in claims)
     content = [
-        el('p', bounds_bar.standing(page, [model]), ' ',
-           layout.badge(wording.NOT_REVIEWED, 'amber')) if questions else None,
+        el('p', bounds_bar.standing(page, [model], solutions=False), ' ',
+           layout.badge(wording.NOT_REVIEWED, 'amber'))
+        if model.questions or model.retired else None,
         el(
             'p',
-            counted(shown.values(), chain_wording.RESULTS,
+            counted(results_on(page, model), chain_wording.RESULTS,
                     chain_wording.NO_RESULTS)),
-        el('p', chain_wording.NOTE, class_='note'),
     ]
-    if questions:
-        content.append(
-            el('ol',
-               *(question_row(page, model, question, links[question.anchor])
-                 for question in questions),
-               class_='qlist'))
     if claims:
         content += [
-            el('h3', f'{chain_wording.UNLISTED}: {len(claims)}', id='unlisted'),
+            el('h3',
+               chain_wording.UNLISTED,
+               ' ',
+               el('span', len(claims), class_='count'),
+               id='unlisted'),
             el('p', chain_wording.UNLISTED_NOTE, class_='note'),
             el('ul',
                *(el('li', line(page, result)) for result in claims),
                class_='rows'),
         ]
-    return layout.section(chain_wording.TITLE, *content, anchor='questions')
+    if model.questions or model.retired:
+        content += [
+            el('h3', wording.QUESTIONS) if claims else None,
+            el('p', chain_wording.QUESTIONS_BY_AGENTS, class_='note'),
+            key(),
+            question_lists(page, model),
+        ]
+    return layout.part(chain_wording.TITLE, *content, anchor='questions')

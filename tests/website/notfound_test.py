@@ -30,8 +30,11 @@ class NotFoundTest(fixture.SiteTestCase):
             len(found),
             sum(path.endswith('.html') for path in files) - sum(
                 path.startswith(layout.SHORT_DIR) and path.endswith('.html')
-                for path in files) - 1)
+                for path in files) - 2)
         self.assertFalse(any(layout.NOT_FOUND in url for url in found))
+        # The old address of the list of papers leads to the models.
+        self.assertIn(f'{site}models.html', found)
+        self.assertNotIn(f'{site}papers.html', found)
         self.assertFalse(any(f'/{layout.SHORT_DIR}' in url for url in found))
 
 

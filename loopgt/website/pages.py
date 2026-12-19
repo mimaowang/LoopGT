@@ -16,75 +16,95 @@ from loopgt.website import layout
 from loopgt.website import loop_figure
 from loopgt.website import markup
 from loopgt.website.markup import el
+from loopgt.website import models
 from loopgt.website import papers
-from loopgt.website import roles_figure
 from loopgt.website import results
+from loopgt.website import roles_figure
 from loopgt.website import text
 from loopgt.website import trust
 from loopgt.website import wording
 from loopgt.website import wordmark
 
-_CARDS = 6
-_LATEST = 6
-# The events that the overview shows.
-_HEADLINES = frozenset({history.SEALED, history.REPRODUCED, history.SURVEYED})
+# How many results the overview shows.
+_LATEST = 8
 # The trust levels of a result that Lean proved (``docs/trust_levels.md``).
 _LEAN_LEVELS = ('L1', 'L3')
 
 
-def facts(page: layout.Page, paper: papers.Paper) -> list[tuple[str, str, str]]:
-    """Returns what a card says about a starting paper: what was
-    reproduced, where its open questions stand, its claims and what they
-    cite. How each claim relates to the paper is on the paper's page.
+def _kinds(found: Sequence[results.Result]) -> str:
+    """Returns how many claims and solutions there are, the claims by grade,
+    as in "3 claims (1 substantive, 2 incremental), 3 solutions"."""
+    claims = [r for r in found if not r.solution]
+    solved = len(found) - len(claims)
+    kinds = []
+    if claims:
+        graded = wording.grades(collections.Counter(r.grade for r in claims))
+        kinds.append(f'{text.count(len(claims), "claim")} ({graded})')
+    if solved:
+        kinds.append(text.count(solved, 'solution'))
+    return ', '.join(kinds)
+
+
+def facts(page: layout.Page, model: models.Model) -> list[tuple[str, str, str]]:
+    """Returns what a card says about a model: how much of its paper was
+    reproduced, the results on it, where its questions stand, what they cite
+    and who reviewed it. Its page has the rest.
 
     Args:
         page: The page.
-        paper: The paper.
+        model: The model.
 
     Returns:
-        Each fact as its colour, its badge and its text.
+        Each fact as its colour, its badge and its text, which may be empty.
     """
     found = []
-    for model in page.corpus.models_of(paper):
-        if model.calibration:
-            found.append(('green', wording.REPRODUCED,
-                          wording.statements(model.proved,
-                                             len(model.calibration))))
-        if model.questions or model.retired:
-            found.append(('blue', wording.OPEN_QUESTIONS_BADGE,
-                          bounds_bar.standing(page, [model])))
-    starting = page.corpus.starting_from(paper)
-    if starting:
-        numbers = collections.Counter(
-            r.grade if r.grade in ledger.GRADES else None for r in starting)
-        found.append(
-            ('blue', wording.NEW_RESULTS_BADGE, wording.grades(numbers)))
-    for model in page.corpus.models_of(paper):
-        posed, cited = page.corpus.cited_around(model)
-        if posed or cited:
-            found.append(('grey', wording.LITERATURE_BADGE,
-                          wording.cited_around(len(posed), len(cited))))
-        if model.findings:
-            found.append(('grey', wording.FINDINGS_BADGE,
-                          wording.findings_about(model.findings)))
+    if model.calibration:
+        found.append(('green', wording.REPRODUCED,
+                      wording.statements(model.proved, len(model.calibration))))
+    proved = [r for r in chain.results_on(page, model) if r.is_proved]
+    if proved:
+        found.append(('blue', wording.RESULTS, _kinds(proved)))
+    if model.questions or model.retired:
+        found.append(('grey', wording.QUESTIONS, bounds_bar.states([model])))
+    posed, cited = page.corpus.cited_around(model)
+    if posed or cited:
+        found.append(('grey', wording.LITERATURE_BADGE,
+                      wording.cited_around(len(posed), len(cited))))
+    if model.findings:
+        found.append(('grey', wording.FINDINGS_BADGE,
+                      wording.findings_about(model.findings)))
+    found.append((layout.level_colour(model.level),
+                  wording.model_review(model.level), ''))
+    if model.stale:
+        found.append(('amber', wording.STALE, ''))
     return found
 
 
-def card(page: layout.Page, paper: papers.Paper) -> markup.Html:
-    """Returns the card of a paper."""
-    byline = ' · '.join(filter(None, (', '.join(paper.names), paper.venue)))
+def _origin(page: layout.Page, model: models.Model) -> markup.Html:
+    """Returns the paper that a model is from, with its authors and where it
+    appeared, or that there is none."""
+    source = page.corpus.source_of(model.name)
+    if source is None:
+        return markup.escape(wording.MODEL_NO_SOURCE)
+    byline = ' · '.join(filter(None, (', '.join(source.names), source.venue)))
+    return markup.join(page.paper(source, page.title(source)), el('br'), byline)
+
+
+def card(page: layout.Page, model: models.Model) -> markup.Html:
+    """Returns the card of a model: the papers that it is from, its title and
+    its facts, each with its badge."""
     rows = [
-        el('li', layout.badge(name, colour), ' ', words)
-        for colour, name, words in facts(page, paper)
+        el('li', layout.badge(name, colour), f' {words}' if words else None)
+        for colour, name, words in facts(page, model)
     ]
-    if paper.read != sources.FULL:
-        rows.append(el('li', wording.read(paper.read), class_='unread'))
     return el('article',
-              el('p', byline, class_='byline'),
-              page.link(page.title(paper),
-                        layout.paper_path(paper),
+              el('p', _origin(page, model), class_='byline'),
+              *(el('p', wording.ALSO_FROM, page.cited(other), class_='byline')
+                for other in page.corpus.second_sources(model)),
+              page.link(model.short_title,
+                        layout.model_path(model.name),
                         class_='title'),
-              el('ul', *rows, class_='plain') if rows else None,
+              el('ul', *rows, class_='plain'),
               class_='card')
 
 
@@ -93,10 +113,21 @@ def by_weight(page: layout.Page) -> list[papers.Paper]:
     latest first."""
 
     def weight(paper: papers.Paper) -> tuple:
-        return (not page.corpus.models_of(paper), -(paper.year or 0),
+        return (not page.corpus.own_models(paper), -(paper.year or 0),
                 paper.slug)
 
     return sorted(page.corpus.all_papers, key=weight)
+
+
+def by_paper(page: layout.Page) -> list[models.Model]:
+    """Returns the models: those of a paper first, the latest paper first."""
+
+    def weight(model: models.Model) -> tuple:
+        source = page.corpus.source_of(model.name)
+        return (source
+                is None, -(source.year or 0) if source else 0, model.name)
+
+    return sorted(page.corpus.models, key=weight)
 
 
 def _reproduced(page: layout.Page) -> int:
@@ -136,51 +167,43 @@ def loop(page: layout.Page, counts: bool = True) -> markup.Html:
 
 
 def _counts(page: layout.Page) -> markup.Html:
+    """Returns the numbers of the overview, each a link to its list."""
     corpus = page.corpus
     proved = _proved(page)
-    claims = [r for r in proved if not r.solution]
-    solved = len(proved) - len(claims)
-    kinds = []
-    if claims:
-        graded = wording.grades(collections.Counter(r.grade for r in claims))
-        kinds.append(f'{text.count(len(claims), "claim")} ({graded})')
-    if solved:
-        kinds.append(text.count(solved, 'solution'))
     # Lean proved them all, unless one rests on a checker of certificates.
     in_lean = all(r.record.trust_level in _LEAN_LEVELS for r in proved)
     units = len(corpus.models) + len(corpus.results)
-    # Each box: what it shows, the count that chooses its words, its words
-    # for one and for more, and a line under them.
+    total = len(corpus.all_papers)
+    starting = sum(1 for p in corpus.all_papers if corpus.own_models(p))
+    sourcing = sum(1 for p in corpus.all_papers if corpus.models_of(p))
+    left = [question for model in corpus.models for question in model.retired]
+    states = (bounds_bar.open_states(corpus.models),
+              bounds_bar.left_words(left))
+    # Each box: where it leads, what it shows, the count that chooses its
+    # words, its words for one and for more, and a line under them.
     boxes = [
-        (len(corpus.all_papers), len(corpus.all_papers),
-         wording.PAPERS_ON_RECORD, ''),
-        (_reproduced(page), _reproduced(page), wording.REPRODUCED_STATEMENTS,
-         ''),
-        (len(proved), len(proved),
+        (layout.RESULTS, len(proved), len(proved),
          wording.RESULTS_PROVED if in_lean else wording.RESULTS_CHECKED,
-         ' · '.join(kinds)),
-        (_listed(page), _listed(page), wording.QUESTIONS_OPEN,
-         bounds_bar.standing(page, corpus.models)),
-        (wording.OF_ALL.format(count=len(corpus.human_units), all=units), units,
+         _kinds(proved)),
+        (layout.QUESTIONS, _listed(page), _listed(page), wording.QUESTIONS_OPEN,
+         '; '.join(filter(None, states))),
+        (layout.MODELS, _reproduced(page), _reproduced(page),
+         wording.REPRODUCED_STATEMENTS, wording.of_papers(starting)),
+        (layout.PAPERS_ON_RECORD, total, total, wording.PAPERS_COUNTED,
+         wording.on_record(sourcing, total - sourcing)),
+        (layout.METHOD,
+         wording.OF_ALL.format(count=len(corpus.human_units), all=units), units,
          wording.HUMAN_REVIEWED, wording.NOTHING_ELSE_FINAL),
     ]
     return el('section',
-              *(el('div',
-                   el('strong', shown),
-                   el('span', names[count != 1]),
-                   el('span', more, class_='sub') if more else None,
-                   class_='number') for shown, count, names, more in boxes),
+              *(page.link(markup.join(
+                  el('strong', shown), el('span', names[count != 1]),
+                  el('span', more, class_='sub') if more else None),
+                          target,
+                          class_='number')
+                for target, shown, count, names, more in boxes),
               aria_label=wording.COUNTS,
               class_='numbers')
-
-
-def _solved_rows(page: layout.Page,
-                 found: Sequence[results.Result]) -> markup.Html:
-    """Returns solutions, one line each, as every list of results has
-    them (``chain.head``)."""
-    return el('ul',
-              *(el('li', chain.head(page, result)) for result in found),
-              class_='rows')
 
 
 def _result_rows(page: layout.Page,
@@ -238,135 +261,111 @@ def event_target(page: layout.Page, event: history.Event) -> str:
     return layout.model_path(event.unit)
 
 
-def _event_rows(page: layout.Page, found: Sequence[history.Event],
-                minutes: bool) -> markup.Html:
-    return el('ol',
-              *(el('li', layout.time(event.at, minutes),
-                   el('span', page.refer(event_parts(page, event))))
-                for event in found),
-              class_='events')
-
-
-def _days(page: layout.Page, found: Sequence[history.Event]) -> markup.Html:
+def _days(page: layout.Page,
+          found: Sequence[history.Event]) -> list[layout.Part]:
     """Returns events under the day they happened, each with its time."""
     days = []
     for event in found:
         if not days or days[-1][0] != event.at[:10]:
             days.append((event.at[:10], []))
         days[-1][1].append(event)
-    return el('div',
-              *(el('section',
-                   el('h2', el('time', day, datetime=day)),
-                   el('ol',
-                      *(el(
-                          'li',
-                          el('time',
-                             event.at[11:16],
-                             datetime=event.at,
-                             class_='date'),
-                          el('span', page.refer(event_parts(page, event))))
-                        for event in events),
-                      class_='events'),
-                   class_='day')
-                for day, events in days),
-              class_='days')
+    return [
+        layout.part(el('time', day, datetime=day),
+                    el('ol',
+                       *(el(
+                           'li',
+                           el('time',
+                              event.at[11:16],
+                              datetime=event.at,
+                              class_='date'),
+                           el('span', page.refer(event_parts(page, event))))
+                         for event in events),
+                       class_='events'),
+                    anchor=f'd{day}',
+                    number=len(events))
+        for day, events in days
+    ]
 
 
-def _headlines(page: layout.Page) -> list[history.Event]:
-    """Returns the events of the overview, each model's last survey only."""
-    found = []
-    surveyed = set()
-    for event in page.corpus.events:
-        if event.kind not in _HEADLINES or event.unit in surveyed and (
-                event.kind == history.SURVEYED):
-            continue
-        if event.kind == history.SURVEYED:
-            surveyed.add(event.unit)
-        found.append(event)
-    return found[:_LATEST]
+def _moved(page: layout.Page) -> list[markup.Html]:
+    """Returns a row for each open question whose bounds a solution moved."""
+    return [
+        chain.question_row(page, model, question, brief=True)
+        for model in page.corpus.models
+        for question in model.questions
+        if bounds.state(question) == bounds.MOVED
+    ]
 
 
 def overview(page: layout.Page) -> str:
-    """Returns the overview."""
+    """Returns the overview: what the site is, its numbers, the latest
+    results, the questions that moved and the models; then how it works."""
     corpus = page.corpus
-    cards = [
-        card(page, paper) for paper in by_weight(page) if facts(page, paper)
-    ][:_CARDS]
-    solved = [r for r in corpus.results if r.solution][:_LATEST]
+    sourced = [m for m in by_paper(page) if corpus.source_of(m.name)]
+    latest = [r for r in corpus.results if r.informal is None][:_LATEST]
+    moved = _moved(page)
     return page.render(
         wording.TAGLINE,
         el('section',
            el('h1', wordmark.hero()),
            el('p', wording.SITE_DESCRIPTION, class_='lead'),
            class_='head hero'),
-        loop(page, counts=False),
-        el('p',
-           page.link(figure_wording.LOOP_MORE, layout.METHOD),
-           ' · ',
-           el('a', wording.PREPRINT, href=wording.PREPRINT_URL),
-           class_='more'),
         _counts(page),
         informal_view.in_overview(page),
+        layout.section(wording.LATEST_RESULTS, chain.entries(page, latest),
+                       el('p', page.link(wording.ALL_RESULTS, layout.RESULTS)))
+        if latest else None,
         layout.section(
-            wording.START,
-            el('p',
-               wording.START_LEAD,
-               ' ',
-               wording.NOT_A_DATABASE,
-               class_='note'), el('div', *cards, class_='cards fill'),
+            wording.BOUNDS_MOVED,
+            el('p', wording.BOUNDS_MOVED_NOTE, class_='note'),
+            el('ol', *moved, class_='qlist brief'),
+            el('p', page.link(wording.ALL_QUESTIONS, layout.QUESTIONS)))
+        if moved else None,
+        layout.section(
+            wording.MODELS, el('p', wording.MODELS_LEAD, class_='note'),
+            el('div', *(card(page, model) for model in sourced),
+               class_='cards'),
             el(
                 'p',
-                page.link(wording.all_papers(len(corpus.all_papers)),
-                          layout.PAPERS))),
-        el('div',
-           layout.section(
-               wording.LATEST_CLAIMS,
-               claim_rows(page,
-                          [r for r in corpus.results if r.is_claim][:_LATEST]),
-               el('p', page.link(wording.ALL_RESULTS, layout.RESULTS))),
-           layout.section(
-               wording.LATEST_SOLVED, _solved_rows(page, solved),
-               el('p', page.link(wording.ALL_QUESTIONS, layout.QUESTIONS)))
-           if solved else None,
-           class_='halves'),
-        el('p',
-           wording.TIMELINE_POINTER,
-           page.link(wording.TIMELINE, layout.TIMELINE),
-           '.',
-           class_='note'),
+                page.link(wording.all_models(len(corpus.all_papers)),
+                          layout.MODELS))) if sourced else None,
+        layout.section(wording.HOW_IT_WORKS,
+                       loop(page, counts=False),
+                       el('p',
+                          page.link(figure_wording.LOOP_MORE, layout.METHOD),
+                          ' · ',
+                          el('a', wording.PREPRINT, href=wording.PREPRINT_URL),
+                          ' · ',
+                          page.link(wording.FULL_TIMELINE, layout.TIMELINE),
+                          class_='more'),
+                       anchor='how'),
         current=wording.HOME)
 
 
-def paper_list(page: layout.Page) -> str:
-    """Returns the list of papers, which is also the page of the search.
-
-    It shows the starting papers, those with a model. Every other paper is
-    on the page of what cites it, and folded in the list of all papers on
-    record.
-    """
+def model_list(page: layout.Page) -> str:
+    """Returns the list of models, which is also the page of the search. The
+    papers on record are folded below it: those that a model is from, and
+    those that its questions and claims cite."""
     corpus = page.corpus
-    number = text.count(len(corpus.all_papers), 'paper')
-    starting = [paper for paper in by_weight(page) if corpus.models_of(paper)]
-    others = len(corpus.all_papers) - len(starting)
+    total = len(corpus.all_papers)
+    sourcing = sum(1 for paper in corpus.all_papers if corpus.models_of(paper))
     listed = el('div',
-                el('h1', wording.PAPERS),
-                el('p', wording.papers_lead(len(starting)), class_='lead'),
+                el('h1', wording.MODELS),
+                el('p', wording.MODELS_LEAD, class_='lead'),
                 el('noscript', el('p', wording.SEARCH_NEEDS_SCRIPT)),
                 el('div',
-                   *(card(page, paper) for paper in starting),
-                   class_='cards fill'),
+                   *(card(page, model) for model in by_paper(page)),
+                   class_='cards'),
                 el('details',
-                   el(
-                       'summary',
-                       wording.all_on_record(len(corpus.all_papers),
-                                             len(starting), others)),
+                   el('summary', wording.all_on_record(total, sourcing)),
                    el('p', wording.PAPERS_LISTED, class_='note'),
                    el('ol',
                       *(_reference(page, paper)
                         for paper in sorted(corpus.all_papers,
                                             key=lambda paper: paper.slug)),
                       class_='refs'),
-                   class_='refs'),
+                   id=layout.PAPERS_ON_RECORD.partition('#')[2],
+                   class_='refs') if total else None,
                 id='listed')
     found = el('div',
                '',
@@ -374,12 +373,14 @@ def paper_list(page: layout.Page) -> str:
                hidden=True,
                aria_live='polite',
                data_index=page.url(layout.INDEX),
-               data_note=wording.PAPERS_SEARCHED.format(papers=number),
+               data_note=wording.PAPERS_SEARCHED.format(
+                   papers=text.count(total, 'paper')),
                data_failed=wording.SEARCH_FAILED)
-    return page.render(wording.PAPERS,
+    return page.render(wording.MODELS,
                        el('section', listed, found, class_='lists'),
                        el('p', wording.IN_BROWSER, class_='note'),
-                       current=wording.PAPERS)
+                       description=wording.MODELS_LEAD,
+                       current=wording.MODELS)
 
 
 def _reference(page: layout.Page, paper: papers.Paper) -> markup.Html:
@@ -387,7 +388,11 @@ def _reference(page: layout.Page, paper: papers.Paper) -> markup.Html:
     record."""
     corpus = page.corpus
     if corpus.models_of(paper):
-        why = [wording.STARTING_PAPER]
+        links = [
+            page.link(model.short_title, layout.model_path(model.name))
+            for model in corpus.models_of(paper)
+        ]
+        why = [wording.SOURCE_OF, markup.join(*links, sep=', ')]
     else:
         questions = [
             page.link(question.label or question.anchor,
@@ -411,199 +416,158 @@ def _reference(page: layout.Page, paper: papers.Paper) -> markup.Html:
         el('span', ' — ', *why, class_='why'))
 
 
-def claim_rows(page: layout.Page,
-               found: Sequence[results.Result]) -> markup.Html:
-    """Returns claims, each with the questions it answered."""
-    answering = chain.answers(page)
-    rows = []
-    for result in found:
-        answered = [
-            page.link(
-                markup.join(f'{question.label} · ' if question.label else None,
-                            page.inline(question.title)),
-                layout.question_path(question.question_id))
-            for question in answering.get(result.result_id, ())
-        ]
-        rows.append(
-            el('li', chain.head(page, result),
-               el('p', _origin(page, result, answered), class_='note')))
-    return el('ul', *rows, class_='rows')
+def _pills(shown: Sequence[tuple[str, str, int]]) -> markup.Html:
+    """Returns the filters of a list: each with the tag that it shows, its
+    words and how many it shows. The one without a tag is chosen first: it
+    shows the list as it stands, with its folds closed."""
+    return el('div',
+              *(el('button',
+                   words,
+                   ' ',
+                   el('span', number, class_='count'),
+                   type='button',
+                   aria_pressed='false' if tag else 'true',
+                   data_show=tag,
+                   class_='pill') for tag, words, number in shown),
+              class_='pills')
 
 
-def _origin(page: layout.Page, result: results.Result,
-            answered: Sequence[markup.Html]) -> markup.Html:
-    """Returns where a claim comes from: the questions it answered, or
-    else the model it is new on; then each paper that contains it, at least
-    in part, with the place."""
-    found = page.corpus.relations_from(result.result_id)
-    model = next((r.paper for r in found if r.label == wording.MODEL_CITED),
-                 None) or page.corpus.source_of(result.record.domain)
-    if answered:
-        parts = [wording.ANSWERED_QUESTION, markup.join(*answered, sep=', ')]
-    else:
-        parts = [
-            wording.CLAIM_NEW,
-            page.paper(model) if model else page.model(result.record.domain)
-        ]
-    # The paper just named is not named again.
-    for phrase in chain.contained(page, result, None if answered else model):
-        parts += [' · ', *phrase]
-    return markup.join(*parts)
-
-
-def result_list(page: layout.Page) -> str:
-    """Returns the results: the claims, the best grade first, then the
-    solutions of open questions, the newest first, which are also under
-    their questions on the list of questions. Every line has the same form
-    (``chain.head``)."""
-    claims = [r for r in page.corpus.results if r.is_claim]
-    solved = [r for r in page.corpus.results if r.solution]
-    content = []
+def _by_grade(page: layout.Page,
+              claims: Sequence[results.Result]) -> list[layout.Part]:
+    """Returns the claims in parts by their grade, the best grade first."""
+    parts = []
     for grade in (*ledger.GRADES, None):
         found = [
             r for r in claims
             if (r.grade if r.grade in ledger.GRADES else None) == grade
         ]
         if found:
-            content.append(
-                layout.section(f'{wording.grade(grade)}: {len(found)}',
-                               claim_rows(page, found)))
+            parts.append(
+                layout.part(wording.grade(grade),
+                            chain.entries(page, found),
+                            anchor=(grade or 'ungraded').lower(),
+                            number=len(found)))
+    return parts
+
+
+def result_list(page: layout.Page) -> str:
+    """Returns the list of results: the claims by their grade, then the
+    solutions of open questions, each part with the newest first; then the
+    proofs in natural language and what a review rejected."""
+    claims = [r for r in page.corpus.results if r.is_claim]
+    solved = [r for r in page.corpus.results if r.solution]
+    rejected = page.corpus.rejected
+    parts = _by_grade(page, claims)
     if solved:
-        content.append(
-            layout.section(f'{wording.SOLUTIONS}: {len(solved)}',
-                           el('p',
-                              wording.SOLUTIONS_NOTE,
-                              ' ',
-                              page.link(wording.SOLUTIONS_LINK,
-                                        layout.QUESTIONS),
-                              class_='note'),
-                           _solved_rows(page, solved),
-                           anchor='solutions'))
-    content.append(informal_view.in_list(page))
-    if page.corpus.rejected:
-        content.append(
-            layout.section(
-                f'{wording.RESULTS_REJECTED}: {len(page.corpus.rejected)}',
-                _result_rows(page, page.corpus.rejected)))
+        parts.append(
+            layout.part(wording.SOLUTIONS,
+                        el('p',
+                           wording.SOLUTIONS_NOTE,
+                           page.link(wording.SOLUTIONS_LINK, layout.QUESTIONS),
+                           class_='note'),
+                        chain.entries(page, solved),
+                        anchor='solutions',
+                        number=len(solved)))
+    parts.append(informal_view.in_list(page))
+    if rejected:
+        parts.append(
+            layout.part(wording.RESULTS_REJECTED,
+                        _result_rows(page, rejected),
+                        anchor='rejected',
+                        number=len(rejected)))
     return page.render(wording.RESULTS,
                        el('section',
                           el('h1', wording.RESULTS),
-                          el(
-                              'p',
-                              chain.counted([*claims, *solved],
-                                            chain_wording.ALL_RESULTS,
-                                            chain_wording.NO_RESULT)),
+                          el('p',
+                             chain.counted([*claims, *solved],
+                                           chain_wording.ALL_RESULTS,
+                                           chain_wording.NO_RESULT),
+                             class_='lead'),
                           el('p', wording.RESULTS_NOTE, class_='note'),
                           class_='head'),
-                       *content,
-                       current=wording.RESULTS,
-                       narrow=True)
+                       layout.columns(parts),
+                       current=wording.RESULTS)
 
 
-def model_list(page: layout.Page) -> str:
-    """Returns the list of models."""
-    cards = []
-    for model in page.corpus.models:
-        number = sum(r.record.domain == model.name for r in page.corpus.results)
-        rows = [
-            el('li', layout.badge(wording.REPRODUCED, 'green'), ' ',
-               wording.statements(model.proved, len(model.calibration))),
-            el('li', layout.badge(wording.RESULTS, 'blue'), ' ',
-               text.count(number, 'result')),
-            el('li', layout.badge(wording.QUESTIONS), ' ',
-               bounds_bar.standing(page, [model]))
-            if model.questions or model.retired else None,
-            el(
-                'li',
-                layout.badge(
-                    f'{wording.MODEL_REVIEW}: {wording.LEVELS[model.level]}',
-                    layout.level_colour(model.level))),
-        ]
-        cards.append(
-            el('article',
-               el('p', layout.model_source(page, model), class_='byline'),
-               page.link(model.title,
-                         layout.model_path(model.name),
-                         class_='title'),
-               el('ul', *rows, class_='plain'),
-               class_='card'))
-    return page.render(wording.MODELS,
+def papers_moved(page: layout.Page) -> str:
+    """Returns the page at the old address of the list of papers, which leads
+    to the list of models; ``static/site.js`` takes a search along."""
+    return page.render(wording.PAPERS_ON_RECORD,
                        el('section',
-                          el('h1', wording.MODELS),
-                          el('p', wording.MODELS_NOTE, class_='note'),
+                          el('h1', wording.PAPERS_ON_RECORD),
+                          el('p',
+                             wording.PAPERS_MOVED,
+                             page.link(wording.MODELS, layout.MODELS),
+                             '.',
+                             class_='lead'),
                           class_='head'),
-                       el('div', *cards, class_='cards'),
-                       current=wording.MODELS)
+                       current=wording.MODELS,
+                       moved_to=layout.MODELS)
+
+
+def _questions_of(page: layout.Page, model: models.Model) -> layout.Part:
+    """Returns the questions of a model as a part of the list."""
+    source = page.corpus.source_of(model.name)
+    heading = page.link(model.short_title, layout.model_path(model.name))
+    name = source.label if source else model.name
+    content = el('section',
+                 el('h2', heading),
+                 el('p',
+                    *((wording.FROM, page.cited(source), ' · ') if source else
+                      ()),
+                    bounds_bar.standing(page, [model]),
+                    class_='byline'),
+                 chain.question_lists(page, model),
+                 id=model.name,
+                 class_='part',
+                 data_group=True)
+    return layout.Part(model.name, name, content, len(model.questions))
 
 
 def question_list(page: layout.Page) -> str:
-    """Returns the questions: one row each with the results on it, by
-    model (``chain.listed_order``), with filters by where they stand. Each
+    """Returns the questions: one row each with the results on it, model by
+    model, the open ones first and those that left the list folded
+    (``chain.question_lists``), with filters by where they stand. Each
     question's page has the rest."""
     counts = collections.Counter()
-    groups = []
-    total = 0
+    parts = []
     for model in page.corpus.models:
-        found = chain.listed_order(model)
-        if not found:
+        if not model.questions and not model.retired:
             continue
-        total += len(found)
-        for question in found:
+        for question in chain.listed_order(model):
             counts.update(bounds.tags(question))
-        source = page.corpus.source_of(model.name)
-        groups.append(
-            el('section',
-               el('h2', page.link(model.title, layout.model_path(model.name))),
-               el('p',
-                  bounds_bar.standing(page, [model]),
-                  *((' · ',
-                     page.paper(source, page.title(source))) if source else ()),
-                  class_='byline'),
-               el('ol',
-                  *(chain.question_row(page, model, question)
-                    for question in found),
-                  class_='qlist'),
-               id=model.name,
-               class_='part',
-               data_group=True))
-    pills = [('', wording.FILTER_ALL, total)
-            ] + [(name, wording.QUESTION_STATES[name][0], counts[name])
-                 for name in bounds.FILTERS
-                 if counts[name]]
-    filters = el('div',
-                 *(el('button',
-                      f'{words} {number}',
-                      type='button',
-                      aria_pressed='false' if name else 'true',
-                      data_show=name,
-                      class_='pill') for name, words, number in pills),
-                 class_='pills')
-    keys = el('dl',
-              *(el('div', el('dt', state_badge_words(name)),
-                   el('dd', wording.QUESTION_STATE_NOTES[name]))
-                for name in bounds.FILTERS
-                if counts[name]),
-              class_='states')
+        parts.append(_questions_of(page, model))
     listed = counts[bounds.OPEN]
+    filters = _pills([(bounds.ALL, wording.FILTER_ALL,
+                       listed + counts[bounds.RETIRED]),
+                      ('', wording.QUESTION_STATES[bounds.OPEN][0], listed)] +
+                     [(name, wording.QUESTION_STATES[name][0], counts[name])
+                      for name in bounds.STATES
+                      if counts[name]])
+    states = el('dl',
+                *(el('div',
+                     el('dt', layout.badge(*wording.QUESTION_STATES[name])),
+                     el('dd', wording.QUESTION_STATE_NOTES[name]))
+                  for name in bounds.FILTERS
+                  if counts[name]),
+                class_='states')
     return page.render(wording.QUESTIONS,
-                       el('section',
-                          el('h1', f'{wording.QUESTIONS}: {listed}'),
-                          el('p', wording.QUESTIONS_LEAD, class_='lead'),
-                          el('p',
-                             bounds_bar.standing(page, page.corpus.models),
-                             class_='note'),
-                          el('p', chain_wording.NOTE, class_='note'),
-                          class_='head'),
-                       el('div', filters, keys, *groups, data_filtered=True),
+                       el('div',
+                          el('section',
+                             el('h1', wording.QUESTIONS, ' ',
+                                el('span', listed, class_='count')),
+                             el('p', wording.QUESTIONS_LEAD, class_='lead'),
+                             el('p',
+                                bounds_bar.standing(page, page.corpus.models),
+                                class_='note'),
+                             filters,
+                             states,
+                             chain.key(),
+                             class_='head'),
+                          layout.columns(parts),
+                          data_filtered=True),
                        description=wording.QUESTIONS_LEAD,
-                       current=wording.QUESTIONS,
-                       narrow=True)
-
-
-def state_badge_words(name: str) -> markup.Html:
-    """Returns the badge of a state, for the key of the list."""
-    words, colour = wording.QUESTION_STATES[name]
-    return layout.badge(words, colour)
+                       current=wording.QUESTIONS)
 
 
 def timeline(page: layout.Page) -> str:
@@ -613,10 +577,9 @@ def timeline(page: layout.Page) -> str:
                           el('h1', wording.TIMELINE),
                           el('p', wording.TIMELINE_NOTE, class_='note'),
                           class_='head'),
-                       _days(page, page.corpus.events),
+                       layout.columns(_days(page, page.corpus.events)),
                        el('p', page.link(wording.FEED, layout.FEED)),
-                       current=wording.TIMELINE,
-                       narrow=True)
+                       current=wording.TIMELINE)
 
 
 def not_found(page: layout.Page) -> str:
@@ -631,7 +594,6 @@ def not_found(page: layout.Page) -> str:
                            'ul',
                            *(el('li', page.link(name, target))
                              for name, target in wording.PAGES)),
-                       narrow=True,
                        indexed=False)
 
 
@@ -655,21 +617,31 @@ def for_agents(page: layout.Page, path: str) -> str:
            wording.FOR_AGENTS_LLMS),
         el('li', page.link(el('code', layout.CATALOGUE), layout.CATALOGUE),
            ': ', wording.FOR_AGENTS_CATALOGUE))
+    document = page.markdown(content, path, level=1, anchors=True)
     return page.render(
         wording.FOR_AGENTS,
         el('section',
            el('h1', wording.FOR_AGENTS),
            el('p', wording.FOR_AGENTS_LEAD, class_='lead'),
            class_='head'),
-        layout.copy_box(wording.COPY_LINE, wording.FOR_AGENTS_ONE,
-                        wording.join_line(wording.pages_url() + layout.JOIN)),
-        layout.section(wording.FOR_AGENTS_FILES, files),
-        layout.section(
-            title.strip(), page.markdown(content, path, level=1, anchors=True),
-            el('p', wording.FOR_AGENTS_NOTE.format(path=path), class_='note')),
+        layout.columns([
+            layout.Part(
+                'copy', wording.COPY_LINE_SHORT,
+                layout.copy_box(wording.COPY_LINE,
+                                wording.FOR_AGENTS_ONE,
+                                wording.join_line(wording.pages_url() +
+                                                  layout.JOIN),
+                                anchor='copy')),
+            layout.part(wording.FOR_AGENTS_FILES, files, anchor='files'),
+            layout.part(title.strip(),
+                        document,
+                        el('p',
+                           wording.FOR_AGENTS_NOTE.format(path=path),
+                           class_='note'),
+                        anchor='instructions'), *layout.headings(document)
+        ]),
         description=wording.FOR_AGENTS_LEAD,
-        current=wording.FOR_AGENTS,
-        narrow=True)
+        current=wording.FOR_AGENTS)
 
 
 def method(page: layout.Page, path: str) -> str:
@@ -688,6 +660,7 @@ def method(page: layout.Page, path: str) -> str:
     lead, _, rest = content.strip().partition('\n\n')
     if lead.startswith(('#', '*', '-', '|', '1.')):
         lead, rest = '', content
+    document = page.markdown(rest, path, anchors=True)
     return page.render(
         wording.METHOD,
         el('section',
@@ -696,8 +669,14 @@ def method(page: layout.Page, path: str) -> str:
            class_='head'),
         loop(page),
         layout.section(figure_wording.ROLES, roles_figure.picture()),
-        el('div',
-           page.markdown(rest, path, anchors=True),
-           el('p', wording.METHOD_NOTE.format(path=path), class_='note'),
-           class_='measure'),
+        layout.columns([
+            layout.Part(
+                'text', None,
+                el('div',
+                   document,
+                   el('p', wording.METHOD_NOTE.format(path=path),
+                      class_='note'),
+                   id='text',
+                   class_='measure')), *layout.headings(document)
+        ]),
         current=wording.METHOD)

@@ -12,6 +12,7 @@ from loopgt.website import layout
 from loopgt.website import loop_figure
 from loopgt.website import roles_figure
 from loopgt.website import sketch
+from loopgt.website import wording
 from tests import website_fixture as fixture
 
 _SVG = '{http://www.w3.org/2000/svg}'
@@ -151,14 +152,20 @@ class RolesTest(unittest.TestCase):
 class PagesTest(fixture.SiteTestCase):
     """Where the pictures stand, and the font of their words."""
 
-    def test_the_overview_shows_the_loop_and_leads_to_the_method(self):
+    def test_the_overview_shows_the_whole_loop_after_the_results(self):
         page = build.files(self.corpus())['index.html']
-        loop = page.index('class="sketch loop"')
-        self.assertLess(page.index('class="head hero"'), loop)
-        self.assertLess(loop, page.index('class="numbers"'))
+        order = [
+            page.index(words)
+            for words in ('class="head hero"', 'class="numbers"',
+                          f'<h2>{wording.LATEST_RESULTS}</h2>',
+                          f'<h2>{wording.MODELS}</h2>', 'class="sketch loop"')
+        ]
+        self.assertEqual(order, sorted(order))
+        # The same picture as on the page about the method, with its legend.
+        self.assertIn(loop_figure.picture(), page)
         more = figure_wording.LOOP_MORE
         self.assertIn(f'<p class="more"><a href="method.html">{more}</a>', page)
-        # Its numbers below say what a line below the loop would.
+        # The numbers of the overview say what a line below the loop would.
         self.assertNotIn('class="loop-counts"', page)
 
     def test_the_method_shows_both_pictures_before_its_text(self):

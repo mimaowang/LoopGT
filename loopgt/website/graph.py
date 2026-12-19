@@ -1,4 +1,4 @@
-"""The picture at the top of a paper's page, as one inline SVG.
+"""The picture of what came of a paper, as one inline SVG.
 
 Left the paper; in the middle what was reproduced of it and each result that
 cites it; right the other papers that each result advances, answers or is
@@ -21,10 +21,12 @@ from loopgt.website import results
 from loopgt.website import trust
 from loopgt.website import wording
 
-_WIDTHS = (240, 320, 304)
-_LEFT = (0, 336, 752)
+# The picture fits the column of the page's text on a wide screen, 848 pixels
+# with its frame (``site.css``, ``.columns``).
+_WIDTHS = (200, 270, 212)
+_LEFT = (0, 256, 582)
 _TOTAL = _LEFT[2] + _WIDTHS[2]
-_BEND = 288  # Where the lines from the paper fan out.
+_BEND = 228  # Where the lines from the paper fan out.
 _GAP = 24
 _PADDING = 14
 _LINE = 20
@@ -249,7 +251,8 @@ def _others(page: layout.Page, paper: papers.Paper,
 
 
 def of_paper(page: layout.Page, paper: papers.Paper) -> markup.Html | None:
-    """Draws the picture of a paper; None if nothing came from it."""
+    """Draws the picture of a paper, for its own page or for the page of its
+    model, where it also leads to the paper; None if nothing came from it."""
     rows: list[tuple[Box, list[Box]]] = []
     for model in page.corpus.models_of(paper):
         if model.calibration:
@@ -269,5 +272,7 @@ def of_paper(page: layout.Page, paper: papers.Paper) -> markup.Html | None:
                      _others(page, paper, result)))
     if not rows:
         return None
-    return draw(wording.GRAPH_LABEL.format(paper=paper.label),
-                Box(paper.label, markdown.plain(paper.title), 'black'), rows)
+    own = layout.paper_path(paper)
+    start = Box(paper.label, markdown.plain(paper.title), 'black',
+                None if page.path == own else page.url(own))
+    return draw(wording.GRAPH_LABEL.format(paper=paper.label), start, rows)

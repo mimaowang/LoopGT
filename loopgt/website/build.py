@@ -38,12 +38,12 @@ def files(corpus: corpus_lib.Corpus) -> dict[str, str | bytes]:
     found = {
         layout.OVERVIEW:
             pages.overview(page(layout.OVERVIEW)),
-        layout.PAPERS:
-            pages.paper_list(page(layout.PAPERS)),
-        layout.RESULTS:
-            pages.result_list(page(layout.RESULTS)),
         layout.MODELS:
             pages.model_list(page(layout.MODELS)),
+        layout.PAPERS:
+            pages.papers_moved(page(layout.PAPERS)),
+        layout.RESULTS:
+            pages.result_list(page(layout.RESULTS)),
         layout.QUESTIONS:
             pages.question_list(page(layout.QUESTIONS)),
         layout.TIMELINE:
@@ -51,7 +51,7 @@ def files(corpus: corpus_lib.Corpus) -> dict[str, str | bytes]:
         layout.METHOD:
             pages.method(page(layout.METHOD), corpus_lib.METHOD_PATH),
         layout.INDEX:
-            search_index.build(page(layout.PAPERS)),
+            search_index.build(page(layout.MODELS)),
         layout.FEED:
             feed.build(page(layout.TIMELINE)),
         layout.LLMS:
@@ -93,7 +93,8 @@ def files(corpus: corpus_lib.Corpus) -> dict[str, str | bytes]:
 
 def sitemap(found: dict[str, str | bytes]) -> str:
     """Returns the list of the site's pages for search engines: every page
-    but the short links, which lead to a page at once.
+    but those that lead to another at once, the short links and the old
+    address of the list of papers.
 
     GitHub Pages serves the site under the owner's domain, whose
     ``robots.txt`` the site cannot write, so a search engine learns of the
@@ -102,7 +103,8 @@ def sitemap(found: dict[str, str | bytes]) -> str:
     urls = [
         wording.pages_url() + ('' if path == layout.OVERVIEW else path)
         for path in sorted(found)
-        if path.endswith('.html') and not path.startswith(layout.SHORT_DIR)
+        if path.endswith('.html') and path != layout.PAPERS and
+        not path.startswith(layout.SHORT_DIR)
     ]
     return ('<?xml version="1.0" encoding="UTF-8"?>\n'
             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +

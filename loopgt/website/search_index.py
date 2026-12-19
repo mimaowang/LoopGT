@@ -1,12 +1,13 @@
 """The search index, one JSON file that ``static/site.js`` searches.
 
-A paper is found by its own record: its authors, by the names in ``authors``
-or by their ``full_names``, its title, venue and year. It is also found through
-what is linked to it: the title and the claim of a result that cites it, and
-the name of a model that it is the source of. The page shows the two groups
-apart and names what the second was found through, so each paper has its
-``own`` words and a list of ``links`` with theirs. All words are folded
-(``text.fold``), as the page folds a query.
+A model is found by its name and its title and by the records of the papers
+that it is from. A paper is found by its own record: its authors, by the names
+in ``authors`` or by their ``full_names``, its title, venue and year. It is
+also found through what is linked to it: the title and the claim of a result
+that cites it, and the name of a model that it is the source of. The page
+shows the two groups apart and names what the second was found through, so each
+paper has its ``own`` words and a list of ``links`` with theirs. All words are
+folded (``text.fold``), as the page folds a query.
 """
 
 import json
@@ -83,9 +84,25 @@ def _paper(page: layout.Page, paper: papers.Paper) -> dict[str, Any]:
         'url': layout.paper_path(paper),
         'read': _unread(paper.read),
         'cited': text.count(number, 'result') if number else '',
-        'facts': [list(fact) for fact in pages.facts(page, paper)],
         'own': _own(paper),
         'links': _links(page, paper),
+    }
+
+
+def _model(page: layout.Page, model: models.Model) -> dict[str, Any]:
+    corpus = page.corpus
+    source = corpus.source_of(model.name)
+    words = [model.name, model.title]
+    for paper in corpus.all_papers:
+        if model in corpus.models_of(paper):
+            words += _own(paper).values()
+    return {
+        'title': model.short_title,
+        'by': (f'{wording.FROM}{source.label}, {markdown.plain(source.title)}'
+               if source else wording.MODEL_NO_SOURCE),
+        'url': layout.model_path(model.name),
+        'facts': pages.facts(page, model),
+        'words': text.fold(' '.join(words)),
     }
 
 
@@ -159,6 +176,7 @@ def build(page: layout.Page) -> str:
             wording.SEARCH_WORDS,
         'names':
             names,
+        'models': [_model(page, model) for model in pages.by_paper(page)],
         'papers': [_paper(page, paper) for paper in pages.by_weight(page)],
         'results': [_result(result) for result in corpus.results],
         'questions': [

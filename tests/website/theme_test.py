@@ -272,8 +272,9 @@ const button = {hidden: true, textContent: '', dataset: {
   system: 'Theme: system', light: 'Theme: light', dark: 'Theme: dark'},
   addEventListener: (kind, listener) => listeners.push(listener)};
 const root = {dataset: {}};
-globalThis.location = {search: '', href: 'https://example.org/'};
+globalThis.location = {search: '', hash: '', href: 'https://example.org/'};
 Object.defineProperty(globalThis, 'navigator', {value: {}});
+globalThis.window = {addEventListener: () => {}};
 globalThis.document = {
   documentElement: root,
   addEventListener: () => {},

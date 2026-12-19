@@ -22,6 +22,8 @@ from tests.records import paper_runs_test
 from tests.records import unit_runs_test
 
 _UNIT = 'toy@toy_tree_games'
+_PAPER = 'papers/alpha-beta-the-toy-game.html'
+_MODEL = 'models/toy.html'
 _CHALLENGE_LEAN = 'lean/LoopGT/Domains/Toy/Challenges/ToyTreeGames.lean'
 _SETUP_LEAN = 'lean/LoopGT/Domains/Toy/Setup.lean'
 _THEOREMS = tuple(target['theorem']
@@ -367,20 +369,26 @@ class ChallengeTest(fixture.SiteTestCase):
                 fixture.FRONTIER[:tree] + fixture.FRONTIER[star:],
         })
         files = self._files()
-        # Its parts add up to those listed, as the badges of the list do.
-        words = ('3 listed: 1 open (1 with no solution yet), 1 answered, 1 '
-                 'superseded · 1 solution')
-        self.assertIn(f'1 open question {words}', _text(files['index.html']))
-        self.assertIn(f'Open questions {words}', _text(files['papers.html']))
-        self.assertIn(words, _text(files['models.html']))
-        self.assertIn(words, _text(files['models/toy.html']))
+        # Its parts add up to all of them, as the filters of the list do.
+        words = ('3 questions: 1 open (1 with no solution yet), 1 answered, 1 '
+                 'superseded')
+        card = '1 open (1 with no solution yet), 1 answered, 1 superseded'
+        self.assertIn('1 open question 1 with no solution yet',
+                      _text(files['index.html']))
+        self.assertIn(card, _text(files['index.html']))
+        self.assertIn(card, _text(files['models.html']))
+        self.assertIn(words, _text(files[_MODEL]))
+        self.assertIn(f'{words} · 1 solution', _text(files[_PAPER]))
         listed = _text(files['questions.html'])
-        self.assertEqual(listed.count(words), 2)
+        self.assertIn(f'{words} · 1 solution', listed)
+        self.assertIn('Open 1 No solution yet 1 Left the list 2', listed)
         # Its own solution answered it: under the question once, as a
         # solution.
-        self.assertIn(
-            'Q1 Tree games Left the list Answered Lower bound 7/4 Lean, L1 '
-            f'{chain_wording.NO_REVIEW} ', listed)
+        self.assertRegex(
+            listed, r'Off the list: 1 answered, 1 superseded Q1 Tree games '
+            r'Left the list Answered Lower bound 7/4 Lean, L1 '
+            rf'{chain_wording.NO_REVIEW} \S+ Q3 Old games Left the list '
+            r'Superseded')
         self.assertEqual(listed.count('Lower bound 7/4'), 1)
         # A claim answered it: it follows the solution, and no gap is drawn
         # as if open.
@@ -414,23 +422,23 @@ class ChallengeTest(fixture.SiteTestCase):
         }
         self.commit(
             {'results/tree_lower_7_over_4/result.json': json.dumps(solved)})
-        page = self._files()['models/toy.html']
+        page = self._files()[_MODEL]
         shown = _text(page)
         self.assertIn(
-            '3 listed: 2 open (1 with bounds moved, 1 with no solution yet), '
-            f'1 superseded · 1 solution {wording.NOT_REVIEWED} 3 results on '
-            'this model: 2 claims and 1 solution. Not verified yet: 1 claim.',
-            shown)
+            '3 questions: 2 open (1 with bounds moved, 1 with no solution '
+            f'yet), 1 superseded {wording.NOT_REVIEWED} 3 results on this '
+            'model: 2 claims and 1 solution. Not verified yet: 1 claim.', shown)
         # Its line is the bound that it moved, with how it was checked and
-        # that no review graded it, in place of the number of solutions.
+        # that no review graded it.
         row = page[page.index('id="toy_tree_games"'):page.
                    index('<li id="toy_star_games"')]
         self.assertIn(
             'Q1 Tree games [?, ?] → [7/4, ?] Open Bounds moved Lower bound '
             f'7/4 Lean, L1 {chain_wording.NO_REVIEW} ', _text(row))
         self.assertIn('href="../results/tree_lower_7_over_4.html"', row)
-        # The claims on no question are still apart.
-        self.assertIn(f'{chain_wording.UNLISTED}: 3', shown)
+        # The claims on no question are still apart, and before them.
+        self.assertLess(shown.index(chain_wording.UNLISTED),
+                        shown.index('Q1 Tree games'))
 
     def test_the_lists_show_a_solution_as_they_show_a_claim(self):
         self._add_challenge(sealed=True)
@@ -461,26 +469,35 @@ class ChallengeTest(fixture.SiteTestCase):
         })
         files = self._files()
         listed = _text(files['results.html'])
-        # The list of results has the solutions after the claims, and counts
-        # what the overview counts.
+        # The solutions come after the claims, and the page counts what the
+        # overview counts.
         self.assertIn(
             'Results 3 results: 2 claims and 1 solution. Not verified yet: 1 '
-            f'claim and 1 solution. {wording.RESULTS_NOTE} Incremental: 1',
-            listed)
+            f'claim and 1 solution. {wording.RESULTS_NOTE}', listed)
+        # A solution stands by its question, with the bound that it moved
+        # under it. One that no check has passed yet is not in the history of
+        # its question, and has its own title.
+        model = f'{wording.ON_MODEL}Alpha and Beta (2005)'
         self.assertRegex(
-            listed, f'{wording.SOLUTIONS}: 2 {wording.SOLUTIONS_NOTE} '
-            f'{wording.SOLUTIONS_LINK} tree_lower_2 {wording.NOT_VERIFIED} '
-            rf'{chain_wording.NO_REVIEW} \S+ Q1 · Tree games: lower bound 7/4 '
-            rf'Lean, L1 {chain_wording.NO_REVIEW} \S+ Rejected: 1')
+            listed, rf'{wording.SOLUTIONS} 2 {wording.SOLUTIONS_NOTE}'
+            rf'{wording.SOLUTIONS_LINK} tree_lower_2 '
+            rf'{wording.NOT_VERIFIED} {chain_wording.NO_REVIEW} \S+ '
+            rf'{re.escape(model)} Q1 · Tree games Lean, L1 '
+            rf'{chain_wording.NO_REVIEW} \S+ Lower bound 7/4 '
+            rf'{wording.ON_ITS_MODEL}Alpha and Beta \(2005\) Rejected 1')
         self.assertIn('id="solutions"', files['results.html'])
         overview = _text(files['index.html'])
         self.assertIn(
-            '3 results proved in Lean 2 claims (1 incremental, 1 known) · 1 '
+            '3 results proved in Lean 2 claims (1 incremental, 1 known), 1 '
             'solution', overview)
         self.assertRegex(
-            overview, f'{wording.LATEST_SOLVED} tree_lower_2 '
-            f'{wording.NOT_VERIFIED} {chain_wording.NO_REVIEW} \\S+ Q1 · Tree '
-            f'games: lower bound 7/4 Lean, L1 {chain_wording.NO_REVIEW}')
+            overview, rf'Q1 · Tree games Lean, L1 {chain_wording.NO_REVIEW} '
+            rf'\S+ Lower bound 7/4 {wording.ON_ITS_MODEL}Alpha')
+        # The question whose bounds moved stands on the overview, under a
+        # heading that says so.
+        self.assertIn(
+            f'{wording.BOUNDS_MOVED} {wording.BOUNDS_MOVED_NOTE} Q1 Tree games '
+            '[?, ?] → [7/4, ?] All open questions', overview)
         # The list of questions has under the question what the page of its
         # model has.
         self.assertIn(

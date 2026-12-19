@@ -1,6 +1,6 @@
-// The theme, the search of the site, the filters of the list of papers, the
-// buttons that copy a line for an agent, the menu of a narrow screen, the
-// pages that a reader is about to open, and the pictures that move.
+// The theme, the search of the site, the filters of the lists, the buttons
+// that copy a line for an agent, the menu of a narrow screen, the pages that a
+// reader is about to open, and the pictures that move.
 // Everything works on files that were built with the site; nothing is sent
 // anywhere.
 //
@@ -9,7 +9,7 @@
 // itself (layout.py, _FIRST).
 //
 // The panel under the search box of every page searches as the reader types.
-// It fetches the index once, on the first keystroke. The list of papers shows
+// It fetches the index once, on the first keystroke. The list of models shows
 // the same results in full for a query in its address, `?q=`.
 'use strict';
 
@@ -146,13 +146,13 @@ function has(words, token) {
  * Searches the index. Every token of the query must match.
  * @param {!Object} index The index, as search_index.py writes it.
  * @param {string} query
- * @return {!Object} The papers whose own record matches (`own`), those that
- *     match together with what they are linked to (`linked`, with the links),
- *     the results and the open questions.
+ * @return {!Object} The models, the papers whose own record matches (`own`),
+ *     those that match together with what they are linked to (`linked`, with
+ *     the links), the results and the open questions.
  */
 function search(index, query) {
   const wanted = tokens(query);
-  const found = {own: [], linked: [], results: [], questions: []};
+  const found = {models: [], own: [], linked: [], results: [], questions: []};
   if (!wanted.length) return found;
   const all = (words) => wanted.every((token) => has(words, token));
   for (const paper of index.papers) {
@@ -166,13 +166,14 @@ function search(index, query) {
     const links = paper.links.filter((link) => all(`${own} ${link.words}`));
     if (links.length) found.linked.push({paper, links});
   }
+  found.models = index.models.filter((model) => all(model.words));
   found.results = index.results.filter((result) => all(result.words));
   found.questions = index.questions.filter((question) => all(question.words));
   return found;
 }
 
 // How many items of each kind the panel shows.
-const PANEL_LIMITS = {papers: 5, results: 3, questions: 3};
+const PANEL_LIMITS = {models: 3, papers: 3, results: 3, questions: 3};
 
 /**
  * Says what the panel under the search box shows for a query.
@@ -186,6 +187,8 @@ const PANEL_LIMITS = {papers: 5, results: 3, questions: 3};
 function panelGroups(index, query) {
   const found = search(index, query);
   const words = index.wording;
+  const models = found.models.map((model) => ({
+    title: model.title, url: model.url, note: model.by}));
   const papers = [
     ...found.own.map(({paper}) => ({
       title: paper.title, url: paper.url, note: paper.by})),
@@ -203,12 +206,13 @@ function panelGroups(index, query) {
   const questions = found.questions.map((question) => ({
     title: question.title, url: question.url, note: question.where}));
   const groups = [
-    ['papers', papers], ['results', results], ['questions', questions],
+    ['models', models], ['papers', papers], ['results', results],
+    ['questions', questions],
   ].filter(([, items]) => items.length).map(([kind, items]) => ({
     kind, count: items.length, items: items.slice(0, PANEL_LIMITS[kind])}));
   return {
     groups,
-    total: papers.length + results.length + questions.length,
+    total: models.length + papers.length + results.length + questions.length,
   };
 }
 
@@ -288,6 +292,7 @@ class Findings {
 
   heading() {
     const numbers = {
+      models: this.found.models.length,
       papers: this.found.own.length + this.found.linked.length,
       results: this.found.results.length,
       questions: this.found.questions.length,
@@ -307,7 +312,7 @@ class Findings {
 
   pills(numbers, total) {
     const kinds = [['', this.words.all, total]];
-    for (const kind of ['papers', 'results', 'questions']) {
+    for (const kind of ['models', 'papers', 'results', 'questions']) {
       if (numbers[kind]) kinds.push([kind, this.words[kind], numbers[kind]]);
     }
     const buttons = kinds.map(([kind, words, number]) => el('button', {
@@ -346,11 +351,16 @@ class Findings {
     return el('p', {class: 'byline'}, ...marked(paper.by, this.wanted));
   }
 
-  ownPaper({paper, fields}) {
-    const facts = paper.facts.map(
+  model(model) {
+    const facts = model.facts.map(
         ([colour, name, words]) =>
-            el('li', {}, badge(name, colour), ' ', words));
-    if (paper.read) facts.push(el('li', {}, badge(paper.read, 'amber')));
+            el('li', {}, badge(name, colour), words ? ` ${words}` : ''));
+    return el(
+        'article', {}, this.title(model), this.byline(model),
+        el('ul', {class: 'plain'}, ...facts));
+  }
+
+  ownPaper({paper, fields}) {
     const where = listing(fields.map((name) => this.words.fields[name]));
     let note = fill(this.words.matched, {fields: where});
     if (paper.cited) {
@@ -358,7 +368,8 @@ class Findings {
     }
     return el(
         'article', {}, this.byline(paper), this.title(paper),
-        el('ul', {class: 'plain'}, ...facts), el('p', {class: 'note'}, note));
+        paper.read ? el('p', {}, badge(paper.read, 'amber')) : '',
+        el('p', {class: 'note'}, note));
   }
 
   link(id) {
@@ -420,8 +431,12 @@ class Findings {
       title,
       el('p', {class: 'note'}, this.container.dataset.note),
     ];
-    const {own, linked, results, questions} = this.found;
+    const {models, own, linked, results, questions} = this.found;
     if (total) parts.push(this.pills(numbers, total));
+    if (models.length) {
+      parts.push(this.part('models', this.words.models, models.length,
+                           ...models.map((item) => this.model(item))));
+    }
     if (own.length) {
       parts.push(this.part('papers', this.words.own, own.length,
                            ...own.map((item) => this.ownPaper(item))));
@@ -442,33 +457,83 @@ class Findings {
   }
 }
 
-/** Shows the cards with a tag, or all of them. */
+/**
+ * Shows the rows of a list with a tag, or the list as it was built: every
+ * row, and the folds closed. A fold opens where a row in it has the tag, and
+ * a fold or a group with no row left to show goes.
+ */
 function filter(listed, show) {
   for (const button of listed.querySelectorAll('[data-show]')) {
     button.setAttribute('aria-pressed', String(button.dataset.show === show));
   }
-  for (const card of listed.querySelectorAll('[data-tags]')) {
-    const tags = card.dataset.tags.split(' ');
-    card.hidden = Boolean(show) && !tags.includes(show);
+  for (const row of listed.querySelectorAll('[data-tags]')) {
+    const tags = row.dataset.tags.split(' ');
+    row.hidden = Boolean(show) && !tags.includes(show);
   }
-  // A group with nothing left to show goes with it.
-  for (const group of listed.querySelectorAll('[data-group]')) {
-    group.hidden = !group.querySelector('[data-tags]:not([hidden])');
+  for (const part of listed.querySelectorAll('[data-fold], [data-group]')) {
+    part.hidden = !part.querySelector('[data-tags]:not([hidden])');
+    if ('fold' in part.dataset) part.open = Boolean(show) && !part.hidden;
   }
 }
 
 /**
- * Starts the filters of a list other than the papers' (`data-filtered`):
- * the questions, by where they stand. `?show=` chooses one at once.
+ * Starts the filters of a list (`data-filtered`): the questions, by where
+ * they stand. `?show=` chooses one at once.
  */
 function startFilters() {
-  const show = new URLSearchParams(location.search).get('show') || '';
+  const wanted = new URLSearchParams(location.search).get('show');
   for (const listed of document.querySelectorAll('[data-filtered]')) {
     for (const button of listed.querySelectorAll('[data-show]')) {
-      button.addEventListener('click', () => filter(listed, button.dataset.show));
+      const show = button.dataset.show;
+      button.addEventListener('click', () => filter(listed, show));
+      if (show && show === wanted) filter(listed, show);
     }
-    filter(listed, show);
   }
+}
+
+/** Opens the folds around the place that the address names. */
+function startFolds() {
+  const open = () => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    const place = id && document.getElementById(id);
+    if (!place) return;
+    let fold = place.closest('details:not([open])');
+    if (!fold) return;
+    for (; fold; fold = place.closest('details:not([open])')) fold.open = true;
+    place.scrollIntoView();
+  };
+  window.addEventListener('hashchange', open);
+  open();
+}
+
+/** Where a part counts as being read: this far down the window. */
+const READING = 0.3;
+
+/** Marks the part that is being read in the contents of the page. */
+function startContents() {
+  const links = new Map();
+  for (const link of document.querySelectorAll('.contents a')) {
+    const part = document.getElementById(link.hash.slice(1));
+    if (part) links.set(part, link);
+  }
+  if (!links.size) return;
+  const mark = () => {
+    let current = null;
+    for (const part of links.keys()) {
+      const {top} = part.getBoundingClientRect();
+      if (top <= innerHeight * READING + 1) current = part;
+    }
+    for (const [part, link] of links) {
+      if (part === current) {
+        link.setAttribute('aria-current', 'true');
+      } else {
+        link.removeAttribute('aria-current');
+      }
+    }
+  };
+  const observer = new IntersectionObserver(
+      mark, {rootMargin: `0px 0px -${100 * (1 - READING)}% 0px`});
+  for (const part of links.keys()) observer.observe(part);
 }
 
 /** The index, fetched at most once for the page. */
@@ -598,7 +663,7 @@ class Panel {
       event.preventDefault();
       this.select(step(this.active, this.options.length, event.key));
     } else if (event.key === 'Enter' && open && this.active >= 0) {
-      // Otherwise Enter sends the form, to the list of papers.
+      // Otherwise Enter sends the form, to the list of models.
       event.preventDefault();
       location.href = this.options[this.active].href;
     } else if (event.key === 'Escape' && open) {
@@ -705,7 +770,19 @@ function startPictures() {
   for (const picture of pictures) observer.observe(picture);
 }
 
-/** Runs the search and the filters of the page that has them. */
+/**
+ * Takes a search along from an old address: the page there leads to the new
+ * one by itself, but without the query.
+ */
+function startMoved() {
+  const moved = document.querySelector('meta[http-equiv="refresh"]');
+  const to = document.querySelector('link[rel="canonical"]');
+  if (moved && to && location.search) {
+    location.replace(to.href + location.search + location.hash);
+  }
+}
+
+/** Runs the search of the page that has it, the list of models. */
 async function start() {
   const query = new URLSearchParams(location.search);
   const wanted = (query.get('q') || '').trim();
@@ -717,10 +794,6 @@ async function start() {
   if (!listed || !container) return;
   const input = document.querySelector('form.search input');
   if (input) input.value = wanted;
-  for (const button of listed.querySelectorAll('[data-show]')) {
-    button.addEventListener('click', () => filter(listed, button.dataset.show));
-  }
-  filter(listed, query.get('show') || '');
   if (!tokens(wanted).length) return;
   container.hidden = false;
   try {
@@ -734,11 +807,15 @@ async function start() {
 }
 
 if (typeof document === 'undefined') {
-  module.exports = {normalise, tokens, search, panelGroups, step, nextTheme};
+  module.exports = {
+    normalise, tokens, search, panelGroups, step, nextTheme, filter};
 } else {
+  startMoved();
   startThemeButton();
   startSlash();
   startFilters();
+  startFolds();
+  startContents();
   startCopyButtons();
   startMenu();
   startAhead();

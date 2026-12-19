@@ -40,7 +40,7 @@ def _numbers(page: str) -> list[str]:
     """Returns the text of each box of numbers of the overview."""
     return [
         _text(box)
-        for box in re.findall(r'<div class="number">.*?</div>', page, re.S)
+        for box in re.findall(r'<a [^>]*class="number".*?</a>', page, re.S)
     ]
 
 
@@ -181,12 +181,13 @@ class InformalTest(fixture.SiteTestCase):
         name = self._add_informal('upper', '3/2', **_APPROVED)
         files = self._files()
         listed = files['results.html']
-        self.assertIn(f'{trust.SECTION}: 1', _text(listed))
-        self.assertIn(trust.LIST_NOTE, _text(listed))
-        # The graded claims are the same as before, and so are the counts
-        # of the overview, but the last: it is one more result that no
-        # person has reviewed.
-        graded = re.compile(r'<h2>Incremental: \d+</h2>')
+        self.assertIn(f'{trust.SECTION} 1 {trust.LIST_NOTE}', _text(listed))
+        # The graded claims are the same as before, and so are the counts of
+        # the overview, but the last: it is one more result that no person has
+        # reviewed.
+        graded = re.compile(
+            r'<section id="(?:incremental|known|ungraded)".*?</section>', re.S)
+        self.assertEqual(len(graded.findall(listed)), 3)
         self.assertEqual(graded.findall(listed),
                          graded.findall(before['results.html']))
         was = _numbers(before['index.html'])
@@ -204,14 +205,15 @@ class InformalTest(fixture.SiteTestCase):
             '1 approved by the agents\' review; of these, 0 proved in Lean '
             'since and 0 contradicted by a proof in Lean since.', overview)
         latest = files['index.html']
-        start = latest.index(wording.LATEST_CLAIMS)
+        start = latest.index(wording.LATEST_RESULTS)
         self.assertNotIn(name, latest[start:])
         self.assertNotIn(name, files['models/toy.html'])
+        self.assertNotIn(name, files['papers/alpha-beta-the-toy-game.html'])
         # Its question lists it below the picture of the bounds, which it
         # does not move.
         question = files[_PAGE]
-        self.assertIn(f'{trust.SECTION}: 1', _text(question))
-        self.assertIn(trust.SECTION_NOTE, _text(question))
+        self.assertIn(f'{trust.SECTION} 1 {trust.SECTION_NOTE}',
+                      _text(question))
         self.assertIn(f'results/{name}.html', question)
         self.assertIn('upper 3/2 · proof checked by agents', _text(question))
         self.assertEqual(
@@ -274,8 +276,9 @@ class InformalTest(fixture.SiteTestCase):
             _text(files['index.html']))
         # The question lists both; the list of results has the rejected one
         # with the rejected results.
-        self.assertIn(f'{trust.SECTION}: 2', _text(files[_PAGE]))
-        self.assertIn(f'{trust.SECTION}: 1', _text(files['results.html']))
+        self.assertIn(f'{trust.SECTION} 2', _text(files[_PAGE]))
+        self.assertIn(f'{trust.SECTION} 1 {trust.LIST_NOTE}',
+                      _text(files['results.html']))
 
     def test_a_person_signs_the_proof_off(self):
         name = self._add_informal('upper',
