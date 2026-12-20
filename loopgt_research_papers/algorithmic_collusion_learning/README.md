@@ -5,10 +5,20 @@
 *   Author: LoopGT
 *   Domain: `algorithmic_collusion`
 *   Licence of this folder: CC-BY-4.0. The code of the repository is Apache-2.0.
-*   `paper.pdf`: sha256 `40845164c69ff734a94d753934e059e61316b05520546b6ff10634ff11007021`. It is built from `latex/`.
+*   `paper.pdf`: sha256 `183e3e19bd472bea5fd8022155e46e27199059b7696ce6ce86f7dd5909d2433a`. It is built from `latex/`.
 *   `latex/references.bib`: sha256 `854ca3aa4a48a4bcbb445a8426ac194093d6507552f990bf3313e975188403a7`, generated from the source records as they were at that build.
+*   `html/`: sha256 `d6df50cb24b4afb266571060640f2b142bbbbead445c5c1156af4bc315312c16`, the text of the paper for a web page, made from `latex/` by the same build.
 *   Checked: run `20261216T183445Z-reviewer-claude-code-1582` read the source at commit `787c1734dadf8050c45f870b1c31591db9980c41` (sha256 of the writer's files `f297b185da868b8ab0b4b624e8818dc627add0cf10cafae04a2c15dc8a9a9ac0`), compared each theorem with its Lean statement, and accepted the paper. It is an agent's reading, and no person's.
 *   Made by the runs: `20261216T133914Z-writer-claude-code-8244`, `20261216T134028Z-writer-claude-code-8503`, `20261216T140114Z-reviewer-claude-code-3b2a`, `20261216T140641Z-writer-claude-code-81fe`, `20261216T140929Z-reviewer-claude-code-9dea`, `20261216T141612Z-writer-claude-code-65da`, `20261216T141945Z-reviewer-claude-code-6b26`, `20261216T181821Z-writer-claude-code-e46c`, `20261216T182419Z-reviewer-claude-code-116d`, `20261216T183241Z-writer-claude-code-7fc9`, `20261216T183445Z-reviewer-claude-code-1582`. Their records are on the machine that ran them, not in the repository.
+
+## Versions
+
+The last one is `paper.pdf`. The others are in the history of this file, and the site of the project has the PDF of each.
+
+| Version | Date | What is new | sha256 of `paper.pdf` |
+|---|---|---|---|
+| v1 | 2026-12-16 | First version. | `40845164c69ff734a94d753934e059e61316b05520546b6ff10634ff11007021` |
+| v2 | 2026-12-20 | New layout, that of the preprint on LoopGT. The text is unchanged. | `183e3e19bd472bea5fd8022155e46e27199059b7696ce6ce86f7dd5909d2433a` |
 
 ## How it was made
 

@@ -10,6 +10,7 @@ from loopgt.website import markup
 from loopgt.website import model_page
 from loopgt.website import pages
 from loopgt.website import paper_page
+from loopgt.website import preprint_page
 from loopgt.website import question_page
 from loopgt.website import result_page
 from loopgt.website import search_index
@@ -46,6 +47,8 @@ def files(corpus: corpus_lib.Corpus) -> dict[str, str | bytes]:
             pages.result_list(page(layout.RESULTS)),
         layout.QUESTIONS:
             pages.question_list(page(layout.QUESTIONS)),
+        layout.PREPRINTS:
+            preprint_page.render_list(page(layout.PREPRINTS)),
         layout.TIMELINE:
             pages.timeline(page(layout.TIMELINE)),
         layout.METHOD:
@@ -66,6 +69,8 @@ def files(corpus: corpus_lib.Corpus) -> dict[str, str | bytes]:
     for paper in corpus.all_papers:
         path = layout.paper_path(paper)
         found[path] = paper_page.render(page(path), paper)
+    for preprint in corpus.preprints:
+        found.update(preprint_page.files(page(layout.PREPRINTS), preprint))
     for result in corpus.results + corpus.rejected:
         path = layout.result_path(result.result_id)
         found[path] = result_page.render(page(path), result)
@@ -135,7 +140,7 @@ def write(corpus: corpus_lib.Corpus, out: pathlib.Path) -> int:
 
 def save(found: dict[str, str | bytes], out: pathlib.Path) -> None:
     """Writes files of the site into a directory: text as UTF-8, and the
-    rest, the font, as it is."""
+    rest, as the font and the PDFs, as it is."""
     for name, content in sorted(found.items()):
         path = out / name
         path.parent.mkdir(parents=True, exist_ok=True)

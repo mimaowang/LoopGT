@@ -116,7 +116,8 @@ lakefile.toml      Lean package configuration (with lean-toolchain)
 registry/          human-approved literature axioms (L3)
 results/           one directory per candidate result
 loopgt_research_papers/
-                   papers that LoopGT wrote about its results
+                   papers that LoopGT wrote about its results, with
+                   every version listed; the site shows them as Preprints
 ci/                checks that decide whether a pull request is acceptable
 .github/           workflows, CODEOWNERS, branch rulesets
 docs/              quickstart, domain packs, architecture, agents, review

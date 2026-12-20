@@ -1634,7 +1634,9 @@ fixed order, so no Orchestrator is asked. `paper.pdf` is an article for
 peer review: it is about game theory, and one footnote of its title says
 that LoopGT obtained it and cites the preprint on LoopGT. What a reader of
 the repository relies on, the Lean theorem and the levels of each result, is
-in the `README.md` beside it, which code alone writes from the records.
+in the `README.md` beside it, which code alone writes from the records. The
+site shows each paper in its section *Preprints*, with its abstract, its
+text as a web page and the PDF of every version.
 
 *   **What a paper may cover.** A result of one domain with the trust
     level L1, since the footnote of a paper says that Lean proved its
@@ -1705,7 +1707,10 @@ in the `README.md` beside it, which code alone writes from the records.
     version after those on `origin/main`. `auto-writeup --update` takes what
     its Comparator said, where that can stand in a README. The gate holds
     the list to growing by one version in a pull request (`docs/ci.md`,
-    "Source records").
+    "Source records"). On the site a paper has a number, the month in which
+    it came to `main` and its place in that month, as `loopgt:2612.0001`;
+    `pdf/2612.0001.pdf` is its last version and `pdf/2612.0001v1.pdf` its
+    first, which the site takes from the history of `main` by its sha256.
 *   **The build.** Two runs of TeX that share one PDF and nothing else.
     The first typesets a temporary copy of the plain `.tex` and `.bib`
     files of `latex/` and of its style: `pdflatex`, `bibtex`, `pdflatex`

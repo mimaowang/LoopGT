@@ -174,6 +174,11 @@ class Repository:
 
     def show(self, revision: str, path: str) -> str | None:
         """Returns a file's text at a revision, or None if it is absent."""
+        content = self.read(revision, path)
+        return None if content is None else content.decode('utf-8', 'replace')
+
+    def read(self, revision: str, path: str) -> bytes | None:
+        """Returns a file's bytes at a revision, or None if it is absent."""
         if self._blobs is None:
             # pylint: disable-next=consider-using-with
             self._blobs = subprocess.Popen(['git', 'cat-file', '--batch'],
@@ -187,5 +192,5 @@ class Repository:
             size = int(header.split()[-1])
             content = self._blobs.stdout.read(size + 1)[:-1]
             if header.split()[1] == 'blob':
-                return content.decode('utf-8', 'replace')
+                return content
         return None

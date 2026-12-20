@@ -158,18 +158,6 @@ _INPUT = re.compile(
 _BARE_INPUT = re.compile(r'\\input\s+[^\s{\\]')
 _BIB_KEY = re.compile(r'^@[A-Za-z]+\{([^,\s]+),', re.M)
 
-# Transitional: the papers that were built before the style and the versions,
-# the sha256 of the frame of each by that of its PDF. It goes when they are
-# built again.
-EARLIER = {
-    '976c394ce7aa4582462601d175a64846329139c3a336555cb2b0e5b6b09be15d':
-        '38b7801b5b4fe9e82906133b975c390cfaab2b871275646f5ff17b8fdd6129f3',
-    'fb15cc02cd9009749ccc145bd93ea9cdc83a7378cf4e5055f1ec5e0ddc892ae7':
-        'e16082008340f88f14cf6daa6f7fab40116a3305fbe2a89f13cb3f0579edaf1c',
-    '40845164c69ff734a94d753934e059e61316b05520546b6ff10634ff11007021':
-        '4232e86b67f166c621f40676d7094ed755627ead1e69fcd1c72d6f59c97dcdd1',
-}
-
 
 def _command(name: str) -> tuple[str, re.Pattern]:
     return '\\' + name, re.compile(r'\\' + name + r'(?![A-Za-z])')
@@ -900,13 +888,6 @@ def _web_problems(top: pathlib.Path, facts: Facts) -> list[str]:
     ]
 
 
-def _is_earlier(top: pathlib.Path, facts: Facts) -> bool:
-    """Whether a paper is one of ``EARLIER`` as it was built."""
-    frame = top / LATEX_DIR / MAIN_NAME
-    return (not facts.versions and frame.is_file() and
-            EARLIER.get(facts.sha256) == sha256(frame))
-
-
 def _source_problems(top: pathlib.Path, facts: Facts) -> list[str]:
     """The frame is the generated one, and the writer's files are in their
     form and are what the verifier read."""
@@ -915,12 +896,9 @@ def _source_problems(top: pathlib.Path, facts: Facts) -> list[str]:
         keys = bib_keys(
             (top / LATEX_DIR / BIB_NAME).read_text(encoding='utf-8'))
         frame = (top / LATEX_DIR / MAIN_NAME).read_text(encoding='utf-8')
-        if _is_earlier(top, facts):
-            look, generated = writeup_frame.style(), frame
-        else:
-            look = (top / LATEX_DIR /
-                    writeup_frame.STYLE_NAME).read_text(encoding='utf-8')
-            generated = writeup_frame.frame_tex(facts.title, facts.date)
+        look = (top / LATEX_DIR /
+                writeup_frame.STYLE_NAME).read_text(encoding='utf-8')
+        generated = writeup_frame.frame_tex(facts.title, facts.date)
     except (OSError, UnicodeDecodeError, WriteupError) as error:
         return [
             str(error) if isinstance(error, WriteupError) else
@@ -968,10 +946,8 @@ def paper_problems(root: pathlib.Path, name: str) -> list[str]:
         wrong.append(
             f'{README_NAME} is not what the records give: build the paper '
             f'again with `python -m loopgt build-writeup {name}`')
-    if not _is_earlier(top, facts):
-        wrong += _version_problems(facts)
-    return (wrong + _hash_problems(top, facts) + _web_problems(top, facts) +
-            _source_problems(top, facts))
+    return (wrong + _version_problems(facts) + _hash_problems(top, facts) +
+            _web_problems(top, facts) + _source_problems(top, facts))
 
 
 def problems(root: pathlib.Path) -> list[str]:

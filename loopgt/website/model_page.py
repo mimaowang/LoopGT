@@ -23,6 +23,7 @@ from loopgt.website.markup import el
 from loopgt.website.markup import join
 from loopgt.website import models
 from loopgt.website import paper_page
+from loopgt.website import preprint_page
 from loopgt.website import runs
 from loopgt.website import wording
 
@@ -357,7 +358,8 @@ def render(page: layout.Page, model: models.Model) -> str:
     ]
     return page.render(model.short_title,
                        _head(page, model),
-                       layout.columns(parts,
-                                      paper_page.yours() if source else None),
+                       layout.columns(
+                           parts, preprint_page.about_model(page, model.name),
+                           paper_page.yours() if source else None),
                        description=model.title,
                        current=wording.MODELS)

@@ -51,8 +51,9 @@ def pull_requests_url(words: str) -> str:
 
 # Sections, in the order of the navigation, with the page of each: home,
 # the loop's order, then how it works. The footer leads to the timeline,
-# the right of the header to the page for agents. The papers have no section
-# of their own: each is named where it is the source of a model or is cited.
+# the right of the header to the page for agents. The papers of others have no
+# section of their own: each is named where it is the source of a model or is
+# cited. Those that the agents wrote are the preprints.
 HOME = 'Home'
 MODELS = 'Models'
 PAPERS = 'Papers'
@@ -60,12 +61,14 @@ PAPERS_ON_RECORD = 'Papers on record'
 RESULTS = 'Results'
 QUESTIONS = 'Open questions'
 TIMELINE = 'Timeline'
+PREPRINTS = 'Preprints'
 METHOD = 'Method'
 SECTIONS = (
     (HOME, 'index.html'),
     (MODELS, 'models.html'),
     (QUESTIONS, 'questions.html'),
     (RESULTS, 'results.html'),
+    (PREPRINTS, 'preprints.html'),
     (METHOD, 'method.html'),
 )
 # The pages that a list of the site's pages names.
@@ -621,41 +624,6 @@ def cite(label: str) -> str:
     """Returns how to cite a question: the site's name and its number."""
     return f'{SITE_NAME} {label}'
 
-
-# The words of the page that shows what a search found (``static/site.js``).
-SEARCH_WORDS = {
-    'all': FILTER_ALL,
-    'allFound': 'All that matches "{query}"',
-    'cited': 'Cited by {number}.',
-    'fields': {
-        'authors': 'the authors',
-        'title': 'the title',
-        'venue': 'the venue or the year',
-    },
-    'inModel': 'Source of the model.',
-    'inResult': 'In that result: ',
-    'linked': 'Papers matched through a linked result',
-    'through': 'Through ',
-    'linkedModel': ('Their own records do not contain the words. They are the '
-                    'source of the model '),
-    'linkedResult': ('Their own records do not contain the words. They are '
-                     'cited by the result '),
-    'also': 'Also through ',
-    'match': ['{counts} matches "{query}"', '{counts} match "{query}"'],
-    'matched': 'Matched in {fields}.',
-    'none': 'Nothing matches "{query}"',
-    'models': MODELS,
-    'nouns': {
-        'models': ['model', 'models'],
-        'papers': ['paper', 'papers'],
-        'questions': ['open question', 'open questions'],
-        'results': ['result', 'results'],
-    },
-    'own': 'Papers whose own record matches',
-    'papers': PAPERS,
-    'questions': QUESTIONS,
-    'results': RESULTS,
-}
 
 # The page of a result.
 STATEMENT_FILE = 'The statement file'

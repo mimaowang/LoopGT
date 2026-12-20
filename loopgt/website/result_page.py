@@ -15,6 +15,8 @@ from loopgt.website.markup import el
 from loopgt.website.markup import join
 from loopgt.website import models
 from loopgt.website import notation
+from loopgt.website import preprint_page
+from loopgt.website import preprint_wording
 from loopgt.website import relations
 from loopgt.website import results
 from loopgt.website import runs
@@ -326,6 +328,8 @@ def _verification(page: layout.Page, result: results.Result) -> markup.Html:
         (wording.SEALED_AT, sealed),
         (wording.RECHECK, _check(result, history.RECHECKED)),
         (wording.CORRECTION, _check(result, history.CORRECTED)),
+        (preprint_wording.WRITTEN_UP,
+         preprint_page.written_up(page, result.result_id)),
     ]
     return layout.section(wording.VERIFICATION,
                           layout.definitions(rows),
