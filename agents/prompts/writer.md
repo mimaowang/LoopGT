@@ -27,8 +27,9 @@ comes back to you in the task of the next draft.
     `contains_result`, or in its `note`), the paper names that source
     where it states or discusses the theorem, says what the source has and
     what the theorem adds, and claims no more than that as its own.
-*   `latex/main.tex`, the frame of the paper, and `latex/references.bib`.
-    Both are generated: do not change them.
+*   `latex/main.tex`, the frame of the paper, `latex/loopgt.sty`, its
+    style, and `latex/references.bib`. All three are generated: do not
+    change them.
 *   The last draft and what was said of it, by the verifier or by a person
     who read it, if the task has a section on it. Change what it asks, and
     leave alone what passed.
@@ -59,9 +60,9 @@ long, which they read with `\input{<file>}`:
 
 The frame sets the title with its footnote, the author and the list of
 references, and reads your files. It has the packages `amsmath`,
-`amssymb`, `amsthm`, `mathtools`, `bm`, `array`, `booktabs`, `multirow`,
-`caption`, `enumitem`, `tikz`, `pgfplots`, `needspace`, `url` and
-`hyperref`, and the environments `theorem`, `lemma`, `proposition`,
+`amsthm`, `mathtools`, `bm`, `array`, `booktabs`, `multirow`, `caption`,
+`enumitem`, `tikz`, `pgfplots`, `needspace`, `url` and `hyperref`, the
+symbols of `amssymb`, and the environments `theorem`, `lemma`, `proposition`,
 `corollary`, `definition`, `example` and `remark`, each numbered by itself
 from 1, and `proof`. It also sets the colour of citations and addresses.
 Your files hold no `\documentclass`, `\title`, `\author`, `\date`,
@@ -74,6 +75,10 @@ Your files hold no `\documentclass`, `\title`, `\author`, `\date`,
     exposition is proved on the page, in an environment of that name.
     Every other label is yours to name.
 *   Cite with `\cite{<key>}`, from the keys of the task alone.
+*   The text is also made into a web page, with the same numbers. So a
+    picture is a `tikzpicture` and a table a `tabular`, and the text uses
+    plain LaTeX for the rest: no boxes, no columns, nothing that is placed
+    by hand.
 *   Your files read each other only, and run nothing: no `\write18`, no
     `\includegraphics`, no file from outside `latex/`, no `\makeatletter`,
     no `\csname`, no `filecontents`, no `\today`. These hold for a comment

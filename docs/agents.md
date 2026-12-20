@@ -1624,6 +1624,7 @@ python -m loopgt auto-writeup <d> <name> --results <id> <id> --title "..." \
 python -m loopgt auto-writeup <d> <name> --notes <file> --deliver pr  # revise it as a person asks
 python -m loopgt auto-writeup <d> <name> --update --deliver pr  # its new version, after new results
 python -m loopgt build-writeup <name>                   # build it again; no agent
+python -m loopgt build-writeup <name> --changes "..."   # a new version; no agent
 ```
 
 The last step of the loop: results that the ledger holds are written up
@@ -1631,9 +1632,9 @@ as a paper, in `loopgt_research_papers/<name>/`. `auto-writeup` is a task
 of the executor ("Actions, the executor and the Orchestrator") with a
 fixed order, so no Orchestrator is asked. `paper.pdf` is an article for
 peer review: it is about game theory, and one footnote of its title says
-that LoopGT obtained it and cites the preprint on LoopGT. What a reader of the repository relies on, the
-Lean theorem and the levels of each result, is in the `README.md` beside
-it, which code alone writes from the records.
+that LoopGT obtained it and cites the preprint on LoopGT. What a reader of
+the repository relies on, the Lean theorem and the levels of each result, is
+in the `README.md` beside it, which code alone writes from the records.
 
 *   **What a paper may cover.** A result of one domain with the trust
     level L1, since the footnote of a paper says that Lean proved its
@@ -1676,9 +1677,13 @@ it, which code alone writes from the records.
     merges. Its README names the runs of every version. `--notes` with
     `--update` are notes on the published text, and need no new result.
 *   **What code writes.** `latex/main.tex`, the frame: the class and the
-    packages, the colour of citations and addresses, the title with the
-    footnote on how the paper was made, the author "LoopGT", and the
-    theorem environments. It reads the writer's
+    packages, the title with the footnote on how the paper was made, the
+    author "LoopGT", the date of the version, and the theorem environments.
+    The look is that of the preprint on LoopGT: the frame loads its style,
+    `latex/loopgt.sty`, a copy of
+    `loopgt/records/templates/writeup/loopgt.sty`. A change of the style or
+    of the frame leaves every paper out of date, so it comes with a new
+    version of each. The frame reads the writer's
     `macros.tex`, `abstract.tex` and `body.tex` only after the title is
     typeset, so no command of theirs decides what the title, the author
     and the footnote are. `latex/references.bib`,
@@ -1688,13 +1693,25 @@ it, which code alone writes from the records.
     the preprint, the last entry. And `README.md`: how the
     paper was made, the table of what each theorem rests on, with the
     number of the theorem in the text, its Lean theorem, its file, its
-    trust level and its review level, the hashes of the PDF and of the
-    bibliography, the verifier's run and the commit that it read.
+    trust level and its review level, the hashes of the PDF, of the
+    bibliography and of the web text, the versions, the verifier's run and
+    the commit that it read.
+*   **Versions.** A paper changes after it is published, and what was
+    published stays. The `README.md` lists every version with its date,
+    what is new in it and the sha256 of its PDF; the last one is
+    `paper.pdf`, and its first page has the date. A build that gives the PDF
+    of the last version adds none. One that gives another PDF fails, unless
+    `--changes` says in one line what is new: then the PDF becomes the
+    version after those on `origin/main`. `auto-writeup --update` takes what
+    its Comparator said, where that can stand in a README. The gate holds
+    the list to growing by one version in a pull request (`docs/ci.md`,
+    "Source records").
 *   **The build.** Two runs of TeX that share one PDF and nothing else.
     The first typesets a temporary copy of the plain `.tex` and `.bib`
-    files of `latex/`: `pdflatex`, `bibtex`, `pdflatex` twice. The second
-    typesets, elsewhere, a source that code wrote: the pages of that PDF,
-    taken in as pages, with the colour of the links and without the links. The writer's TeX does not run in it, so no command
+    files of `latex/` and of its style: `pdflatex`, `bibtex`, `pdflatex`
+    twice. The second typesets, elsewhere, a source that code wrote: the
+    pages of that PDF, taken in as pages, with the colour of the links and
+    without the links. The writer's TeX does not run in it, so no command
     of the text can change the PDF's author, or what the PDF does when it
     is opened. Of the first run the README takes one thing, the number of
     each theorem, and only if it is a number, as 2, 1.3 or A.1. TeX runs
@@ -1706,10 +1723,25 @@ it, which code alone writes from the records.
     same file, byte for byte. No `latexmk` and no `biber` run:
     the first reads configuration files that are code, the second reads
     and writes where it is told. A run that does not end is stopped with
-    everything it started. The build needs `pdflatex` and `bibtex` of a
-    TeX distribution with `hyperref`, `pdfpages` and the Latin Modern
-    fonts, and `pdfinfo` and `pdftotext` from Poppler; nothing in CI
-    builds a paper.
+    everything it started. The build needs `pdflatex`, `latex`, `bibtex`
+    and `tex4ht` of a TeX distribution with `hyperref`, `pdfpages`,
+    `standalone` and the fonts XCharter, newtx, Source Sans Pro and Latin
+    Modern, and `pdfinfo`, `pdftotext` and `pdftocairo` from Poppler;
+    nothing in CI builds a paper.
+*   **The web text.** The same build makes `html/`, the text of the paper
+    for a web page, with its figures (`loopgt/pipelines/writeup_web.py`).
+    TeX reads the source there too: `latex` with the package `tex4ht`, then
+    the program `tex4ht`, which writes the formulas as MathML; each figure
+    is typeset by itself, in the fonts of the PDF, and becomes an SVG file.
+    A DVI file can tell `tex4ht` to open a file or to run a command, so code
+    reads it first and lets a few harmless kinds of instructions pass, and
+    `t4ht`, which would run the commands, never runs. What `tex4ht` wrote is
+    written anew from the elements and classes that
+    `loopgt/records/webtext.py` lists, and `status` and the site check it
+    against the same list. Every number has to be the one of the PDF. A
+    source that does not pass has no web text: the command says why, and the
+    paper has its PDF alone. The web text has the look of the site, not that
+    of the PDF.
 *   **What code checks of a draft.** The form of the writer's files: the
     three are there, and hold nothing of the frame, such as `\title` or
     `\author`; they read each other only; each covered result has
@@ -1762,15 +1794,17 @@ it, which code alone writes from the records.
     verifier is an agent: below the review level `human` no result of the
     paper is final, and its README says so.
 *   **Afterwards.** `python -m loopgt status` compares every paper with
-    the records: the README with what the records give now, the PDF and
-    the bibliography with their hashes in the README, the writer's files
-    with what the verifier read, and the form of the source. A result
+    the records: the README with what the records give now, the PDF, the
+    bibliography and the web text with their hashes in the README, the PDF
+    with the last version, the writer's files with what the verifier read,
+    the frame and the style with what code writes, and the form of the
+    source. A result
     whose level or status changed leaves its paper out of date, and
     `build-writeup <name>` brings it up to date: the bibliography, the
     PDF and the README, with no agent. A new source record alone does not:
     the bibliography is the one of the build. A source corrected by hand
-    is built the same way, and the README then says that no verifier has
-    accepted it.
+    is built the same way, with `--changes`, and the README then says that
+    no verifier has accepted it.
 *   **Exit.** 0 once the paper is delivered; 1 otherwise.
 
 ### Informal provers on one challenge

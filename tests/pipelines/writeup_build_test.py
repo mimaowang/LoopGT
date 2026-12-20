@@ -1,11 +1,13 @@
 """Tests for loopgt.pipelines.writeup_build: the build of a paper and the
 check of its PDF.
 
-``Tools`` stands in for pdflatex, bibtex, pdfinfo and pdftotext.
+``Tools`` stands in for pdflatex, bibtex, pdfinfo and pdftotext, and makes
+no web text: ``latex`` writes no file.
 ``RealBuildTest`` runs the real ones where the machine has them.
 """
 
 import hashlib
+import io
 import os
 import pathlib
 import re
@@ -14,7 +16,10 @@ import unicodedata
 import unittest
 from unittest import mock
 
+from loopgt.pipelines import tex_run
 from loopgt.pipelines import writeup_build
+from loopgt.records import webtext
+from loopgt.records import writeup_frame
 from loopgt.records import writeups
 from tests import fake_repo
 from tests.records import writeups_test
@@ -23,10 +28,11 @@ RESULT = writeups_test.RESULT
 NAME = writeups_test.NAME
 TITLE = writeups_test.TITLE
 # The footnote as a paper prints it, with the number of the preprint.
-NOTE = ' [12]'.join(writeups.NOTE)
+NOTE = ' [12]'.join(writeup_frame.NOTE)
 # The files of the source of the test's paper.
 SOURCE = [
-    'abstract.tex', 'body.tex', 'macros.tex', 'main.tex', 'references.bib'
+    'abstract.tex', 'body.tex', 'loopgt.sty', 'macros.tex', 'main.tex',
+    'references.bib'
 ]
 
 
@@ -57,7 +63,7 @@ class Tools:
         self.bibtex = 0
         self.number = None
         self.aux = ''
-        self.author = writeups.AUTHOR
+        self.author = writeup_frame.AUTHOR
         self.script = False
         self.text = None
         self.calls = []
@@ -323,7 +329,7 @@ class TextTest(_Paper):
         for pages in ((TITLE,
                        NOTE), (TITLE + NOTE.replace('Chi Zhao', 'nobody'),),
                       (TITLE + NOTE[:200],
-                       NOTE[200:]), (TITLE + ''.join(writeups.NOTE),)):
+                       NOTE[200:]), (TITLE + ''.join(writeup_frame.NOTE),)):
             with self.subTest(pages=pages):
                 found, = self.problems(*pages)
                 self.assertIn(
@@ -352,10 +358,16 @@ class TextTest(_Paper):
 class WriteTest(_Paper):
     """A paper's folder, brought up to date."""
 
-    def write(self, **fields) -> writeups.Facts:
+    def setUp(self):
+        super().setUp()
+        patcher = mock.patch('sys.stderr', new_callable=io.StringIO)
+        self.errors = patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def write(self, changes: str = '', **fields) -> writeups.Facts:
         """Builds the folder of the test's paper again."""
         return writeup_build.write(self.root, writeups_test.facts(**fields),
-                                   self.tools, {})
+                                   self.tools, {}, changes, '2026-12-20')
 
     def test_the_folder_passes_the_ledger(self):
         written = self.write()
@@ -411,7 +423,10 @@ class WriteTest(_Paper):
         path = self.latex / writeups.MAIN_NAME
         path.write_text('A frame of another kind.\n')
         self.write()
-        self.assertEqual(path.read_text(), writeups.frame_tex(TITLE))
+        self.assertEqual(path.read_text(),
+                         writeup_frame.frame_tex(TITLE, '2026-12-20'))
+        self.assertEqual((self.latex / writeup_frame.STYLE_NAME).read_text(),
+                         writeup_frame.style())
 
     def test_a_result_that_can_no_longer_be_covered(self):
         writeups_test.write_result(self.root, status='rejected')
@@ -420,6 +435,7 @@ class WriteTest(_Paper):
             self.write()
 
     def test_a_paper_is_built_again_from_its_readme(self):
+        self.write()
         writeups_test.write_result(self.root, status='approved')
         self.assertTrue(writeups.paper_problems(self.root, NAME))
         written = writeup_build.rebuild(self.root, NAME, self.tools, {})
@@ -427,6 +443,54 @@ class WriteTest(_Paper):
         self.assertEqual(writeups.paper_problems(self.root, NAME), [])
         self.assertIn('| approved |',
                       (self.top / writeups.README_NAME).read_text())
+
+    def test_the_first_build_is_the_first_version(self):
+        written = self.write()
+        self.assertEqual(written.versions, (writeups.Version(
+            '2026-12-20', written.sha256, writeups.FIRST_VERSION),))
+        # The same PDF is no new version, whatever is said of it.
+        again = self.write(versions=written.versions)
+        self.assertEqual(again.versions, written.versions)
+
+    def test_another_pdf_is_a_new_version_and_says_what_is_new(self):
+        first = self.write()
+        before = (self.top / writeups.PDF_NAME).read_bytes()
+        readme = (self.top / writeups.README_NAME).read_text()
+        self.change('at most $2$', 'at most $3$')
+        with self.assertRaisesRegex(writeup_build.BuildError,
+                                    'say with --changes what is new'):
+            writeup_build.rebuild(self.root, NAME, self.tools, {})
+        self.assertEqual((self.top / writeups.PDF_NAME).read_bytes(), before)
+        self.assertEqual((self.top / writeups.README_NAME).read_text(), readme)
+        with self.assertRaisesRegex(writeup_build.BuildError, 'is one line'):
+            writeup_build.rebuild(self.root, NAME, self.tools, {}, 'A | B')
+        second = writeup_build.rebuild(self.root, NAME, self.tools, {},
+                                       'The bound is 3.')
+        self.assertEqual(second.versions[0], first.versions[0])
+        self.assertEqual([version.changes for version in second.versions],
+                         [writeups.FIRST_VERSION, 'The bound is 3.'])
+        self.assertEqual(second.versions[-1].sha256, second.sha256)
+        self.assertEqual(writeups.paper_problems(self.root, NAME), [])
+        # Built again before its merge, it is still the second version.
+        self.change('at most $3$', 'at most $4$')
+        third = writeup_build.rebuild(self.root,
+                                      NAME,
+                                      self.tools, {},
+                                      'The bound is 4.',
+                                      published=first.versions)
+        self.assertEqual([version.changes for version in third.versions],
+                         [writeups.FIRST_VERSION, 'The bound is 4.'])
+
+    def test_a_paper_without_a_web_text_keeps_its_pdf(self):
+        folder = self.top / webtext.DIR
+        folder.mkdir()
+        (folder / webtext.TEXT_NAME).write_text('The text of before.')
+        written = self.write()
+        self.assertEqual(written.web, '')
+        self.assertFalse(folder.exists())
+        self.assertIn('NO WEB TEXT of toy_bound: latex wrote no DVI file',
+                      self.errors.getvalue())
+        self.assertEqual(writeups.paper_problems(self.root, NAME), [])
 
     def test_a_folder_without_a_readme_is_not_built(self):
         (self.top / writeups.README_NAME).unlink()
@@ -436,7 +500,7 @@ class WriteTest(_Paper):
 
 
 @unittest.skipIf(writeup_build.missing_tools(),
-                 'pdflatex, bibtex, pdfinfo or pdftotext is not installed')
+                 'TeX, tex4ht or the tools of Poppler are not installed')
 class RealBuildTest(_Paper):
     """The build with the machine's own TeX."""
 
@@ -470,7 +534,9 @@ class RealBuildTest(_Paper):
         return re.findall(r'<word .*</word>', words), text
 
     def test_the_paper_is_built_and_says_who_wrote_it(self):
-        written = writeup_build.write(self.root, writeups_test.facts())
+        written = writeup_build.write(self.root,
+                                      writeups_test.facts(),
+                                      today='2026-12-20')
         pdf = self.top / writeups.PDF_NAME
         self.assertTrue(pdf.read_bytes().startswith(b'%PDF-'))
         self.assertEqual(written.numbers, {RESULT: '1'})
@@ -483,9 +549,12 @@ class RealBuildTest(_Paper):
         self.assertRegex(record, r'(?m)^Author:\s+LoopGT$')
         self.assertRegex(record, r'(?m)^Title:\s+' + TITLE + '$')
         self.assertRegex(record, r'(?m)^Pages:\s+1$')
-        # The paper starts with its title, and has the one footnote.
-        self.assertTrue(pages[0].startswith('A better bound for the toy model'),
-                        pages[0])
+        # Above the title are the site's address and the date, and the paper
+        # has the one footnote.
+        top, _, _ = pages[0].partition('A better bound for the toy model')
+        self.assertEqual(
+            top.split(),
+            ['https://loopgt.zhaochi.net', '20', 'December', '2026'])
         self.assertIn('The LoopGT harness was built by Chi Zhao',
                       ' '.join(pages[0].split()))
         self.assertIn('A. Smith', pages[0])
@@ -494,8 +563,14 @@ class RealBuildTest(_Paper):
         self.assertIn('[2] Chi Zhao. LoopGT: A Discovery Loop',
                       ' '.join(pages[0].split()))
         # The same source and the same records give the same PDF.
-        again = writeup_build.write(self.root, writeups_test.facts())
-        self.assertEqual(again.sha256, written.sha256)
+        again = writeup_build.write(self.root, written)
+        self.assertEqual(again, written)
+        # The text for the web says the same, with the same number.
+        text = (self.top / webtext.DIR / webtext.TEXT_NAME).read_text()
+        self.assertEqual(webtext.problems(text), [])
+        self.assertIn('<section class="statement" id="theorem-1">', text)
+        self.assertIn('We bound the ratio of the toy model.',
+                      webtext.abstract(text))
 
     def test_a_name_that_begins_with_an_accent_is_sorted_by_its_surname(self):
         records = [
@@ -587,7 +662,7 @@ class RealBuildTest(_Paper):
 
     def test_tex_that_does_not_end_is_stopped(self):
         self.change(r'\section', '\\loop\\iftrue\\repeat\n\\section')
-        with mock.patch.object(writeup_build, 'TIMEOUT', 2):
+        with mock.patch.object(tex_run, 'TIMEOUT', 2):
             with self.assertRaisesRegex(writeup_build.BuildError,
                                         'no end after 2 seconds'):
                 self.build()
@@ -598,7 +673,7 @@ class RunnerTest(fake_repo.TestCase):
 
     def test_a_tool_and_what_it_started_go_when_the_time_is_up(self):
         script = 'sleep 60 & echo $! > child; wait'
-        with mock.patch.object(writeup_build, 'TIMEOUT', 1):
+        with mock.patch.object(tex_run, 'TIMEOUT', 1):
             code, said = writeup_build.run_subprocess(['sh', '-c', script],
                                                       self.root, os.environ)
         self.assertEqual((code, said), (124, 'sh: no end after 1 seconds'))

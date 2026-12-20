@@ -5,7 +5,11 @@ import dataclasses
 import json
 import pathlib
 import unittest
+from unittest import mock
 
+from loopgt.records import tex_text
+from loopgt.records import webtext
+from loopgt.records import writeup_frame
 from loopgt.records import writeups
 from tests import fake_repo
 
@@ -27,6 +31,7 @@ TEXTS = {
 # In two parts: the gate takes a file for a PDF that holds the magic
 # bytes near its start.
 PDF = b'%' + b'PDF-1.5 a paper\n'
+DATE = '2026-12-11'
 
 
 def write_result(root: pathlib.Path, status: str = 'verified', **fields):
@@ -54,6 +59,13 @@ def make_repo(root: pathlib.Path, sealed: bool = True) -> None:
             fake_repo.hand_seal(root, unit)
 
 
+def version(digest: str,
+            changes: str = writeups.FIRST_VERSION,
+            date: str = DATE) -> writeups.Version:
+    """A version of the test's paper, by the sha256 of its PDF."""
+    return writeups.Version(date, digest, changes)
+
+
 def facts(**fields) -> writeups.Facts:
     """The facts of the README of the test's paper."""
     return writeups.Facts(name=NAME,
@@ -69,16 +81,25 @@ def write_paper(root: pathlib.Path, body: str = BODY, **fields):
     top = root / writeups.folder(NAME)
     latex = top / writeups.LATEX_DIR
     latex.mkdir(parents=True, exist_ok=True)
-    (latex / writeups.MAIN_NAME).write_text(writeups.frame_tex(TITLE))
+    (latex / writeups.MAIN_NAME).write_text(writeup_frame.frame_tex(
+        TITLE, DATE))
+    (latex / writeup_frame.STYLE_NAME).write_text(writeup_frame.style())
     for name, text in {**TEXTS, 'body.tex': body}.items():
         (latex / name).write_text(text)
     bib, _ = writeups.bibliography(writeups.records(root, 'toy', [RESULT]))
     (latex / writeups.BIB_NAME).write_text(bib)
     (top / writeups.PDF_NAME).write_bytes(PDF)
-    found = facts(numbers={RESULT: '1'},
-                  sha256=writeups.sha256(top / writeups.PDF_NAME),
-                  bibliography=writeups.sha256(latex / writeups.BIB_NAME),
-                  **fields)
+    digest = writeups.sha256(top / writeups.PDF_NAME)
+    found = facts(
+        **{
+            'numbers': {
+                RESULT: '1'
+            },
+            'sha256': digest,
+            'bibliography': writeups.sha256(latex / writeups.BIB_NAME),
+            'versions': (version(digest),),
+            **fields
+        })
     rows, _ = writeups.rows(root, 'toy', [RESULT])
     (top / writeups.README_NAME).write_text(writeups.readme(rows, found))
     return found
@@ -141,7 +162,7 @@ class GeneratedTest(_Repo):
     """What code writes of a paper: its frame and its bibliography."""
 
     def test_the_frame(self):
-        lines = writeups.frame_tex(TITLE).splitlines()
+        lines = writeup_frame.frame_tex(TITLE).splitlines()
         title, = (line for line in lines if line.startswith(r'\title{'))
         # The title carries the one footnote, and nothing before the
         # abstract says anything else of how the paper was made.
@@ -160,16 +181,16 @@ class GeneratedTest(_Repo):
             r'\input{body}', r'\bibliographystyle{plain}',
             r'\bibliography{references}', r'\end{document}'
         ])
-        self.assertIn(r'\author{LoopGT}', lines)
+        self.assertIn(r'\author{{\authorfont LoopGT}}', lines)
         self.assertIn(r'\date{}', lines)
         # Nothing of the writer's is read before the title is typeset.
         self.assertNotIn('input', ' '.join(lines[:start]))
 
-    def test_citations_and_addresses_have_a_colour_and_references_none(self):
-        self.assertIn(
-            r'\hypersetup{colorlinks,citecolor=link,urlcolor=link,'
-            'linkcolor=black}',
-            writeups.frame_tex(TITLE).splitlines())
+    def test_the_first_page_has_the_date_of_the_version(self):
+        self.assertIn(r'\date{9 May 2027}',
+                      writeup_frame.frame_tex(TITLE, '2027-05-09').splitlines())
+        with self.assertRaisesRegex(writeups.WriteupError, 'is no date'):
+            writeup_frame.frame_tex(TITLE, '2027-05-32')
 
     def test_a_number_is_a_number(self):
         for number in ('1', '2.3', 'A.1', '12'):
@@ -181,18 +202,18 @@ class GeneratedTest(_Repo):
 
     def test_a_title_is_plain(self):
         for title in ('A bound: lower, and upper?', "The agents' game 2/3"):
-            self.assertIsNone(writeups.title_problem(title), title)
+            self.assertIsNone(writeup_frame.title_problem(title), title)
         for title in ('', ' A bound', 'A  bound', 'A bound\nFinal', 'A `b`',
                       'A | B', '<details>', '# A bound', '@someone', 'A_b',
                       'Löwner', r'A \textbf{bound}', 'x' * 161, 7):
             with self.subTest(title=title):
                 self.assertIn('a title is one line',
-                              writeups.title_problem(title) or '')
+                              writeup_frame.title_problem(title) or '')
         with self.assertRaisesRegex(writeups.WriteupError, 'a title is'):
-            writeups.frame_tex('A | B')
+            writeup_frame.frame_tex('A | B')
 
     def test_a_text_is_escaped(self):
-        self.assertEqual(writeups.tex(r'50% of a_b & {c}'),
+        self.assertEqual(tex_text.escaped(r'50% of a_b & {c}'),
                          r'50\% of a\_b \& \{c\}')
 
     def test_the_keys_of_the_bibliography(self):
@@ -378,7 +399,11 @@ class ReadmeTest(_Repo):
                       verifier='20261211T000000Z-reviewer-fake-1a1a',
                       commit='c' * 40,
                       source='d' * 64,
-                      runs=('run-1', 'run-2'))
+                      runs=('run-1', 'run-2'),
+                      web='1' * 64,
+                      versions=(version('0' * 64),
+                                version('ab' * 32, 'Corrects Lemma 2 (b).',
+                                        '2026-12-20')))
         text = writeups.readme(found, given)
         self.assertEqual(writeups.parse_readme(NAME, text), given)
         self.assertIn('*   Author: LoopGT', text)
@@ -421,6 +446,55 @@ class ReadmeTest(_Repo):
             writeups.parse_readme(NAME, 'Hello.\n')
         with self.assertRaisesRegex(writeups.WriteupError, 'its domain'):
             writeups.parse_readme(NAME, '# A title\n')
+
+
+class VersionsTest(_Repo):
+    """The versions of a paper, in its README."""
+
+    def test_its_versions_have_the_numbers_from_one(self):
+        found, _ = writeups.rows(self.root, 'toy', [RESULT])
+        text = writeups.readme(
+            found,
+            facts(sha256='b' * 64,
+                  versions=(version('a' * 64),
+                            version('b' * 64, 'A shorter proof.'))))
+        self.assertIn('| v2 | 2026-12-11 | A shorter proof. | `' + 'b' * 64,
+                      text)
+        for old, new in (('| v2 |', '| v3 |'), ('| v1 |', '| v2 |')):
+            with self.subTest(new=new):
+                with self.assertRaisesRegex(writeups.WriteupError, 'version'):
+                    writeups.parse_readme(NAME, text.replace(old, new))
+
+    def test_what_is_new_is_one_plain_line(self):
+        for words in ('A shorter proof of Lemma 2.', 'New layout (A4).'):
+            self.assertIsNone(writeups.changes_problem(words), words)
+        for words in ('', ' A', 'A\nB', 'A | B', '<b>A</b>', '[A](b)',
+                      'x' * 301, 7):
+            with self.subTest(words=words):
+                self.assertIn('what is new in a version is one line',
+                              writeups.changes_problem(words) or '')
+
+    def test_the_last_version_is_the_pdf(self):
+        write_paper(self.root, versions=(version('a' * 64),))
+        found = writeups.paper_problems(self.root, NAME)
+        self.assertEqual(len(found), 1, found)
+        self.assertIn('is not the last version', found[0])
+        write_paper(self.root, versions=())
+        self.assertTrue(writeups.paper_problems(self.root, NAME))
+
+    def test_a_paper_from_before_the_versions_passes_until_it_is_built(self):
+        write_paper(self.root, versions=())
+        top = self.root / writeups.folder(NAME)
+        latex = top / writeups.LATEX_DIR
+        (latex / writeup_frame.STYLE_NAME).unlink()
+        frame = latex / writeups.MAIN_NAME
+        frame.write_text('The frame of before.\n')
+        self.assertTrue(writeups.paper_problems(self.root, NAME))
+        pdf = writeups.sha256(top / writeups.PDF_NAME)
+        with mock.patch.dict(writeups.EARLIER, {pdf: writeups.sha256(frame)}):
+            self.assertEqual(writeups.paper_problems(self.root, NAME), [])
+            frame.write_text('Another frame.\n')
+            self.assertTrue(writeups.paper_problems(self.root, NAME))
 
 
 class LedgerTest(_Repo):
@@ -511,6 +585,36 @@ class LedgerTest(_Repo):
         (self.top / writeups.PDF_NAME).unlink()
         self.assert_problem('paper.pdf is not the file whose sha256')
 
+    def test_the_web_text_is_the_one_of_the_build(self):
+        text = (f'<section class="abstract" id="{webtext.ABSTRACT}">\n'
+                '<p>We bound it.</p>\n</section>\n')
+        files = {webtext.TEXT_NAME: text.encode()}
+        folder = self.top / webtext.DIR
+        folder.mkdir(parents=True)
+        (folder / webtext.TEXT_NAME).write_text(text)
+        write_paper(self.root, web=writeups.web_digest(files))
+        self.assertEqual(writeups.paper_problems(self.root, NAME), [])
+        (folder / webtext.TEXT_NAME).write_text(text + '<p>More.</p>\n')
+        self.assertTrue(writeups.paper_problems(self.root, NAME))
+        # Nor may it hold what a page of the site does not take, though the
+        # README has its hash.
+        bad = text + '<script>alert(1)</script>\n'
+        (folder / webtext.TEXT_NAME).write_text(bad)
+        write_paper(self.root,
+                    web=writeups.web_digest({webtext.TEXT_NAME: bad.encode()}))
+        self.assertIn('the element script',
+                      ' '.join(writeups.paper_problems(self.root, NAME)))
+
+    def test_the_style_is_the_one_of_every_paper(self):
+        write_paper(self.root)
+        path = self.top / writeups.LATEX_DIR / writeup_frame.STYLE_NAME
+        path.write_text(path.read_text() + '% More.\n')
+        self.assert_problem('latex/loopgt.sty is not the style')
+        path.unlink()
+        self.assert_problem('latex/loopgt.sty cannot be read')
+        path.write_text(writeup_frame.style())
+        self.assertEqual(writeups.paper_problems(self.root, NAME), [])
+
     def test_the_source_is_what_the_verifier_read(self):
         digest = writeups.source_digest(TEXTS)
         write_paper(self.root,
@@ -532,7 +636,7 @@ class LedgerTest(_Repo):
         path.write_text(path.read_text().replace('Chi Zhao', 'nobody'))
         self.assert_problem('latex/main.tex is not the generated frame')
         path.unlink()
-        self.assert_problem('latex/main.tex cannot be read')
+        self.assert_problem('latex/main.tex or latex/loopgt.sty cannot be read')
 
     def test_a_folder_holds_nothing_else(self):
         write_paper(self.root)

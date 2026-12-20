@@ -11,6 +11,7 @@ import unittest
 from unittest import mock
 
 from loopgt.records import sources
+from loopgt.records import writeups
 from ci.gate import maintainers
 from ci.gate import review_gate
 from ci.gate import source_records
@@ -239,6 +240,57 @@ class PdfTest(_TestCase):
                 self.commit({path: '%PDF-1.5 x'})
                 self._assert_problem(self._check(), f'{path}: no PDF enters')
                 self.git('reset', '-q', '--hard', self.base)
+
+    def _paper(self, *versions, name='two_bounds'):
+        """The files of a paper whose README lists versions, each by the
+        digit of its hash and the line on what is new."""
+        listed = tuple(
+            writeups.Version('2026-12-11', digit * 64, changes)
+            for digit, changes in versions)
+        facts = writeups.Facts(name=name,
+                               title='Two bounds',
+                               domain='toy',
+                               results=(_CLAIM,),
+                               sha256=listed[-1].sha256,
+                               versions=listed)
+        row = writeups.Row(_CLAIM, 'A bound', 'LoopGT.Toy.x', '-', 'L1',
+                           'agent', 'verified')
+        top = f'loopgt_research_papers/{name}'
+        return {
+            f'{top}/README.md': writeups.readme([row], facts),
+            f'{top}/paper.pdf': f'%PDF-1.5 {versions[-1][0]}'
+        }
+
+    def test_the_versions_of_a_paper_only_grow(self):
+        first, second = ('a', 'First version.'), ('b', 'A shorter proof.')
+        third = ('c', 'New layout.')
+        self.base = self.commit(self._paper(first, second))
+        for versions, said in (
+            ((first, second, third), None),
+            ((first, second), None),
+            ((first,), 'a version that was published stays as it was'),
+            ((first, third), 'a version that was published stays as it was'),
+            ((first, ('b', 'A longer proof.'), third),
+             'a version that was published stays as it was'),
+            ((first, second, third, ('d', 'More.')),
+             'a pull request brings one version of a paper, and this one 2'),
+        ):
+            with self.subTest(versions=versions):
+                self.commit(self._paper(*versions))
+                report = self._check()
+                if said is None:
+                    self.assertEqual(report.problems, [])
+                else:
+                    self._assert_problem(report, said)
+                self.git('reset', '-q', '--hard', self.base)
+
+    def test_a_new_paper_and_one_that_goes(self):
+        path = 'loopgt_research_papers/two_bounds'
+        self.commit(self._paper(('a', 'First version.'), ('b', 'More.')))
+        self.assertEqual(self._check().problems, [])
+        self.base = self.git('rev-parse', 'HEAD')
+        self.commit({f'{path}/README.md': None, f'{path}/paper.pdf': None})
+        self._assert_problem(self._check(), 'stays as it was')
 
     def test_a_text_about_pdfs_is_none(self):
         self.commit({'docs/y.md': 'x' * 2000 + '%PDF-1.7'})

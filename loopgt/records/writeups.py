@@ -4,10 +4,15 @@ A write-up is a paper about results that the ledger holds. It lives in
 ``loopgt_research_papers/<name>/`` (``DIR``), one folder for each paper:
 
 *   ``latex/``: its source. ``main.tex``, the frame, and
-    ``references.bib`` are generated (``frame_tex``, ``bibliography``); the
-    other ``.tex`` files are the writer's: ``macros.tex``,
-    ``abstract.tex``, ``body.tex`` (``WRITTEN``) and any that these read.
+    ``references.bib`` are generated (``writeup_frame``, ``bibliography``), and
+    ``loopgt.sty`` is the style of every paper, so that the
+    folder alone can be typeset; the other ``.tex`` files are the writer's:
+    ``macros.tex``, ``abstract.tex``, ``body.tex`` (``WRITTEN``) and any that
+    these read.
 *   ``paper.pdf``: the paper as built (``loopgt.pipelines.writeup_build``).
+*   ``html/``: the same text as a web page, with its figures
+    (``loopgt.records.webtext``), which the same build makes. A paper whose
+    source has no web text goes without.
 *   ``README.md``: what the paper covers and what checked it, generated
     (``readme``).
 
@@ -16,8 +21,8 @@ The paper and its README
 
 The PDF is an article for the readers of its field, such as a referee who
 has never seen this repository. It says what is proved and how, and one
-footnote of its title says that LoopGT made it (``NOTE``) and cites the
-preprint on LoopGT (``PREPRINT``). It names no trust level and no review
+footnote of its title says that LoopGT made it and cites the
+preprint on LoopGT. It names no trust level and no review
 level.
 
 What a reader of the repository relies on is in the README, which code
@@ -29,11 +34,12 @@ README as out of date until the paper is built again.
 
 So the writer's files hold prose alone:
 
-*   The frame sets the title, the author "LoopGT", the footnote, the
-    packages, the colour of citations and addresses and the theorem
-    environments, each numbered by itself, the same for every paper. It
-    reads the writer's files only once the title is typeset, its footnote
-    included, so that none of their commands says how.
+*   The frame sets the title, the author "LoopGT", the date of the version,
+    the footnote, the packages and the theorem environments, each numbered
+    by itself, the same for every paper. The look is that of the preprint on
+    LoopGT, whose style file it loads. It reads the writer's files only once
+    the title is typeset, its footnote included, so that none of their
+    commands says how.
 *   The text gives each covered result a theorem with
     ``\\label{res:<result id>}``: the number in the README is that label's.
 *   ``references.bib`` holds one entry for each source record of the
@@ -57,12 +63,24 @@ The README
 The README is generated from the records and from a few facts that it
 holds itself (``Facts``): the title, the domain, the results in the order
 of the paper with the number of each one's theorem, the sha256 of
-``paper.pdf`` and of ``references.bib``, the run of the verifier with the
-commit that it read, and the runs that made the paper. ``problems`` reads
+``paper.pdf`` and of ``references.bib``, the versions of the paper, the run
+of the verifier with the commit that it read, and the runs that made the
+paper. ``problems`` reads
 those facts back (``parse_readme``), generates the README again from them
 and the records, and compares: a README says no more than the ledger
 does. It also compares the two hashes with the files and checks the form
 of the source (``tex_problems``). Nothing here builds a PDF.
+
+The versions
+============
+
+A paper changes after it is published: a theorem is replaced, a proof
+corrected, the layout renewed. Its README lists every version (``Version``):
+its date, what is new in it and the sha256 of its PDF. The last one is
+``paper.pdf``; the others are in the history of ``main``, where their sha256
+finds them. A version that was published stays as it is, and the list only
+grows (``ci.gate.source_records``), so a citation of a version keeps its
+meaning. The first page of the PDF has the date of its version.
 """
 
 from collections.abc import Mapping, Sequence
@@ -80,6 +98,11 @@ from loopgt.core import units
 from loopgt.records import informal
 from loopgt.records import ledger
 from loopgt.records import sources
+from loopgt.records import tex_text
+from loopgt.records import webtext
+from loopgt.records import writeup_frame
+
+WriteupError = writeup_frame.WriteupError
 
 DIR = 'loopgt_research_papers'
 README_NAME = 'README.md'
@@ -90,7 +113,6 @@ LATEX_DIR = 'latex'
 MAIN_NAME = 'main.tex'
 WRITTEN = ('macros.tex', 'abstract.tex', 'body.tex')
 BIB_NAME = 'references.bib'
-AUTHOR = 'LoopGT'
 LICENCE = 'CC-BY-4.0'
 # The label of the theorem of a result, before the result's id.
 LABEL_PREFIX = 'res:'
@@ -98,13 +120,13 @@ NOT_BUILT = '-'
 
 _NAME = re.compile(r'[a-z][a-z0-9_]{0,59}')
 _TEX_NAME = re.compile(r'[a-z][a-z0-9_]{0,59}\.tex')
-_LONGEST_TITLE = 160
 # The number of a theorem, as the README gives it: 2, 1.3, or A.1 in an
 # appendix. The writer's text sets it, so it is no word.
 NUMBER = re.compile(r'(?:[0-9]{1,3}|[A-Z])(?:\.[0-9]{1,3}){0,3}')
-# The characters of a title: it goes into TeX, Markdown and a pull request
-# as it is.
-_TITLE = re.compile(r"[A-Za-z0-9 ,.:;'/+?!-]+")
+# What is new in a version, and what the first one says.
+_CHANGES = re.compile(r"[A-Za-z0-9 ,.:;'/+?!()-]+")
+_LONGEST_CHANGES = 300
+FIRST_VERSION = 'First version.'
 # The most bytes of one file of a paper's source.
 MOST_BYTES = 1 << 20
 # The trust level of what a paper may cover (docs/trust_levels.md): the Lean
@@ -113,70 +135,6 @@ MOST_BYTES = 1 << 20
 # with its source.
 _TRUST = 'L1'
 _REVIEW = (seal.AGENT, seal.HUMAN)
-REPOSITORY_URL = 'https://github.com/vectorsss/LoopGT'
-# The footnote of every paper's title, before the address of the proofs: the
-# preprint on LoopGT (``PREPRINT``) is cited between its two parts.
-NOTE = ('This paper was entirely obtained by LoopGT',
-        ', an automated discovery loop for research in game theory, whose '
-        'agents are large language models: they found the results, proved them '
-        'in the Lean proof assistant and wrote the text. The LoopGT harness '
-        'was built by Chi Zhao. The Lean proofs are available at')
-# The preprint on LoopGT, as CITATION.cff gives it: its key, which no source
-# record can have, since those end with a year, and its entry in
-# ``references.bib``. The frame alone cites it.
-PREPRINT_KEY = 'loopgt'
-PREPRINT = (
-    f'@misc{{{PREPRINT_KEY},',
-    '  author = {Chi Zhao},',
-    '  title = {{LoopGT: A Discovery Loop for Game Theory Research}},',
-    '  year = {2026},',
-    '  howpublished = {arXiv preprint},',
-    '  note = {arXiv:2612.20956},',
-    '}',
-)
-# What cites and what gives an address is in the colour of the links of the
-# preprint; a reference inside a paper stays black.
-_LINKS = (
-    r'\usepackage{hyperref}',
-    r'\definecolor{link}{RGB}{0,51,204}',
-    r'\hypersetup{colorlinks,citecolor=link,urlcolor=link,linkcolor=black}',
-)
-# The frame of a paper (``frame_tex``): what comes before its title, its
-# text, after the title is typeset, and its list of references.
-_PREAMBLE = (
-    '% Generated by `python -m loopgt build-writeup`. Do not edit: the text',
-    '% is in abstract.tex and body.tex, and its commands are in macros.tex.',
-    r'\documentclass[11pt]{article}',
-    r'\usepackage[T1]{fontenc}',
-    r'\usepackage{lmodern}',
-    r'\usepackage[margin=1in]{geometry}',
-    r'\usepackage{microtype}',
-    r'\usepackage{amsmath,amssymb,amsthm,mathtools,bm}',
-    r'\usepackage{array,booktabs,multirow,caption,enumitem}',
-    r'\usepackage{tikz,pgfplots}',
-    r'\pgfplotsset{compat=1.16}',
-    r'\usepackage{needspace,url}',
-    *_LINKS,
-    r'\newtheorem{theorem}{Theorem}',
-    r'\newtheorem{lemma}{Lemma}',
-    r'\newtheorem{proposition}{Proposition}',
-    r'\newtheorem{corollary}{Corollary}',
-    r'\theoremstyle{definition}',
-    r'\newtheorem{definition}{Definition}',
-    r'\newtheorem{example}{Example}',
-    r'\theoremstyle{remark}',
-    r'\newtheorem{remark}{Remark}',
-)
-_TEXT = (
-    r'\begin{document}',
-    r'\maketitle',
-    r'\input{macros}',
-    r'\begin{abstract}',
-    r'\input{abstract}',
-    r'\end{abstract}',
-    r'\input{body}',
-)
-_REFERENCES = (r'\bibliographystyle{plain}', r'\bibliography{references}')
 # How a paper was made, as its README says it.
 HOW = ('This paper was entirely obtained by LoopGT, an automated discovery '
        'loop for research in game theory. Its agents, which are large language '
@@ -190,48 +148,6 @@ LEVELS = (
     'theorem whose review level is below `human` is a checked proof about a '
     'specification that no person has read, and it is not to be taken as '
     'final.')
-_TEX_SPECIAL = {
-    '\\': r'\textbackslash{}',
-    '&': r'\&',
-    '%': r'\%',
-    '$': r'\$',
-    '#': r'\#',
-    '_': r'\_',
-    '{': r'\{',
-    '}': r'\}',
-    '~': r'\textasciitilde{}',
-    '^': r'\textasciicircum{}',
-}
-# The command of an accent, by its combining mark, and of a letter that is
-# no letter with an accent (``_name``).
-_ACCENTS = {
-    '\u0300': r'\`',
-    '\u0301': r"\'",
-    '\u0302': r'\^',
-    '\u0303': r'\~',
-    '\u0304': r'\=',
-    '\u0306': r'\u',
-    '\u0307': r'\.',
-    '\u0308': r'\"',
-    '\u030a': r'\r',
-    '\u030b': r'\H',
-    '\u030c': r'\v',
-    '\u0327': r'\c',
-    '\u0328': r'\k',
-}
-_LETTERS = {
-    'ø': r'{\o}',
-    'Ø': r'{\O}',
-    'ł': r'{\l}',
-    'Ł': r'{\L}',
-    'ß': r'{\ss}',
-    'æ': r'{\ae}',
-    'Æ': r'{\AE}',
-    'œ': r'{\oe}',
-    'Œ': r'{\OE}',
-}
-# A symbol in the title of a source, as $Q$: TeX sets it as one.
-_SYMBOL = re.compile(r'(\$[A-Za-z0-9]+\$)')
 # A comment: a percent sign that an even number of backslashes precedes.
 _COMMENT = re.compile(r'(?<!\\)((?:\\\\)*)%.*')
 _CITE = re.compile(
@@ -241,6 +157,18 @@ _INPUT = re.compile(
     r'\\(?:input|include|subfile|InputIfFileExists)\s*\{([^}]*)\}')
 _BARE_INPUT = re.compile(r'\\input\s+[^\s{\\]')
 _BIB_KEY = re.compile(r'^@[A-Za-z]+\{([^,\s]+),', re.M)
+
+# Transitional: the papers that were built before the style and the versions,
+# the sha256 of the frame of each by that of its PDF. It goes when they are
+# built again.
+EARLIER = {
+    '976c394ce7aa4582462601d175a64846329139c3a336555cb2b0e5b6b09be15d':
+        '38b7801b5b4fe9e82906133b975c390cfaab2b871275646f5ff17b8fdd6129f3',
+    'fb15cc02cd9009749ccc145bd93ea9cdc83a7378cf4e5055f1ec5e0ddc892ae7':
+        'e16082008340f88f14cf6daa6f7fab40116a3305fbe2a89f13cb3f0579edaf1c',
+    '40845164c69ff734a94d753934e059e61316b05520546b6ff10634ff11007021':
+        '4232e86b67f166c621f40676d7094ed755627ead1e69fcd1c72d6f59c97dcdd1',
+}
 
 
 def _command(name: str) -> tuple[str, re.Pattern]:
@@ -276,8 +204,18 @@ _FORBIDDEN = (
 )
 
 
-class WriteupError(ValueError):
-    """A write-up cannot be read."""
+@dataclasses.dataclass(frozen=True)
+class Version:
+    """A version of a paper (module docstring, "The versions").
+
+    Attributes:
+        date: The day on which it was built, ``YYYY-MM-DD``.
+        sha256: The sha256 of its PDF.
+        changes: What is new in it, in one line (``changes_problem``).
+    """
+    date: str
+    sha256: str
+    changes: str
 
 
 @dataclasses.dataclass(frozen=True)
@@ -321,6 +259,8 @@ class Facts:
         source: The digest of the writer's files that it read
             (``source_digest``), or ''.
         runs: The runs that made the paper, in order.
+        web: The digest of the web text (``web_digest``), or '' without one.
+        versions: The versions of the paper, the first one first.
     """
     name: str
     title: str
@@ -333,6 +273,14 @@ class Facts:
     commit: str = ''
     source: str = ''
     runs: tuple[str, ...] = ()
+    web: str = ''
+    versions: tuple[Version, ...] = ()
+
+    @property
+    def date(self) -> str:
+        """The date of the version that ``paper.pdf`` is, or '' before the
+        first build."""
+        return self.versions[-1].date if self.sha256 and self.versions else ''
 
 
 def name_problem(name: object) -> str | None:
@@ -343,13 +291,15 @@ def name_problem(name: object) -> str | None:
     return None
 
 
-def title_problem(title: object) -> str | None:
-    """Says what is wrong with a paper's title, if anything."""
-    if (not isinstance(title, str) or not _TITLE.fullmatch(title) or
-            title != ' '.join(title.split()) or len(title) > _LONGEST_TITLE):
-        return (f'a title is one line of at most {_LONGEST_TITLE} characters: '
-                'letters without accents, digits, spaces and , . : ; \' / + '
-                '? ! -')
+def changes_problem(changes: object) -> str | None:
+    """Says what is wrong with the line on what is new in a version, if
+    anything. It goes into the README and on the site as it is."""
+    if (not isinstance(changes, str) or not _CHANGES.fullmatch(changes) or
+            changes != ' '.join(changes.split()) or
+            len(changes) > _LONGEST_CHANGES):
+        return (f'what is new in a version is one line of at most '
+                f'{_LONGEST_CHANGES} characters: letters without accents, '
+                'digits, spaces and , . : ; \' / + ? ! ( ) -')
     return None
 
 
@@ -444,57 +394,6 @@ def candidates(root: pathlib.Path, domain: str) -> list[Row]:
     return [row for row in found if coverable(row) is None]
 
 
-def tex(text: str) -> str:
-    """Returns a text with what TeX reads as a command escaped."""
-    return ''.join(_TEX_SPECIAL.get(char, char) for char in text)
-
-
-def _name(author: str) -> str:
-    """Returns an author's name for ``references.bib``.
-
-    BibTeX knows a letter with an accent only as a command in braces. It
-    skips the bytes of any other, so it reads the first name "Álvaro" as
-    "lvaro": a word in lower case, which it takes for the "von" of a
-    surname and sorts by.
-    """
-    letters: list[str] = []
-    for char in unicodedata.normalize('NFC', author):
-        plain, *marks = unicodedata.normalize('NFD', char)
-        if len(marks) == 1 and marks[0] in _ACCENTS and plain.isascii():
-            letters.append('{' + _ACCENTS[marks[0]] + '{' + plain + '}}')
-        else:
-            letters.append(_LETTERS.get(char) or tex(char))
-    return ''.join(letters)
-
-
-def _heading(title: str) -> str:
-    """Returns the title of a source for ``references.bib``."""
-    return ''.join(part if _SYMBOL.fullmatch(part) else tex(part)
-                   for part in _SYMBOL.split(title))
-
-
-def frame_tex(title: str) -> str:
-    """Returns ``latex/main.tex``, the frame of a paper (module docstring).
-
-    Args:
-        title: The paper's title.
-
-    Raises:
-        WriteupError: If the title is not in its form.
-    """
-    why = title_problem(title)
-    if why:
-        raise WriteupError(why)
-    before, after = NOTE
-    note = (tex(before) + r'~\protect\cite{' + PREPRINT_KEY + '}' + tex(after) +
-            r' \protect\url{' + REPOSITORY_URL + '}.')
-    return '\n'.join([
-        *_PREAMBLE, r'\title{' + tex(title) + r'\thanks{' + note + '}}',
-        r'\author{' + AUTHOR + '}', r'\date{}', *_TEXT, *_REFERENCES,
-        r'\end{document}'
-    ]) + '\n'
-
-
 def _ascii(text: str) -> str:
     """A text without accents, in ASCII letters and digits."""
     plain = unicodedata.normalize('NFKD', text)
@@ -574,19 +473,22 @@ def bibliography(listed: Sequence[sources.Record]) -> tuple[str, list[str]]:
     ]
     for key, record in entries.items():
         people = record.get(sources.FULL_NAMES) or record['authors']
-        fields = [('author', ' and '.join(_name(str(name)) for name in people)),
-                  ('title', '{' + _heading(record['title']) + '}'),
-                  ('year', tex(str(record.get('year'))))]
+        fields = [('author',
+                   ' and '.join(tex_text.name(str(name)) for name in people)),
+                  ('title', '{' + tex_text.heading(record['title']) + '}'),
+                  ('year', tex_text.escaped(str(record.get('year'))))]
         if isinstance(record.get('venue'), str) and record['venue']:
-            fields.append(('howpublished', tex(record['venue'])))
+            fields.append(('howpublished', tex_text.escaped(record['venue'])))
         if isinstance(record.get('doi'), str) and record['doi']:
-            fields.append(('note', 'doi: ' + tex(record['doi'])))
+            fields.append(('note', 'doi: ' + tex_text.escaped(record['doi'])))
         elif isinstance(record.get('arxiv'), str) and record['arxiv']:
-            fields.append(('note', 'arXiv:' + tex(record['arxiv'])))
+            fields.append(
+                ('note', 'arXiv:' + tex_text.escaped(record['arxiv'])))
         lines += ['', f'@misc{{{key},']
         lines += [f'  {name} = {{{value}}},' for name, value in fields]
         lines.append('}')
-    return '\n'.join([*lines, '', *PREPRINT]) + '\n', list(entries)
+    return '\n'.join([*lines, '', *writeup_frame.PREPRINT
+                     ]) + '\n', list(entries)
 
 
 def _uncommented(text: str) -> str:
@@ -693,6 +595,21 @@ def _cell(text: str) -> str:
     return text.replace('|', '\\|')
 
 
+def _version_lines(versions: Sequence[Version]) -> list[str]:
+    """The section of a README on the versions of the paper."""
+    if not versions:
+        return []
+    return [
+        '', '## Versions', '',
+        f'The last one is `{PDF_NAME}`. The others are in the history of '
+        'this file, and the site of the project has the PDF of each.', '',
+        f'| Version | Date | What is new | sha256 of `{PDF_NAME}` |',
+        '|---|---|---|---|',
+        *(f'| v{number} | {version.date} | {version.changes} | '
+          f'`{version.sha256}` |' for number, version in enumerate(versions, 1))
+    ]
+
+
 def readme(found: Sequence[Row], facts: Facts) -> str:
     """Returns the content of a paper's README (module docstring).
 
@@ -711,19 +628,23 @@ def readme(found: Sequence[Row], facts: Facts) -> str:
     lines = [
         f'# {facts.title}', '',
         '<!-- Generated by `python -m loopgt build-writeup` from the '
-        'records. Do not edit. -->', '', f'*   Author: {AUTHOR}',
+        'records. Do not edit. -->', '', f'*   Author: {writeup_frame.AUTHOR}',
         f'*   Domain: `{facts.domain}`',
         f'*   Licence of this folder: {LICENCE}. The code of the repository '
         'is Apache-2.0.',
         f'*   `{PDF_NAME}`: sha256 `{facts.sha256 or NOT_BUILT}`. It is '
         f'built from `{LATEX_DIR}/`.', f'*   `{LATEX_DIR}/{BIB_NAME}`: sha256 '
         f'`{facts.bibliography or NOT_BUILT}`, generated from the source '
-        'records as they were at that build.', f'*   Checked: {checked}.',
+        'records as they were at that build.', *([
+            f'*   `{webtext.DIR}/`: sha256 `{facts.web}`, the text of the '
+            f'paper for a web page, made from `{LATEX_DIR}/` by the same build.'
+        ] if facts.web else []), f'*   Checked: {checked}.',
         '*   Made by the runs: ' +
         (', '.join(f'`{run}`' for run in facts.runs) or NOT_BUILT) +
         '. Their records are on the machine that ran them, not in the '
-        'repository.', '', '## How it was made', '', HOW, '',
-        '## What each theorem rests on', '', LEVELS, '',
+        'repository.', *_version_lines(facts.versions), '',
+        '## How it was made', '', HOW, '', '## What each theorem rests on', '',
+        LEVELS, '',
         '| Theorem | Result | Lean theorem | File | Trust level | Review '
         'level | Status |', '|---|---|---|---|---|---|---|'
     ]
@@ -759,6 +680,10 @@ _FACT_LINES = {
 _CHECKED = re.compile(
     r'^\*   Checked: run `([^`]*)` read the source at commit `([^`]*)` '
     r'\(sha256 of the writer\'s files `([^`]*)`\)', re.M)
+_WEB = re.compile(r'^\*   `html/`: sha256 `([0-9a-f]{64})`,', re.M)
+_VERSION = re.compile(
+    r'^\| v([0-9]+) \| ([0-9]{4}-[0-9]{2}-[0-9]{2}) \| ([^|\n]+) \| '
+    r'`([0-9a-f]{64})` \|$', re.M)
 _ROW = re.compile(r'^\| (' + NUMBER.pattern + r'|-) \| `([^`|\n]*)` \|', re.M)
 
 
@@ -782,6 +707,12 @@ def parse_readme(name: str, text: str) -> Facts:
             raise WriteupError(f'the README does not give its {key}')
         found[key] = match.group(1)
     checked = _CHECKED.search(text)
+    web = _WEB.search(text)
+    versions = _VERSION.findall(text)
+    if [int(number) for number, *_ in versions
+       ] != list(range(1,
+                       len(versions) + 1)):
+        raise WriteupError('the versions are numbered from v1 on')
     table = [(number.strip(), result) for number, result in _ROW.findall(text)]
     return Facts(
         name=name,
@@ -797,12 +728,25 @@ def parse_readme(name: str, text: str) -> Facts:
         verifier=checked.group(1) if checked else '',
         commit=checked.group(2) if checked else '',
         source=checked.group(3) if checked else '',
-        runs=tuple(re.findall(r'`([^`]*)`', found['runs'])))
+        runs=tuple(re.findall(r'`([^`]*)`', found['runs'])),
+        web=web.group(1) if web else '',
+        versions=tuple(
+            Version(date, digest, changes)
+            for _, date, changes, digest in versions))
 
 
 def sha256(path: pathlib.Path) -> str:
     """Returns the sha256 of a file."""
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _digest(files: Mapping[str, bytes]) -> str:
+    """Returns the digest of files, by their names."""
+    digest = hashlib.sha256()
+    for name in sorted(files):
+        for data in (name.encode('utf-8'), files[name]):
+            digest.update(len(data).to_bytes(8, 'big') + data)
+    return digest.hexdigest()
 
 
 def source_digest(texts: Mapping[str, str]) -> str:
@@ -812,12 +756,12 @@ def source_digest(texts: Mapping[str, str]) -> str:
         texts: The content of each file of the writer, by its name
             (``writer_files``).
     """
-    digest = hashlib.sha256()
-    for name in sorted(texts):
-        for part in (name, texts[name]):
-            data = part.encode('utf-8')
-            digest.update(len(data).to_bytes(8, 'big') + data)
-    return digest.hexdigest()
+    return _digest({name: text.encode('utf-8') for name, text in texts.items()})
+
+
+def web_digest(files: Mapping[str, bytes]) -> str:
+    """Returns the digest of the files of ``html/``, by their names."""
+    return _digest(files)
 
 
 def writer_files(latex: pathlib.Path) -> dict[str, str]:
@@ -856,7 +800,10 @@ def is_source_name(name: str) -> bool:
 def bib_keys(text: str) -> list[str]:
     """Returns the keys of a generated ``references.bib`` that the text may
     cite: those of the source records."""
-    return [key for key in _BIB_KEY.findall(text) if key != PREPRINT_KEY]
+    return [
+        key for key in _BIB_KEY.findall(text)
+        if key != writeup_frame.PREPRINT_KEY
+    ]
 
 
 def _file_problems(top: pathlib.Path) -> list[str]:
@@ -869,14 +816,36 @@ def _file_problems(top: pathlib.Path) -> list[str]:
             continue
         plain = path.is_file() and not path.is_symlink()
         if plain and inside in (README_NAME, PDF_NAME,
-                                f'{LATEX_DIR}/{BIB_NAME}'):
+                                f'{LATEX_DIR}/{BIB_NAME}',
+                                f'{LATEX_DIR}/{writeup_frame.STYLE_NAME}'):
             continue
         if (plain and path.parent == top / LATEX_DIR and path.suffix == '.tex'):
             continue
-        wrong.append(f'{inside}: a paper\'s folder holds {README_NAME}, '
-                     f'{PDF_NAME}, the .tex files of {LATEX_DIR}/ and '
-                     f'{LATEX_DIR}/{BIB_NAME}, as plain files, and nothing '
-                     'else')
+        if (plain and path.parent == top / webtext.DIR and
+            (path.name == webtext.TEXT_NAME or
+             webtext.FIGURE_NAME.fullmatch(path.name))):
+            continue
+        wrong.append(
+            f'{inside}: a paper\'s folder holds {README_NAME}, '
+            f'{PDF_NAME}, the .tex files of {LATEX_DIR}/, '
+            f'{LATEX_DIR}/{BIB_NAME}, '
+            f'{LATEX_DIR}/{writeup_frame.STYLE_NAME}, and the text and the '
+            f'figures of {webtext.DIR}/, as plain files, and nothing else')
+    return wrong
+
+
+def _version_problems(facts: Facts) -> list[str]:
+    """The last version is the PDF, and each says what is new in it."""
+    wrong = [
+        f'v{number}: {changes_problem(version.changes)}'
+        for number, version in enumerate(facts.versions, 1)
+        if changes_problem(version.changes)
+    ]
+    if facts.sha256 and (not facts.versions or
+                         facts.versions[-1].sha256 != facts.sha256):
+        wrong.append(f'{PDF_NAME} is not the last version that {README_NAME} '
+                     'lists: build the paper again, and say with --changes '
+                     'what is new in it')
     return wrong
 
 
@@ -898,6 +867,46 @@ def _hash_problems(top: pathlib.Path, facts: Facts) -> list[str]:
     return wrong
 
 
+def web_files(top: pathlib.Path) -> dict[str, bytes]:
+    """Reads the files of a paper's ``html/``, by their names; none if it has
+    no web text."""
+    return {
+        path.name: path.read_bytes()
+        for path in sorted((top / webtext.DIR).glob('*'))
+        if path.is_file() and not path.is_symlink()
+    }
+
+
+def _web_problems(top: pathlib.Path, facts: Facts) -> list[str]:
+    """The web text is the one whose digest the README gives, and holds
+    what it may hold."""
+    files = web_files(top)
+    if bool(files) != bool(facts.web):
+        return [
+            f'{webtext.DIR}/ and its sha256 in the README: one is there '
+            'without the other'
+        ]
+    if not files:
+        return []
+    if web_digest(files) != facts.web:
+        return [f'{webtext.DIR}/ is not what the README gives the sha256 of']
+    try:
+        text = files.pop(webtext.TEXT_NAME).decode('utf-8')
+    except (KeyError, UnicodeDecodeError):
+        return [f'{webtext.DIR}/{webtext.TEXT_NAME} cannot be read']
+    return [
+        f'{webtext.DIR}/{webtext.TEXT_NAME}: {problem}'
+        for problem in webtext.problems(text, frozenset(files))
+    ]
+
+
+def _is_earlier(top: pathlib.Path, facts: Facts) -> bool:
+    """Whether a paper is one of ``EARLIER`` as it was built."""
+    frame = top / LATEX_DIR / MAIN_NAME
+    return (not facts.versions and frame.is_file() and
+            EARLIER.get(facts.sha256) == sha256(frame))
+
+
 def _source_problems(top: pathlib.Path, facts: Facts) -> list[str]:
     """The frame is the generated one, and the writer's files are in their
     form and are what the verifier read."""
@@ -906,16 +915,26 @@ def _source_problems(top: pathlib.Path, facts: Facts) -> list[str]:
         keys = bib_keys(
             (top / LATEX_DIR / BIB_NAME).read_text(encoding='utf-8'))
         frame = (top / LATEX_DIR / MAIN_NAME).read_text(encoding='utf-8')
-        generated = frame_tex(facts.title)
+        if _is_earlier(top, facts):
+            look, generated = writeup_frame.style(), frame
+        else:
+            look = (top / LATEX_DIR /
+                    writeup_frame.STYLE_NAME).read_text(encoding='utf-8')
+            generated = writeup_frame.frame_tex(facts.title, facts.date)
     except (OSError, UnicodeDecodeError, WriteupError) as error:
         return [
             str(error) if isinstance(error, WriteupError) else
-            f'{LATEX_DIR}/{BIB_NAME} or {LATEX_DIR}/{MAIN_NAME} cannot be read'
+            f'{LATEX_DIR}/{BIB_NAME}, {LATEX_DIR}/{MAIN_NAME} or '
+            f'{LATEX_DIR}/{writeup_frame.STYLE_NAME} cannot be read'
         ]
     wrong = tex_problems(texts, facts.results, keys)
     if frame != generated:
         wrong.append(f'{LATEX_DIR}/{MAIN_NAME} is not the generated frame: '
                      'build the paper again')
+    if look != writeup_frame.style():
+        wrong.append(
+            f'{LATEX_DIR}/{writeup_frame.STYLE_NAME} is not the style of the '
+            'papers: build the paper again')
     if facts.verifier and source_digest(texts) != facts.source:
         wrong.append('the source is not what the verifier read: have it '
                      'verified again, or build the paper again, which takes '
@@ -949,7 +968,10 @@ def paper_problems(root: pathlib.Path, name: str) -> list[str]:
         wrong.append(
             f'{README_NAME} is not what the records give: build the paper '
             f'again with `python -m loopgt build-writeup {name}`')
-    return wrong + _hash_problems(top, facts) + _source_problems(top, facts)
+    if not _is_earlier(top, facts):
+        wrong += _version_problems(facts)
+    return (wrong + _hash_problems(top, facts) + _web_problems(top, facts) +
+            _source_problems(top, facts))
 
 
 def problems(root: pathlib.Path) -> list[str]:
