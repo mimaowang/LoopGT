@@ -53,6 +53,12 @@ RESULTS = 'results.html'
 QUESTIONS = 'questions.html'
 TIMELINE = 'timeline.html'
 METHOD = 'method.html'
+# The papers that the agents wrote: their list, and as on arXiv the folders of
+# their abstract pages, of their texts as web pages and of their PDFs.
+PREPRINTS = 'preprints.html'
+ABSTRACT_DIR = 'abs/'
+TEXT_DIR = 'html/'
+PDF_DIR = 'pdf/'
 OVERVIEW = 'index.html'
 # The page that GitHub Pages serves for an address that has none, and the
 # list of the pages for search engines.
@@ -142,6 +148,22 @@ def card_path(number: int) -> str:
     return f'{SHORT_DIR}{number}.md'
 
 
+def preprint_path(number: str) -> str:
+    """Returns the path of a preprint's abstract page in the site."""
+    return f'{ABSTRACT_DIR}{number}.html'
+
+
+def text_path(number: str) -> str:
+    """Returns the path of a preprint's text as a web page."""
+    return f'{TEXT_DIR}{number}.html'
+
+
+def pdf_path(number: str, version: int = 0) -> str:
+    """Returns the path of a preprint's PDF in the site: of one version, or
+    of the last one, whichever that is."""
+    return f'{PDF_DIR}{number}' + (f'v{version}' if version else '') + '.pdf'
+
+
 # A lemniscate on a 24 by 14 grid: two loops that cross at the middle with
 # the same tangent, so that the stroke runs through without a corner.
 def logo() -> markup.Html:
@@ -149,6 +171,18 @@ def logo() -> markup.Html:
     as one picture (``wordmark``). Its link names the site in words
     (``aria_label``)."""
     return wordmark.svg()
+
+
+def copy_button() -> markup.Html:
+    """Returns the button that copies the line beside it, which
+    ``static/site.js`` shows."""
+    return el('button',
+              wording.COPY,
+              type='button',
+              hidden=True,
+              class_='copy',
+              data_copied=wording.COPIED,
+              data_selected=wording.COPY_SELECTED)
 
 
 def copy_box(title: str,
@@ -164,16 +198,7 @@ def copy_box(title: str,
     return el('section',
               el('h2', title),
               el('p', lead),
-              el('div',
-                 el('code', line),
-                 el('button',
-                    wording.COPY,
-                    type='button',
-                    hidden=True,
-                    class_='copy',
-                    data_copied=wording.COPIED,
-                    data_selected=wording.COPY_SELECTED),
-                 class_='copyline'),
+              el('div', el('code', line), copy_button(), class_='copyline'),
               id=anchor,
               class_=class_)
 

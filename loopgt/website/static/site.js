@@ -148,11 +148,13 @@ function has(words, token) {
  * @param {string} query
  * @return {!Object} The models, the papers whose own record matches (`own`),
  *     those that match together with what they are linked to (`linked`, with
- *     the links), the results and the open questions.
+ *     the links), the results, the preprints and the open questions.
  */
 function search(index, query) {
   const wanted = tokens(query);
-  const found = {models: [], own: [], linked: [], results: [], questions: []};
+  const found = {
+    models: [], own: [], linked: [], results: [], preprints: [], questions: [],
+  };
   if (!wanted.length) return found;
   const all = (words) => wanted.every((token) => has(words, token));
   for (const paper of index.papers) {
@@ -168,12 +170,14 @@ function search(index, query) {
   }
   found.models = index.models.filter((model) => all(model.words));
   found.results = index.results.filter((result) => all(result.words));
+  found.preprints = index.preprints.filter((preprint) => all(preprint.words));
   found.questions = index.questions.filter((question) => all(question.words));
   return found;
 }
 
 // How many items of each kind the panel shows.
-const PANEL_LIMITS = {models: 3, papers: 3, results: 3, questions: 3};
+const PANEL_LIMITS =
+    {models: 3, papers: 3, results: 3, preprints: 3, questions: 3};
 
 /**
  * Says what the panel under the search box shows for a query.
@@ -203,16 +207,19 @@ function panelGroups(index, query) {
     url: result.url,
     note: `${result.grade[1]} · ${result.date}`,
   }));
+  const preprints = found.preprints.map((preprint) => ({
+    title: preprint.title, url: preprint.url, note: preprint.by}));
   const questions = found.questions.map((question) => ({
     title: question.title, url: question.url, note: question.where}));
   const groups = [
     ['models', models], ['papers', papers], ['results', results],
-    ['questions', questions],
+    ['preprints', preprints], ['questions', questions],
   ].filter(([, items]) => items.length).map(([kind, items]) => ({
     kind, count: items.length, items: items.slice(0, PANEL_LIMITS[kind])}));
   return {
     groups,
-    total: models.length + papers.length + results.length + questions.length,
+    total: models.length + papers.length + results.length + preprints.length +
+        questions.length,
   };
 }
 
@@ -295,6 +302,7 @@ class Findings {
       models: this.found.models.length,
       papers: this.found.own.length + this.found.linked.length,
       results: this.found.results.length,
+      preprints: this.found.preprints.length,
       questions: this.found.questions.length,
     };
     const counts = Object.entries(numbers)
@@ -312,7 +320,7 @@ class Findings {
 
   pills(numbers, total) {
     const kinds = [['', this.words.all, total]];
-    for (const kind of ['models', 'papers', 'results', 'questions']) {
+    for (const kind of Object.keys(numbers)) {
       if (numbers[kind]) kinds.push([kind, this.words[kind], numbers[kind]]);
     }
     const buttons = kinds.map(([kind, words, number]) => el('button', {
@@ -418,6 +426,12 @@ class Findings {
         el('p', {}, ...marked(result.claim, this.wanted)));
   }
 
+  preprint(preprint) {
+    return el(
+        'article', {}, this.title(preprint), this.byline(preprint),
+        el('p', {}, ...marked(preprint.text, this.wanted)));
+  }
+
   question(question) {
     return el(
         'article', {}, this.title(question),
@@ -431,7 +445,7 @@ class Findings {
       title,
       el('p', {class: 'note'}, this.container.dataset.note),
     ];
-    const {models, own, linked, results, questions} = this.found;
+    const {models, own, linked, results, preprints, questions} = this.found;
     if (total) parts.push(this.pills(numbers, total));
     if (models.length) {
       parts.push(this.part('models', this.words.models, models.length,
@@ -448,6 +462,10 @@ class Findings {
     if (results.length) {
       parts.push(this.part('results', this.words.results, results.length,
                            ...results.map((item) => this.result(item))));
+    }
+    if (preprints.length) {
+      parts.push(this.part('preprints', this.words.preprints, preprints.length,
+                           ...preprints.map((item) => this.preprint(item))));
     }
     if (questions.length) {
       parts.push(this.part('questions', this.words.questions, questions.length,

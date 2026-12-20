@@ -15,13 +15,18 @@ from typing import Any
 
 from loopgt.records import frontier
 from loopgt.records import sources
+from loopgt.records import webtext
 from loopgt.website import layout
 from loopgt.website import markdown
 from loopgt.website import models
 from loopgt.website import pages
 from loopgt.website import papers
+from loopgt.website import preprint_page
+from loopgt.website import preprint_wording
+from loopgt.website import preprints
 from loopgt.website import relations
 from loopgt.website import results
+from loopgt.website import search_wording
 from loopgt.website import text
 from loopgt.website import trust
 from loopgt.website import wording
@@ -153,6 +158,25 @@ def _question(model: models.Model, question: models.Question) -> dict[str, Any]:
     }
 
 
+def _preprint(preprint: preprints.Preprint) -> dict[str, Any]:
+    label = preprint_wording.label(preprint.number)
+    abstract = text.one_line(
+        preprint_page.plain(webtext.abstract(preprint.text) or ''))
+    return {
+        'title':
+            preprint.title,
+        'url':
+            layout.preprint_path(preprint.number),
+        'by':
+            f'{label} · {preprint.submitted[:10]}',
+        'text':
+            abstract,
+        'words':
+            text.fold(f'{label} {preprint.title} {abstract} '
+                      f'{preprint.facts.domain}'),
+    }
+
+
 def build(page: layout.Page) -> str:
     """Returns the index.
 
@@ -173,11 +197,12 @@ def build(page: layout.Page) -> str:
         for r in corpus.results)
     index = {
         'wording':
-            wording.SEARCH_WORDS,
+            search_wording.WORDS,
         'names':
             names,
         'models': [_model(page, model) for model in pages.by_paper(page)],
         'papers': [_paper(page, paper) for paper in pages.by_weight(page)],
+        'preprints': [_preprint(preprint) for preprint in corpus.preprints],
         'results': [_result(result) for result in corpus.results],
         'questions': [
             _question(model, question)

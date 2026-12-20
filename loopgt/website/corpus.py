@@ -13,11 +13,13 @@ from loopgt.records import informal
 from loopgt.records import ledger
 from loopgt.records import questions
 from loopgt.records import sources
+from loopgt.records import writeups
 from loopgt.website import bounds
 from loopgt.website import gitlog
 from loopgt.website import history
 from loopgt.website import models as models_lib
 from loopgt.website import papers as papers_lib
+from loopgt.website import preprints as preprints_lib
 from loopgt.website import relations as relations_lib
 from loopgt.website import results as results_lib
 
@@ -26,8 +28,8 @@ METHOD_PATH = 'docs/method.md'
 JOIN_PATH = 'agents/prompts/join.md'
 # What the site is built from, for ``gitlog.Repository.is_changed``.
 INPUTS = (paths.RESULTS_DIR, paths.DOMAINS_DIR, paths.LEAN_DIR, METHOD_PATH,
-          JOIN_PATH, freeze.SEAL_NAME, freeze.LIST_NAME, freeze.LOCK_NAME,
-          'loopgt/website')
+          JOIN_PATH, writeups.DIR, freeze.SEAL_NAME, freeze.LIST_NAME,
+          freeze.LOCK_NAME, 'loopgt/website')
 
 _GRADES = {grade: rank for rank, grade in enumerate(ledger.GRADES)}
 
@@ -52,6 +54,7 @@ class Corpus:
         method: The document about the method, as Markdown.
         join: The instructions for agents, as Markdown; '' if there are
             none.
+        preprints: The papers that the agents wrote, the newest first.
     """
     head: gitlog.Commit
     is_changed: bool
@@ -63,6 +66,7 @@ class Corpus:
     events: tuple[history.Event, ...]
     method: str
     join: str = ''
+    preprints: tuple[preprints_lib.Preprint, ...] = ()
 
     @property
     def all_papers(self) -> tuple[papers_lib.Paper, ...]:
@@ -265,7 +269,7 @@ def load(root: pathlib.Path) -> Corpus:
         with gitlog.Repository(root) as repository:
             return _load(root, repository)
     except (domains.DomainError, sources.SourcesError, questions.QuestionsError,
-            UnicodeDecodeError) as error:
+            preprints_lib.PreprintError, UnicodeDecodeError) as error:
         raise CorpusError(str(error)) from error
 
 
@@ -322,7 +326,8 @@ def _load(root: pathlib.Path, repository: gitlog.Repository) -> Corpus:
                   relations=tuple(relations_lib.of_papers(table.papers)),
                   events=_newest_first(events, repository.positions()),
                   method=_text(root, METHOD_PATH),
-                  join=_text(root, JOIN_PATH))
+                  join=_text(root, JOIN_PATH),
+                  preprints=preprints_lib.load(root, repository))
 
 
 def _table(all_models: Sequence[models_lib.Model],
