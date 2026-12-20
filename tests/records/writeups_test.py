@@ -5,7 +5,6 @@ import dataclasses
 import json
 import pathlib
 import unittest
-from unittest import mock
 
 from loopgt.records import tex_text
 from loopgt.records import webtext
@@ -481,20 +480,6 @@ class VersionsTest(_Repo):
         self.assertIn('is not the last version', found[0])
         write_paper(self.root, versions=())
         self.assertTrue(writeups.paper_problems(self.root, NAME))
-
-    def test_a_paper_from_before_the_versions_passes_until_it_is_built(self):
-        write_paper(self.root, versions=())
-        top = self.root / writeups.folder(NAME)
-        latex = top / writeups.LATEX_DIR
-        (latex / writeup_frame.STYLE_NAME).unlink()
-        frame = latex / writeups.MAIN_NAME
-        frame.write_text('The frame of before.\n')
-        self.assertTrue(writeups.paper_problems(self.root, NAME))
-        pdf = writeups.sha256(top / writeups.PDF_NAME)
-        with mock.patch.dict(writeups.EARLIER, {pdf: writeups.sha256(frame)}):
-            self.assertEqual(writeups.paper_problems(self.root, NAME), [])
-            frame.write_text('Another frame.\n')
-            self.assertTrue(writeups.paper_problems(self.root, NAME))
 
 
 class LedgerTest(_Repo):

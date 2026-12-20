@@ -5,10 +5,22 @@
 *   Author: LoopGT
 *   Domain: `budget_aggregation`
 *   Licence of this folder: CC-BY-4.0. The code of the repository is Apache-2.0.
-*   `paper.pdf`: sha256 `fb15cc02cd9009749ccc145bd93ea9cdc83a7378cf4e5055f1ec5e0ddc892ae7`. It is built from `latex/`.
+*   `paper.pdf`: sha256 `de683e09091344b520fd4127b979e3c557ae340d6a8b1e878fdd9550f58e6e68`. It is built from `latex/`.
 *   `latex/references.bib`: sha256 `21cb70769a540a11450477dce2c5e7925d17424af60848ac7c76f436d4ab94c6`, generated from the source records as they were at that build.
+*   `html/`: sha256 `d0f33c7d8aa0f3612c6332e6c3d2ef136285c857e786e2b373291ddcb3acc0ea`, the text of the paper for a web page, made from `latex/` by the same build.
 *   Checked: run `20261212T101656Z-reviewer-claude-code-125b` read the source at commit `a657feb2a969da253164db153ea1ed1b08781fa0` (sha256 of the writer's files `09175493636cbc08fee265900d8cf7c2091c8d0116850ec8f450770ebe40de91`), compared each theorem with its Lean statement, and accepted the paper. It is an agent's reading, and no person's.
 *   Made by the runs: `20261211T165126Z-writer-claude-code-12bb`, `20261211T170451Z-reviewer-claude-code-33be`, `20261211T170927Z-writer-claude-code-c7d6`, `20261211T171238Z-reviewer-claude-code-57e8`, `20261212T093209Z-writer-claude-code-b37e`, `20261212T093332Z-writer-claude-code-2e4c`, `20261212T094053Z-reviewer-claude-code-29b5`, `20261212T094814Z-writer-claude-code-69cb`, `20261212T095038Z-reviewer-claude-code-5a7b`, `20261212T095828Z-writer-claude-code-1fba`, `20261212T100221Z-reviewer-claude-code-16fb`, `20261212T101512Z-writer-claude-code-24fc`, `20261212T101656Z-reviewer-claude-code-125b`. Their records are on the machine that ran them, not in the repository.
+
+## Versions
+
+The last one is `paper.pdf`. The others are in the history of this file, and the site of the project has the PDF of each.
+
+| Version | Date | What is new | sha256 of `paper.pdf` |
+|---|---|---|---|
+| v1 | 2026-12-11 | First version. | `2e2a8975b8a92ba482dcee3b253e6572fbb03f56900ceb0b4212b0647a1b922b` |
+| v2 | 2026-12-12 | Theorem 3 now covers every even number of voters for three projects, and gives a mechanism for four projects. | `b8853502afec0a1f3a4798e652844e84e94cad201599436956825c4e8aba5b9b` |
+| v3 | 2026-12-16 | Cites the preprint on LoopGT, and shows citations and addresses in colour. The text is otherwise unchanged. | `fb15cc02cd9009749ccc145bd93ea9cdc83a7378cf4e5055f1ec5e0ddc892ae7` |
+| v4 | 2026-12-20 | New layout, that of the preprint on LoopGT. The text is unchanged. | `de683e09091344b520fd4127b979e3c557ae340d6a8b1e878fdd9550f58e6e68` |
 
 ## How it was made
 
