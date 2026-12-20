@@ -959,7 +959,10 @@ for every author that
     about results"), in a pull request under the owner's rules. The gate
     builds nothing: `python -m loopgt status` holds that file to the hash
     in the README beside it. Under the strict rules it fails as any
-    other: an agent commits no PDF.
+    other: an agent commits no PDF;
+6.  the versions that such a README lists only grow, by one in a pull
+    request: a version that was published keeps its number, its date, its
+    hash and its line on what was new.
 
 Two exceptions to rule 2 of *Result review* go with it. A commit that only
 appends sources that were not read in full is bookkeeping: that is how

@@ -84,6 +84,7 @@ import hashlib
 import json
 import os
 import pathlib
+import shutil
 from typing import Any
 
 from loopgt.core import paths
@@ -100,6 +101,8 @@ from loopgt.pipelines import writeup_build
 from loopgt.pipelines import writeup_tasks
 from loopgt.pipelines import writeup_update
 from loopgt.records import unit_runs
+from loopgt.records import webtext
+from loopgt.records import writeup_frame
 from loopgt.records import writeups
 
 STATE_DIR = 'writeup'
@@ -523,11 +526,14 @@ class Task:
 
     def _facts(self, **fields) -> writeups.Facts:
         state = self.state
-        return writeups.Facts(name=state['name'],
-                              title=state['title'],
-                              domain=state['domain'],
-                              results=tuple(state['results']),
-                              **fields)
+        return writeups.Facts(
+            name=state['name'],
+            title=state['title'],
+            domain=state['domain'],
+            results=tuple(state['results']),
+            versions=writeup_update.released(self.repository, state['base'],
+                                             state['name']) or (),
+            **fields)
 
     def _prepare(self, tree: pathlib.Path) -> list[str]:
         """Writes into a tree what code writes of a paper that is not
@@ -607,6 +613,7 @@ class Task:
                 path.unlink()
             # The PDF of a paper that a person asked to have written again.
             (latex.parent / writeups.PDF_NAME).unlink(missing_ok=True)
+            shutil.rmtree(latex.parent / webtext.DIR, ignore_errors=True)
             keys = self._prepare(tree)
             for file_name, text in texts.items():
                 if writeups.is_source_name(file_name):
@@ -710,7 +717,8 @@ class Task:
             with seal_solutions.fresh_tree(self.root, self.repository,
                                            last['commit']) as tree:
                 written = writeup_build.write(tree, facts, self.build_runner,
-                                              self.context.environ)
+                                              self.context.environ,
+                                              writeup_update.changes(state))
                 if not written.verifier:
                     raise writeup_build.BuildError(
                         'the source of the commit is not what the verifier '
@@ -841,7 +849,7 @@ def _check(root: pathlib.Path, options: WriteupOptions,
             'auto-writeup starts agents and commits a PDF, so the operator '
             'runs it, never an agent from inside its run')
     for problem in (writeups.name_problem(options.name),
-                    writeups.title_problem(options.title)
+                    writeup_frame.title_problem(options.title)
                     if options.results else None):
         if problem:
             raise pipeline.PipelineError(problem)

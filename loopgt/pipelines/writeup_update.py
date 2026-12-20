@@ -39,6 +39,8 @@ from loopgt.records import writeups
 
 # Who chose the results of a new version that keeps those of the last.
 PUBLISHED = 'published'
+# What is new in a version of which nothing says it in a line.
+REVISED = 'The text is revised.'
 
 
 def check(root: pathlib.Path, name: str, domain: str, update: bool) -> None:
@@ -82,6 +84,35 @@ def published(root: pathlib.Path, name: str) -> writeups.Facts:
             f'{writeups.folder(name)} holds no published paper whose README '
             f'can be read ({error}): leave --update out to write one'
         ) from error
+
+
+def released(repository: delivery.Repository, revision: str,
+             name: str) -> tuple[writeups.Version, ...] | None:
+    """Returns the versions of a paper that its README lists at a revision:
+    an empty tuple if the paper is not there, and None if the repository has
+    no such revision, which then says nothing of what is published."""
+    try:
+        repository.git('rev-parse', '--verify', '--quiet',
+                       f'{revision}^{{commit}}')
+    except delivery.DeliveryError:
+        return None
+    try:
+        text = repository.git(
+            'show',
+            f'{revision}:{writeups.folder(name)}/{writeups.README_NAME}')
+        return writeups.parse_readme(name, text).versions
+    except (delivery.DeliveryError, writeups.WriteupError):
+        return ()
+
+
+def changes(state: dict) -> str:
+    """Returns the line on what is new in the version that a task wrote:
+    what the Comparator said, if it can stand in a README, or '' for the
+    first version of a paper."""
+    if not state.get('update'):
+        return ''
+    why = state.get('why') or ''
+    return REVISED if writeups.changes_problem(why) else why
 
 
 def tree(repository: delivery.Repository, name: str) -> str:

@@ -22,6 +22,7 @@ from loopgt.pipelines import inbox
 from loopgt.pipelines import pipeline
 from loopgt.pipelines import writeup
 from loopgt.pipelines import writeup_build
+from loopgt.pipelines import writeup_update
 from loopgt.records import writeups
 
 
@@ -96,12 +97,19 @@ def _cmd_build_writeup(args: argparse.Namespace, root: pathlib.Path) -> int:
         raise pipeline.PipelineError('the build of a paper needs ' +
                                      ' and '.join(missing) +
                                      ', which this machine does not have')
+    # None in a clone without origin/main: then the README says it.
+    published = writeup_update.released(delivery.Repository(root),
+                                        'origin/main', args.name)
     try:
-        facts = writeup_build.rebuild(root, args.name)
+        facts = writeup_build.rebuild(root,
+                                      args.name,
+                                      changes=args.changes or '',
+                                      published=published)
     except writeup_build.BuildError as error:
         raise pipeline.PipelineError(str(error)) from error
     top = writeups.folder(args.name)
-    print(f'built {top}/{writeups.PDF_NAME}, sha256 {facts.sha256}')
+    print(f'built {top}/{writeups.PDF_NAME}, v{len(facts.versions)} of '
+          f'{facts.date}, sha256 {facts.sha256}')
     print(f'wrote {top}/{writeups.README_NAME} and '
           f'{top}/{writeups.LATEX_DIR}/{writeups.BIB_NAME}')
     if not facts.verifier:
@@ -187,4 +195,11 @@ def add_commands(commands) -> None:
     parser.add_argument('name',
                         help=f'the name of the paper\'s folder in '
                         f'{writeups.DIR}/')
+    parser.add_argument(
+        '--changes',
+        metavar='text',
+        help='what is new in this version of the paper, in one line, such as '
+        '"Corrects the proof of Lemma 2.": the PDF becomes the version after '
+        'those on origin/main. A build that gives another PDF than the last '
+        'version fails without it')
     parser.set_defaults(run=_cmd_build_writeup)

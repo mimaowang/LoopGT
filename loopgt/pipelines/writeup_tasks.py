@@ -16,6 +16,7 @@ from typing import Any
 
 from loopgt.core import paths
 from loopgt.records import ledger
+from loopgt.records import writeup_frame
 from loopgt.records import writeups
 
 COMPARE_PROMPT = 'agents/prompts/writeup_compare.md'
@@ -70,8 +71,8 @@ def parse_selection(found: object,
             'and why'
         ]
     wrong = []
-    if writeups.title_problem(found['title']):
-        wrong.append(str(writeups.title_problem(found['title'])))
+    if writeup_frame.title_problem(found['title']):
+        wrong.append(str(writeup_frame.title_problem(found['title'])))
     picked = found['results']
     if (not isinstance(picked, list) or not picked or
             not all(isinstance(result, str) for result in picked) or
@@ -281,9 +282,10 @@ def write_task(root: pathlib.Path, state: Mapping[str, Any]) -> str:
         f'Its source is in `{top}/{writeups.LATEX_DIR}/`: you write ' +
         ', '.join(f'`{name}`' for name in writeups.WRITTEN) +
         ', and other `.tex` files beside them if you want them. Code has '
-        f'written `{writeups.MAIN_NAME}`, the frame that reads them, and '
-        f'`{writeups.BIB_NAME}`; it writes both again after your run, and '
-        'takes your `.tex` files and nothing else. Commit nothing.', '',
+        f'written `{writeups.MAIN_NAME}`, the frame that reads them, its '
+        f'style `{writeup_frame.STYLE_NAME}` and `{writeups.BIB_NAME}`; it '
+        'writes them again after your run, and takes your `.tex` files and '
+        'nothing else. Commit nothing.', '',
         '## The results that the paper covers, in its '
         'order', '', *_result_lines(root, rows), '',
         '## The keys that the paper may cite', '', *_key_lines(root, state)

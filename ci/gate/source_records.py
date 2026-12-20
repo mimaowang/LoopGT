@@ -29,6 +29,9 @@ pull request. For every author:
     owner's rules: ``loopgt_research_papers/<paper>/paper.pdf``, the PDF of a
     paper that the project wrote (``loopgt.records.writeups``), which the
     ledger holds to the hash in the paper's README. An agent commits no PDF.
+6.  The versions that such a README lists only grow, by one in a pull
+    request: a version that was published keeps its number, its date, its
+    hash and its line on what was new.
 
 Usage::
 
@@ -335,6 +338,41 @@ def _check_pdfs(root: pathlib.Path, head: str, changed: Sequence[str],
                 'nothing here builds it from its source.')
 
 
+def _versions(root: pathlib.Path, revision: str,
+              name: str) -> tuple[writeups.Version, ...]:
+    """The versions that the README of a paper lists at a revision; none if
+    it cannot be read, which the ledger reports."""
+    text = _text(root, revision,
+                 f'{writeups.folder(name)}/{writeups.README_NAME}')
+    try:
+        return writeups.parse_readme(name, text or '').versions
+    except writeups.WriteupError:
+        return ()
+
+
+def _check_versions(root: pathlib.Path, base: str, head: str,
+                    changed: Sequence[str], report: Report) -> None:
+    """The versions of a paper only grow, one at a time."""
+    names = {
+        path.split('/')[1]
+        for path in changed
+        if path.startswith(f'{writeups.DIR}/') and path.count('/') > 1
+    }
+    for name in sorted(names):
+        before = _versions(root, base, name)
+        after = _versions(root, head, name)
+        if after[:len(before)] != before:
+            report.problems.append(
+                f'{writeups.folder(name)}/{writeups.README_NAME}: a version '
+                'that was published stays as it was. Build the paper from '
+                'main with `python -m loopgt build-writeup --changes`')
+        elif before and len(after) > len(before) + 1:
+            report.problems.append(
+                f'{writeups.folder(name)}/{writeups.README_NAME}: a pull '
+                f'request brings one version of a paper, and this one '
+                f'{len(after) - len(before)}')
+
+
 def check(root: pathlib.Path,
           base: str,
           head: str,
@@ -368,6 +406,7 @@ def check(root: pathlib.Path,
         if unit.is_result and unit.record in changed:
             _check_title(root, base, head, unit, strict, report)
     _check_pdfs(root, head, changed, strict, report)
+    _check_versions(root, base, head, changed, report)
     if not report.problems and not report.notes:
         report.notes.append('Every changed source record is complete.' if any(
             unit.file in changed for unit in after

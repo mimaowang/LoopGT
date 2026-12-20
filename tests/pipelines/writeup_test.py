@@ -328,7 +328,7 @@ class DraftsTest(_Case):
     def test_only_the_writers_tex_files_are_taken(self):
         ignore = self.root / '.gitignore'
         ignore.write_text(ignore.read_text() +
-                          '*.bin\n*.png\n*.sty\nlatexmkrc\nextra.bib\n')
+                          '*.bin\n*.png\ndeep.sty\nlatexmkrc\nextra.bib\n')
         fake_repo.git(self.root, 'add', '.gitignore')
         fake_repo.git(self.root, 'commit', '-q', '-m', 'Ignore some files')
 
@@ -582,6 +582,14 @@ class UpdateTest(_Case):
         self.assertIn(f'*   `{STRONGER}`:', compare.split('came since')[1])
         self.assertIn('## What the new version changes', write)
         self.assertIn(UPDATE_SELECTION['why'], write)
+        # What the Comparator said is what the version says of itself.
+        readme = fake_repo.git(
+            self.root, 'show',
+            f'{outcome.branch}:{writeups.folder(NAME)}/README.md')
+        self.assertEqual([
+            version.changes
+            for version in writeups.parse_readme(NAME, readme + '\n').versions
+        ], [writeups.FIRST_VERSION, UPDATE_SELECTION['why']])
         self.assertIn('Its files are your last draft', write)
         # The README names the runs of both versions; the record of the
         # first is kept beside the new one.

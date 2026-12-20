@@ -12,6 +12,7 @@ from loopgt import cli
 from loopgt.pipelines import delivery
 from loopgt.pipelines import writeup
 from loopgt.pipelines import writeup_build
+from loopgt.pipelines import writeup_update
 from loopgt.records import writeups
 from tests import fake_repo
 from tests.pipelines import writeup_build_test
@@ -159,29 +160,57 @@ class BuildWriteupTest(_Commands):
         writeups_test.write_paper(self.root)
         self.tools = writeup_build_test.Tools()
 
-    def build(self, name: str = NAME, missing=()) -> tuple[int, str, str]:
+    def build(self,
+              name: str = NAME,
+              missing=(),
+              changes: str = '') -> tuple[int, str, str]:
         """Runs the command with stand-in tools."""
         real = writeup_build.rebuild
 
-        def rebuild(root, name):
-            return real(root, name, self.tools, {})
+        def rebuild(root, name, **given):
+            return real(root, name, self.tools, {}, **given)
 
         with mock.patch.object(writeup_build, 'rebuild', rebuild), \
                 mock.patch.object(writeup_build, 'missing_tools',
                                   return_value=list(missing)):
-            return self.main('build-writeup', name)
+            more = ['--changes', changes] if changes else []
+            return self.main('build-writeup', name, *more)
 
     def test_a_paper_is_built_again(self):
         writeups_test.write_result(self.root, status='approved')
         code, output, _ = self.build()
+        self.assertEqual(code, 2)
+        self.assertIn('the PDF is not that of v1', output)
+        self.tools.calls.clear()
+        code, output, _ = self.build(changes='A shorter proof.')
         self.assertEqual(code, 0, output)
         self.assertEqual(len(self.tools.named('pdflatex')), 4)
         top = self.root / writeups.folder(NAME)
         self.assertIn(
-            'built loopgt_research_papers/toy_bound/paper.pdf, sha256 ' +
-            writeups.sha256(top / writeups.PDF_NAME), output)
+            'built loopgt_research_papers/toy_bound/paper.pdf, v2 of ', output)
+        self.assertIn('sha256 ' + writeups.sha256(top / writeups.PDF_NAME),
+                      output)
         self.assertIn('No verifier has accepted this source', output)
         self.assertEqual(writeups.paper_problems(self.root, NAME), [])
+
+    def test_a_version_comes_after_those_on_main(self):
+        path = self.root / writeups.folder(NAME) / writeups.README_NAME
+        versions = writeups.parse_readme(NAME, path.read_text()).versions
+        for published, changes in (
+            (versions, [writeups.FIRST_VERSION, 'A shorter proof.']),
+                # The paper is not on main yet: its version is still the first.
+            ((), [writeups.FIRST_VERSION]),
+            (None, [writeups.FIRST_VERSION, 'A shorter proof.'])):
+            with self.subTest(published=published):
+                writeups_test.write_paper(self.root)
+                with mock.patch.object(writeup_update,
+                                       'released',
+                                       return_value=published):
+                    code, output, _ = self.build(changes='A shorter proof.')
+                self.assertEqual(code, 0, output)
+                found = writeups.parse_readme(NAME, path.read_text()).versions
+                self.assertEqual([version.changes for version in found],
+                                 changes)
 
     def test_a_machine_without_tex(self):
         code, output, _ = self.build(missing=['pdflatex'])

@@ -316,10 +316,11 @@ it is acceptable (`docs/ci.md`).
     result or model needs its file, and no PDF of a source enters the
     repository.
 *   `loopgt_research_papers/<paper>/`: a paper that the project wrote
-    about results of the ledger: `README.md`, `paper.pdf` and its source
-    in `latex/`. The operator's pipeline builds and commits it
-    (`docs/agents.md`, "A paper about results"); an agent commits no
-    PDF, and outside its own write-up run leaves the folder alone.
+    about results of the ledger: `README.md`, which lists its versions,
+    `paper.pdf`, its source in `latex/` and its web text in `html/`. The
+    operator's pipeline builds and commits it (`docs/agents.md`, "A paper
+    about results"); an agent commits no PDF, and outside its own write-up
+    run leaves the folder alone.
 *   `results/README.md`: the index of the results, generated from the
     records by `python -m loopgt status --write`. Agents leave
     it alone (Git).
